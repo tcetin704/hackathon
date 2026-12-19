@@ -1,0 +1,83 @@
+{
+  "contractVersion": "1",
+  "serviceId": "SVC-MULTI-CHANGE",
+  "horizonStart": "2026-12-20T01:00:00+03:00",
+  "horizonMin": 60,
+  "stepMin": 5,
+  "currency": "TRY",
+  "coverageComplete": true,
+  "scenarios": [
+    {
+      "id": "two-routes",
+      "name": "Independent redundant routes",
+      "evidenceIds": [],
+      "paths": [
+        {
+          "id": "A",
+          "name": "Route A",
+          "resourceIds": [
+            "R-A"
+          ]
+        },
+        {
+          "id": "B",
+          "name": "Route B",
+          "resourceIds": [
+            "R-B"
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence": [],
+  "jobs": [
+    {
+      "id": "A1",
+      "issueKey": "CHG-201",
+      "startMin": 0,
+      "durationMin": 10,
+      "affectedResourceIds": [
+        "R-A"
+      ],
+      "maxDelayMin": 15,
+      "delayCostPerMin": 10,
+      "sourceVersion": "demo-v1"
+    },
+    {
+      "id": "B1",
+      "issueKey": "CHG-202",
+      "startMin": 0,
+      "durationMin": 10,
+      "affectedResourceIds": [
+        "R-B"
+      ],
+      "maxDelayMin": 15,
+      "delayCostPerMin": 10,
+      "sourceVersion": "demo-v1"
+    },
+    {
+      "id": "A2",
+      "issueKey": "CHG-203",
+      "startMin": 30,
+      "durationMin": 10,
+      "affectedResourceIds": [
+        "R-A"
+      ],
+      "maxDelayMin": 15,
+      "delayCostPerMin": 10,
+      "sourceVersion": "demo-v1"
+    },
+    {
+      "id": "B2",
+      "issueKey": "CHG-204",
+      "startMin": 30,
+      "durationMin": 10,
+      "affectedResourceIds": [
+        "R-B"
+      ],
+      "maxDelayMin": 15,
+      "delayCostPerMin": 10,
+      "sourceVersion": "demo-v1"
+    }
+  ]
+}
