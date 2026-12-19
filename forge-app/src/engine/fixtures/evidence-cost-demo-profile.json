@@ -1,0 +1,62 @@
+{
+  "serviceId": "SVC-001",
+  "planVersion": "synthetic-plan-1",
+  "currency": "TRY",
+  "minorUnitsPerMajor": 100,
+  "methods": [
+    {
+      "methodId": "remote",
+      "evidenceId": "E-001",
+      "name": "Remote evidence verification",
+      "qualification": "ATTESTED",
+      "elapsedMin": 30,
+      "staffMinutes": 30,
+      "hourlyLaborRateMinor": 30000,
+      "travelCostMinor": 0,
+      "equipmentCostMinor": 5000,
+      "externalServiceCostMinor": 5000,
+      "serviceImpactMin": 0,
+      "serviceImpactRatePerMinMinor": null
+    },
+    {
+      "methodId": "field",
+      "evidenceId": "E-001",
+      "name": "Field route inspection",
+      "qualification": "ATTESTED",
+      "elapsedMin": 180,
+      "staffMinutes": 180,
+      "hourlyLaborRateMinor": 30000,
+      "travelCostMinor": 20000,
+      "equipmentCostMinor": 5000,
+      "externalServiceCostMinor": 5000,
+      "serviceImpactMin": 0,
+      "serviceImpactRatePerMinMinor": null
+    }
+  ],
+  "windows": [
+    {
+      "evidenceId": "E-001",
+      "availableBeforeDecisionMin": 240
+    }
+  ],
+  "jobDelayRates": [
+    {
+      "jobId": "J101",
+      "coordinationPerMinMinor": 400,
+      "standbyPerMinMinor": 600,
+      "contractualDelayPerMinMinor": 0
+    },
+    {
+      "jobId": "J102",
+      "coordinationPerMinMinor": 400,
+      "standbyPerMinMinor": 600,
+      "contractualDelayPerMinMinor": 0
+    },
+    {
+      "jobId": "J103",
+      "coordinationPerMinMinor": 400,
+      "standbyPerMinMinor": 600,
+      "contractualDelayPerMinMinor": 0
+    }
+  ]
+}
