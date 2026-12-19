@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import SaveAnalysisComment from './SaveAnalysisComment';
+import ApplyScheduleProposal from './ApplyScheduleProposal';
 import graphDemoInput from '../../../src/engine/fixtures/graph-demo-input.json';
 import JiraIssueDetails from './JiraIssueDetails';
 import ScheduleOptimization from './ScheduleOptimization';
@@ -13,11 +14,14 @@ function App() {
   const [response, setResponse] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [scheduleUpdate, setScheduleUpdate] = useState(null);
+  const [scheduleSaving, setScheduleSaving] = useState(false);
 
   async function runAnalysis(mode) {
     setLoading(true);
     setError('');
     setResponse(null);
+    setScheduleUpdate(null);
 
     try {
       let data;
@@ -68,28 +72,28 @@ function App() {
       <JiraIssueDetails />
 
       <div className="analysis-actions">
-        <button onClick={() => runAnalysis('v1')} disabled={loading}>
+        <button onClick={() => runAnalysis('v1')} disabled={loading || scheduleSaving}>
           V1 — Route analysis
         </button>
 
-        <button onClick={() => runAnalysis('v2')} disabled={loading}>
+        <button onClick={() => runAnalysis('v2')} disabled={loading || scheduleSaving}>
           V2 — Graph analysis
         </button>
 
-        <button onClick={() => runAnalysis('v3')} disabled={loading}>
+        <button onClick={() => runAnalysis('v3')} disabled={loading || scheduleSaving}>
           V3 — Verification decision
         </button>
 
         <button
           onClick={() => runAnalysis('v4')}
-          disabled={loading}
+          disabled={loading || scheduleSaving}
         >
           V4 — Schedule optimization
         </button>
 
         <button
           onClick={() => runAnalysis('jira')}
-          disabled={loading}
+          disabled={loading || scheduleSaving}
         >
           Analyze Jira maintenance
         </button>
@@ -213,11 +217,38 @@ function App() {
       )}
       {response?.ok &&
         response.source === 'JIRA_DEMO' &&
+        response.scheduleProposal && (
+          <ApplyScheduleProposal
+            key={response.analysisFingerprint}
+            analysis={response}
+            onBusyChange={setScheduleSaving}
+            onApplied={(data) => {
+              setResponse(null);
+              setScheduleUpdate(data);
+            }}
+          />
+      )}
+      {response?.ok &&
+        response.source === 'JIRA_DEMO' &&
         response.analysisFingerprint && (
           <SaveAnalysisComment
             key={response.analysisFingerprint}
             analysis={response}
           />
+      )}
+      {scheduleUpdate && (
+        <section className="panel">
+          <h2>Maintenance schedule updated</h2>
+
+          <p className="schedule-success" role="status">
+            Maintenance dates updated successfully in
+            {' '}{scheduleUpdate.issueKey}.
+          </p>
+
+          <p>
+            Run the analysis again to evaluate the new schedule.
+          </p>
+        </section>
       )}
     </main>
   );

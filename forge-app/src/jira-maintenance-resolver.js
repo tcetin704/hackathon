@@ -7,7 +7,7 @@ import {
 import { createHash } from 'node:crypto';
 import demoInput from './shared/fixtures/demo-input.json';
 
-const FIELD_IDS = {
+export const FIELD_IDS = {
     jobId: 'customfield_10813',
     plannedStart: 'customfield_10814',
     plannedEnd: 'customfield_10815',
@@ -31,7 +31,7 @@ const REQUESTED_FIELDS = [
 
 class JiraInputError extends Error { }
 
-function parseJiraTime(value) {
+export function parseJiraTime(value) {
     if (
         typeof value !== 'string' ||
         !/(Z|[+-]\d{2}:?\d{2})$/.test(value)
@@ -190,6 +190,61 @@ async function readMaintenanceJob(task) {
     };
 }
 
+function buildScheduleProposal(input, result) {
+  const shift = result.shift;
+
+  if (
+    !shift ||
+    !shift.modelVerified ||
+    !input.coverageComplete ||
+    !['CONFIRMED_OUTAGE', 'POTENTIAL_OUTAGE'].includes(result.status)
+  ) {
+    return null;
+  }
+
+  const job = input.jobs.find(
+    (item) => item.id === shift.jobId
+  );
+
+  if (
+    !job ||
+    shift.oldStartMin !== job.startMin ||
+    shift.newStartMin <= job.startMin ||
+    shift.delayMin !== shift.newStartMin - job.startMin ||
+    shift.delayMin > job.maxDelayMin ||
+    shift.newStartMin + job.durationMin > input.horizonMin
+  ) {
+    return null;
+  }
+
+  const fullyVerified =
+    result.scenarioResults.length > 0 &&
+    result.scenarioResults.every((scenario) =>
+      shift.verifiedScenarioIds.includes(scenario.scenarioId)
+    );
+
+  if (!fullyVerified) {
+    return null;
+  }
+
+  const horizon = parseJiraTime(input.horizonStart);
+
+  const toTimestamp = (minutes) =>
+    new Date(horizon + minutes * 60000).toISOString();
+
+  return {
+    issueKey: job.issueKey,
+    jobId: job.id,
+    oldStart: toTimestamp(job.startMin),
+    oldEnd: toTimestamp(job.startMin + job.durationMin),
+    newStart: toTimestamp(shift.newStartMin),
+    newEnd: toTimestamp(shift.newStartMin + job.durationMin),
+    delayMin: shift.delayMin,
+    delayCost: shift.delayCost,
+    sourceVersion: job.sourceVersion
+  };
+}
+
 export async function analyzeJiraMaintenance(req) {
     const currentKey = req?.context?.extension?.issue?.key;
 
@@ -232,6 +287,7 @@ export async function analyzeJiraMaintenance(req) {
             analysisFingerprint,
             horizonStart: input.horizonStart,
             jiraJobs: jobs,
+            scheduleProposal: buildScheduleProposal(input, result),
             result
         };
     } catch (error) {

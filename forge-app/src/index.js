@@ -1,5 +1,6 @@
 import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
+import { applyJiraMaintenanceShift } from './jira-schedule-update-resolver';
 import { saveJiraMaintenanceAnalysis } from './jira-analysis-comment-resolver';
 import { analyzeJiraMaintenance } from './jira-maintenance-resolver';
 import { getCurrentJiraIssue } from './jira-issue-resolver';
@@ -32,4 +33,5 @@ resolver.define('optimizeMaintenanceSchedule', runScheduleOptimization);
 resolver.define('getCurrentJiraIssue', getCurrentJiraIssue);
 resolver.define('analyzeJiraMaintenance', analyzeJiraMaintenance);
 resolver.define('saveJiraMaintenanceAnalysis', saveJiraMaintenanceAnalysis);
+resolver.define('applyJiraMaintenanceShift', applyJiraMaintenanceShift);
 export const handler = resolver.getDefinitions();
