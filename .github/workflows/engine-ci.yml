@@ -1,0 +1,38 @@
+name: Engine CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    name: Runtime tests and strict TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Run engine tests
+        run: node --test forge-app/src/engine/tests/*.test.mjs
+      - name: Strict TypeScript check
+        run: >
+          npm exec --yes --package=typescript@5.9.3 -- tsc
+          --noEmit --strict --target ES2022 --module ESNext
+          --moduleResolution Bundler
+          forge-app/src/engine/index.ts
+          forge-app/src/engine/graph.ts
+          forge-app/src/engine/decision.ts
+          forge-app/src/engine/scheduler.ts
