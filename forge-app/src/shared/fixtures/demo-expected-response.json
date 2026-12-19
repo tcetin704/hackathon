@@ -1,0 +1,122 @@
+{
+  "ok": true,
+  "result": {
+    "contractVersion": "1",
+    "status": "CONFIRMED_OUTAGE",
+    "scenarioResults": [
+      {
+        "scenarioId": "independent",
+        "outageMin": 15,
+        "outages": [
+          {
+            "startMin": 45,
+            "endMin": 60,
+            "activeJobIds": [
+              "J101",
+              "J102",
+              "J103"
+            ],
+            "failedPathIds": [
+              "A",
+              "B",
+              "C"
+            ],
+            "survivingPathIds": [],
+            "witnessJobIds": [
+              "J101",
+              "J102",
+              "J103"
+            ]
+          }
+        ]
+      },
+      {
+        "scenarioId": "shared-ac",
+        "outageMin": 60,
+        "outages": [
+          {
+            "startMin": 30,
+            "endMin": 45,
+            "activeJobIds": [
+              "J101",
+              "J102"
+            ],
+            "failedPathIds": [
+              "A",
+              "B",
+              "C"
+            ],
+            "survivingPathIds": [],
+            "witnessJobIds": [
+              "J101",
+              "J102"
+            ]
+          },
+          {
+            "startMin": 45,
+            "endMin": 60,
+            "activeJobIds": [
+              "J101",
+              "J102",
+              "J103"
+            ],
+            "failedPathIds": [
+              "A",
+              "B",
+              "C"
+            ],
+            "survivingPathIds": [],
+            "witnessJobIds": [
+              "J101",
+              "J102"
+            ]
+          },
+          {
+            "startMin": 60,
+            "endMin": 90,
+            "activeJobIds": [
+              "J102",
+              "J103"
+            ],
+            "failedPathIds": [
+              "A",
+              "B",
+              "C"
+            ],
+            "survivingPathIds": [],
+            "witnessJobIds": [
+              "J102",
+              "J103"
+            ]
+          }
+        ]
+      }
+    ],
+    "shift": {
+      "jobId": "J102",
+      "oldStartMin": 30,
+      "newStartMin": 105,
+      "delayMin": 75,
+      "delayCost": 750,
+      "verifiedScenarioIds": [
+        "independent",
+        "shared-ac"
+      ],
+      "modelVerified": true
+    },
+    "question": {
+      "evidenceId": "E-001",
+      "question": "Do routes A and C share the affected physical segments?",
+      "affectedScenarioIds": [
+        "independent",
+        "shared-ac"
+      ],
+      "verificationCost": 250,
+      "alternativeDelayCost": 750
+    },
+    "warnings": [
+      "Synthetic model only. No production network safety guarantee.",
+      "Physical route diversity attestation is stale."
+    ]
+  }
+}

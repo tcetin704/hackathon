@@ -1,0 +1,16 @@
+# Zeynep progress
+
+Use this file for your independent updates. Do not edit Taha's progress file.
+
+DATE/TIME (TRT):
+DEVELOPER: Zeynep
+BRANCH: feature/forge-app
+MAIN BASE / LAST COMMIT:
+COMPLETED TASK IDS:
+CHANGED FILES:
+COMMANDS & TEST OUTPUT:
+MOCK OR REAL:
+NEXT STEPS:
+BLOCKERS:
+CONTRACT CHANGES PROPOSED:
+NEEDS FROM OTHER DEVELOPER:
