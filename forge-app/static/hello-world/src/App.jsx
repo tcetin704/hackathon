@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import graphDemoInput from '../../../src/engine/fixtures/graph-demo-input.json';
+import JiraIssueDetails from './JiraIssueDetails';
 import ScheduleOptimization from './ScheduleOptimization';
 import VerificationDecision from './VerificationDecision';
 import GraphTopology from './GraphTopology';
@@ -61,6 +62,8 @@ function App() {
         Synthetic demo — not a production safety guarantee.
       </p>
 
+      <JiraIssueDetails />
+      
       <div className="analysis-actions">
         <button onClick={() => runAnalysis('v1')} disabled={loading}>
           V1 — Route analysis
