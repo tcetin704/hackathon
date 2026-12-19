@@ -9,3 +9,5 @@ BLOCKERS: None known; actual Forge setup and TypeScript engine tests pending.
 CONTRACT CHANGES PROPOSED: None.
 
 2026-12-19: Engine v1 implemented. All 18 runtime tests and strict TypeScript validation passed.
+
+2026-12-19: Graph topology v2 implemented. All 33 runtime tests and strict TypeScript validation passed.
