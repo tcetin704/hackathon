@@ -1,5 +1,6 @@
 import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
+import { runMaintenanceAnalysis } from './analysis-resolver';
 const resolver = new Resolver();
 
 resolver.define('fetchLabels', async (req) => {
@@ -18,4 +19,5 @@ resolver.define('fetchLabels', async (req) => {
   return label;
 });
 
+resolver.define('analyzeMaintenance', runMaintenanceAnalysis);
 export const handler = resolver.getDefinitions();

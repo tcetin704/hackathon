@@ -1,42 +1,110 @@
-import React, { useEffect, useState } from 'react';
-import { events, invoke } from '@forge/bridge';
+import React, { useState } from 'react';
+import { invoke } from '@forge/bridge';
+import demoInput from '../../../src/shared/fixtures/demo-input.json';
+import './App.css';
 
 function App() {
-  const [data, setData] = useState(null);
+  const [response, setResponse] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleFetchSuccess = (data) => {
-    setData(data);
-    if (data.length === 0) {
-      throw new Error('No labels returned');
-    }
-  };
-  const handleFetchError = () => {
-    console.error('Failed to get label');
-  };
+  async function runAnalysis() {
+    setLoading(true);
+    setError('');
+    setResponse(null);
 
-  useEffect(() => {
-    const fetchLabels = async () => invoke('fetchLabels');
-    fetchLabels().then(handleFetchSuccess).catch(handleFetchError);
-    const subscribeForIssueChangedEvent = () =>
-      events.on('JIRA_ISSUE_CHANGED', () => {
-        fetchLabels().then(handleFetchSuccess).catch(handleFetchError);
+    try {
+      const data = await invoke('analyzeMaintenance', {
+        input: demoInput
       });
-    const subscription = subscribeForIssueChangedEvent();
 
-    return () => {
-      subscription.then((subscription) => subscription.unsubscribe());
-    };
-  }, []);
+      if (!data || typeof data.ok !== 'boolean') {
+        throw new Error('Invalid response');
+      }
 
-  if (!data) {
-    return <div>Loading...</div>;
+      setResponse(data);
+    } catch {
+      setError('Analysis service unavailable. Please retry.');
+    } finally {
+      setLoading(false);
+    }
   }
-  const labels = data.map((label) => <div>{label}</div>);
+
+  const result = response?.ok ? response.result : null;
+
   return (
-    <div>
-      <span>Issue labels:</span>
-      <div>{labels}</div>
-    </div>
+    <main className="dashboard">
+      <header>
+        <h1>CutWitness + RouteGuard</h1>
+        <p>Network maintenance risk analysis</p>
+      </header>
+
+      <p className="notice">
+        Synthetic demo — not a production safety guarantee.
+      </p>
+
+      <button onClick={runAnalysis} disabled={loading}>
+        {loading ? 'Analyzing...' : 'Run maintenance analysis'}
+      </button>
+
+      {error && <p className="warning" role="alert">{error}</p>}
+
+      {response?.ok === false && (
+        <p className="warning" role="alert">
+          {response.error.code}: {response.error.message}
+        </p>
+      )}
+
+      {result && (
+        <>
+          <section className="panel">
+            <h2>Analysis result</h2>
+            <strong>{result.status}</strong>
+          </section>
+
+          {result.scenarioResults.map((scenario) => (
+            <section className="panel" key={scenario.scenarioId}>
+              <h2>{scenario.scenarioId}</h2>
+              <p className="metric">{scenario.outageMin} min outage</p>
+
+              {scenario.outages.map((outage, index) => (
+                <div className="outage" key={index}>
+                  <strong>
+                    Minute {outage.startMin} – {outage.endMin}
+                  </strong>
+                  <p>Minimum witness: {outage.witnessJobIds.join(', ')}</p>
+                  <p>Failed paths: {outage.failedPathIds.join(', ')}</p>
+                </div>
+              ))}
+            </section>
+          ))}
+
+          {result.shift && (
+            <section className="panel">
+              <h2>Recommended maintenance change</h2>
+              <p>Job: {result.shift.jobId}</p>
+              <p>
+                Start: {result.shift.oldStartMin} → {result.shift.newStartMin}
+              </p>
+              <p>Delay: {result.shift.delayMin} minutes</p>
+              <p>Modeled cost: {result.shift.delayCost ?? 'Unknown'}</p>
+            </section>
+          )}
+
+          {result.question && (
+            <section className="panel">
+              <h2>Evidence: {result.question.evidenceId}</h2>
+              <p>{result.question.question}</p>
+              <p>Verification cost: {result.question.verificationCost ?? 'Unknown'}</p>
+            </section>
+          )}
+
+          {result.warnings.map((warning, index) => (
+            <p className="warning" key={index}>{warning}</p>
+          ))}
+        </>
+      )}
+    </main>
   );
 }
 
