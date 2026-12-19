@@ -1,0 +1,84 @@
+{
+  "graph": {
+    "contractVersion": "1",
+    "serviceId": "SVC-CAPACITY-01",
+    "currency": "TRY",
+    "horizonStart": "2026-12-20T01:00:00Z",
+    "horizonMin": 120,
+    "stepMin": 15,
+    "sourceNodeId": "S",
+    "targetNodeId": "T",
+    "nodes": [
+      {
+        "id": "S",
+        "name": "Service edge"
+      },
+      {
+        "id": "T",
+        "name": "Core gateway"
+      }
+    ],
+    "links": [
+      {
+        "id": "primary",
+        "from": "S",
+        "to": "T",
+        "direction": "BIDIRECTIONAL",
+        "resourceIds": [
+          "duct-primary"
+        ]
+      },
+      {
+        "id": "backup",
+        "from": "S",
+        "to": "T",
+        "direction": "BIDIRECTIONAL",
+        "resourceIds": [
+          "duct-backup"
+        ]
+      }
+    ],
+    "hypothesisCoverageComplete": true,
+    "hypotheses": [],
+    "evidence": [],
+    "jobs": [
+      {
+        "id": "J101",
+        "issueKey": "CHG-101",
+        "startMin": 30,
+        "durationMin": 30,
+        "affectedResourceIds": [
+          "link:primary"
+        ],
+        "maxDelayMin": 30,
+        "sourceVersion": "synthetic-v1"
+      }
+    ]
+  },
+  "profile": {
+    "serviceId": "SVC-CAPACITY-01",
+    "topologyVersion": "synthetic-topology-1",
+    "asOf": "2026-12-19T12:10:00Z",
+    "maxAgeMin": 60,
+    "coverageAttested": true,
+    "demandMbps": 7000,
+    "demandObservedAt": "2026-12-19T12:00:00Z",
+    "links": [
+      {
+        "linkId": "primary",
+        "capacityMbps": 10000,
+        "reservedMbps": 0,
+        "observedAt": "2026-12-19T12:00:00Z",
+        "lastChangedAt": "2026-12-19T11:00:00Z"
+      },
+      {
+        "linkId": "backup",
+        "capacityMbps": 10000,
+        "reservedMbps": 4000,
+        "observedAt": "2026-12-19T12:00:00Z",
+        "lastChangedAt": "2026-12-19T11:00:00Z"
+      }
+    ]
+  },
+  "expectedTopologyVersion": "synthetic-topology-1"
+}
