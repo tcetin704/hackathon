@@ -1,0 +1,135 @@
+{
+  "synthetic": true,
+  "capturedAt": "2026-12-19T15:21:54.197Z",
+  "environment": {
+    "node": "v24.24.0",
+    "platform": "linux",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "totalHostMemoryMiB": 9967.234
+  },
+  "iterations": 15,
+  "warmupsPerCase": 2,
+  "results": [
+    {
+      "case": "v1-v2 reference graph",
+      "size": {
+        "nodes": 5,
+        "links": 6,
+        "worlds": 2
+      },
+      "iterations": 15,
+      "minMs": 0.134,
+      "medianMs": 0.906,
+      "p95Ms": 2.18,
+      "maxMs": 2.18,
+      "largestObservedHeapDeltaMiB": 0.305,
+      "maxSampledProcessRssMiB": 82.738,
+      "example": {
+        "status": "CONFIRMED_OUTAGE",
+        "delayMin": 75
+      }
+    },
+    {
+      "case": "v1 structural boundary",
+      "size": {
+        "worlds": 8,
+        "pathsPerWorld": 64,
+        "jobs": 24,
+        "concurrentJobs": 8
+      },
+      "iterations": 15,
+      "minMs": 1.625,
+      "medianMs": 2.151,
+      "p95Ms": 13.667,
+      "maxMs": 13.667,
+      "largestObservedHeapDeltaMiB": 4.905,
+      "maxSampledProcessRssMiB": 91.238,
+      "example": {
+        "status": "CONFIRMED_OUTAGE",
+        "delayMin": null
+      }
+    },
+    {
+      "case": "v4 bounded scheduler",
+      "size": {
+        "jobs": 4,
+        "candidateBudget": 3000
+      },
+      "iterations": 15,
+      "minMs": 0.39,
+      "medianMs": 0.81,
+      "p95Ms": 1.622,
+      "maxMs": 1.622,
+      "largestObservedHeapDeltaMiB": 1.781,
+      "maxSampledProcessRssMiB": 91.988,
+      "example": {
+        "status": "FEASIBLE_PLAN",
+        "candidatesChecked": 32
+      }
+    },
+    {
+      "case": "v6 capacity",
+      "size": {
+        "nodes": 2,
+        "links": 2
+      },
+      "iterations": 15,
+      "minMs": 0.048,
+      "medianMs": 0.102,
+      "p95Ms": 0.189,
+      "maxMs": 0.189,
+      "largestObservedHeapDeltaMiB": 0.583,
+      "maxSampledProcessRssMiB": 92.238,
+      "example": {
+        "status": "RISK_IN_MODELED_WORLDS",
+        "shortfallMin": 30
+      }
+    },
+    {
+      "case": "v7 evidence cost",
+      "size": {
+        "methods": 2,
+        "worlds": 2
+      },
+      "iterations": 15,
+      "minMs": 0.161,
+      "medianMs": 0.262,
+      "p95Ms": 0.521,
+      "maxMs": 0.521,
+      "largestObservedHeapDeltaMiB": 0.474,
+      "maxSampledProcessRssMiB": 92.238,
+      "example": {
+        "method": "remote",
+        "relation": "CHEAPER_IN_SOME_WITH_EXTRA_COST"
+      }
+    },
+    {
+      "case": "v8 5,000-node inventory to service analysis",
+      "size": {
+        "nodes": 5000,
+        "links": 5001
+      },
+      "iterations": 15,
+      "minMs": 64.401,
+      "medianMs": 79.753,
+      "p95Ms": 217.775,
+      "maxMs": 217.775,
+      "largestObservedHeapDeltaMiB": 58.281,
+      "maxSampledProcessRssMiB": 282.395,
+      "example": {
+        "originalNodes": 5000,
+        "retainedNodes": 5,
+        "retainedLinks": 6,
+        "status": "CONFIRMED_OUTAGE",
+        "delayMin": 75
+      }
+    }
+  ],
+  "notes": [
+    "Local measurements, not Forge runtime or production SLA. No timing threshold is asserted in tests.",
+    "RSS is total process resident memory sampled before/after calls, not true per-operation peak. Heap delta reflects GC and retained allocations.",
+    "Structural boundary case uses repeated synthetic path dependencies; it is not a worst-case runtime proof.",
+    "Large inventory is an intentionally removable spur; arbitrary large relevant service graphs still hit explicit limits."
+  ]
+}

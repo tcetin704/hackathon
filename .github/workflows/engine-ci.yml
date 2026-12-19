@@ -36,3 +36,7 @@ jobs:
           forge-app/src/engine/graph.ts
           forge-app/src/engine/decision.ts
           forge-app/src/engine/scheduler.ts
+          forge-app/src/engine/inventory.ts
+          forge-app/src/engine/capacity.ts
+          forge-app/src/engine/evidence-cost.ts
+          forge-app/src/engine/scope.ts
