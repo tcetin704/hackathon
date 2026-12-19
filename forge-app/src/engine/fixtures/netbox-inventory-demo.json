@@ -1,0 +1,371 @@
+{
+  "metadata": {
+    "snapshotId": "synthetic-netbox-1",
+    "scopeId": "SVC-001",
+    "capturedAt": "2026-12-19T12:00:00Z",
+    "sourceComplete": true,
+    "coverageAttested": true
+  },
+  "records": {
+    "devices": [
+      {
+        "id": 1,
+        "name": "Service edge",
+        "status": {
+          "value": "active"
+        }
+      },
+      {
+        "id": 2,
+        "name": "Aggregation A",
+        "status": {
+          "value": "active"
+        }
+      },
+      {
+        "id": 3,
+        "name": "Aggregation B",
+        "status": {
+          "value": "active"
+        }
+      },
+      {
+        "id": 4,
+        "name": "Aggregation C",
+        "status": {
+          "value": "active"
+        }
+      },
+      {
+        "id": 5,
+        "name": "Core gateway",
+        "status": {
+          "value": "active"
+        }
+      }
+    ],
+    "interfaces": [
+      {
+        "id": 1,
+        "device": {
+          "id": 1
+        },
+        "enabled": true
+      },
+      {
+        "id": 2,
+        "device": {
+          "id": 2
+        },
+        "enabled": true
+      },
+      {
+        "id": 3,
+        "device": {
+          "id": 2
+        },
+        "enabled": true
+      },
+      {
+        "id": 4,
+        "device": {
+          "id": 5
+        },
+        "enabled": true
+      },
+      {
+        "id": 5,
+        "device": {
+          "id": 1
+        },
+        "enabled": true
+      },
+      {
+        "id": 6,
+        "device": {
+          "id": 3
+        },
+        "enabled": true
+      },
+      {
+        "id": 7,
+        "device": {
+          "id": 3
+        },
+        "enabled": true
+      },
+      {
+        "id": 8,
+        "device": {
+          "id": 5
+        },
+        "enabled": true
+      },
+      {
+        "id": 9,
+        "device": {
+          "id": 1
+        },
+        "enabled": true
+      },
+      {
+        "id": 10,
+        "device": {
+          "id": 4
+        },
+        "enabled": true
+      },
+      {
+        "id": 11,
+        "device": {
+          "id": 4
+        },
+        "enabled": true
+      },
+      {
+        "id": 12,
+        "device": {
+          "id": 5
+        },
+        "enabled": true
+      }
+    ],
+    "cables": [
+      {
+        "id": 1,
+        "status": {
+          "value": "active"
+        },
+        "a_terminations": [
+          {
+            "object_type": "dcim.interface",
+            "object_id": 1
+          }
+        ],
+        "b_terminations": [
+          {
+            "object_type": "dcim.interface",
+            "object_id": 2
+          }
+        ],
+        "last_updated": "2026-12-19T09:00:00Z",
+        "custom_fields": {
+          "routeguard_srlg_ids": [
+            "R-A"
+          ],
+          "routeguard_physical_verified_at": "2026-12-19T10:00:00Z"
+        }
+      },
+      {
+        "id": 2,
+        "status": {
+          "value": "active"
+        },
+        "a_terminations": [
+          {
+            "object_type": "dcim.interface",
+            "object_id": 3
+          }
+        ],
+        "b_terminations": [
+          {
+            "object_type": "dcim.interface",
+            "object_id": 4
+          }
+        ],
+        "last_updated": "2026-12-19T09:00:00Z",
+        "custom_fields": {
+          "routeguard_srlg_ids": [
+            "R-A"
+          ],
+          "routeguard_physical_verified_at": "2026-12-19T10:00:00Z"
+        }
+      },
+      {
+        "id": 3,
+        "status": {
+          "value": "active"
+        },
+        "a_terminations": [
+          {
+            "object_type": "dcim.interface",
+            "object_id": 5
+          }
+        ],
+        "b_terminations": [
+          {
+            "object_type": "dcim.interface",
+            "object_id": 6
+          }
+        ],
+        "last_updated": "2026-12-19T09:00:00Z",
+        "custom_fields": {
+          "routeguard_srlg_ids": [
+            "R-B"
+          ],
+          "routeguard_physical_verified_at": "2026-12-19T10:00:00Z"
+        }
+      },
+      {
+        "id": 4,
+        "status": {
+          "value": "active"
+        },
+        "a_terminations": [
+          {
+            "object_type": "dcim.interface",
+            "object_id": 7
+          }
+        ],
+        "b_terminations": [
+          {
+            "object_type": "dcim.interface",
+            "object_id": 8
+          }
+        ],
+        "last_updated": "2026-12-19T09:00:00Z",
+        "custom_fields": {
+          "routeguard_srlg_ids": [
+            "R-B"
+          ],
+          "routeguard_physical_verified_at": "2026-12-19T10:00:00Z"
+        }
+      },
+      {
+        "id": 5,
+        "status": {
+          "value": "active"
+        },
+        "a_terminations": [
+          {
+            "object_type": "dcim.interface",
+            "object_id": 9
+          }
+        ],
+        "b_terminations": [
+          {
+            "object_type": "dcim.interface",
+            "object_id": 10
+          }
+        ],
+        "last_updated": "2026-12-19T09:00:00Z",
+        "custom_fields": {
+          "routeguard_srlg_ids": [
+            "R-C"
+          ],
+          "routeguard_physical_verified_at": "2026-12-19T10:00:00Z"
+        }
+      },
+      {
+        "id": 6,
+        "status": {
+          "value": "active"
+        },
+        "a_terminations": [
+          {
+            "object_type": "dcim.interface",
+            "object_id": 11
+          }
+        ],
+        "b_terminations": [
+          {
+            "object_type": "dcim.interface",
+            "object_id": 12
+          }
+        ],
+        "last_updated": "2026-12-19T09:00:00Z",
+        "custom_fields": {
+          "routeguard_srlg_ids": [
+            "R-C"
+          ],
+          "routeguard_physical_verified_at": "2026-12-19T10:00:00Z"
+        }
+      }
+    ]
+  },
+  "plan": {
+    "contractVersion": "1",
+    "serviceId": "SVC-001",
+    "horizonStart": "2026-12-20T01:00:00+03:00",
+    "horizonMin": 240,
+    "stepMin": 15,
+    "currency": "TRY",
+    "evidence": [
+      {
+        "id": "E-001",
+        "title": "Physical route diversity attestation",
+        "sourceRef": "synthetic:route-attestation",
+        "observedAt": "2026-12-05T09:00:00Z",
+        "lastTopologyChangeAt": "2026-12-12T09:00:00Z",
+        "status": "STALE",
+        "question": "Do routes A and C share the affected physical segments?",
+        "verificationCost": 250
+      }
+    ],
+    "jobs": [
+      {
+        "id": "J101",
+        "issueKey": "CHG-101",
+        "startMin": 0,
+        "durationMin": 60,
+        "affectedResourceIds": [
+          "R-A"
+        ],
+        "maxDelayMin": 90,
+        "delayCostPerMin": 10,
+        "sourceVersion": "demo-v1"
+      },
+      {
+        "id": "J102",
+        "issueKey": "CHG-102",
+        "startMin": 30,
+        "durationMin": 60,
+        "affectedResourceIds": [
+          "R-B"
+        ],
+        "maxDelayMin": 90,
+        "delayCostPerMin": 10,
+        "sourceVersion": "demo-v1"
+      },
+      {
+        "id": "J103",
+        "issueKey": "CHG-103",
+        "startMin": 45,
+        "durationMin": 60,
+        "affectedResourceIds": [
+          "R-C"
+        ],
+        "maxDelayMin": 90,
+        "delayCostPerMin": 10,
+        "sourceVersion": "demo-v1"
+      }
+    ],
+    "sourceNodeId": "nb-device-1",
+    "targetNodeId": "nb-device-5",
+    "hypothesisCoverageComplete": true,
+    "hypotheses": [
+      {
+        "evidenceId": "E-001",
+        "yes": {
+          "linkResourceOverrides": {
+            "nb-cable-1": [
+              "R-A",
+              "R-C"
+            ],
+            "nb-cable-5": [
+              "R-A",
+              "R-C"
+            ]
+          }
+        },
+        "no": {}
+      }
+    ],
+    "inventorySnapshotId": "synthetic-netbox-1"
+  },
+  "policy": {
+    "asOf": "2026-12-19T12:10:00Z",
+    "maxSnapshotAgeMin": 60,
+    "maxPhysicalAgeMin": 1440
+  }
+}
