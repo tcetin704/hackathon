@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import graphDemoInput from '../../../src/engine/fixtures/graph-demo-input.json';
+import VerificationDecision from './VerificationDecision';
 import GraphTopology from './GraphTopology';
 import { invoke } from '@forge/bridge';
 import demoInput from '../../../src/shared/fixtures/demo-input.json';
@@ -16,13 +17,21 @@ function App() {
     setResponse(null);
 
     try {
-      const data = mode === 'v2'
-        ? await invoke('analyzeGraphMaintenance', {
-            graph: graphDemoInput
-        })
-        : await invoke('analyzeMaintenance', {
-            input: demoInput
+      let data;
+
+      if (mode === 'v2') {
+        data = await invoke('analyzeGraphMaintenance', {
+          graph: graphDemoInput
         });
+      } else if (mode === 'v3') {
+        data = await invoke('evaluateVerificationDecision', {
+          input: demoInput
+        });
+      } else {
+        data = await invoke('analyzeMaintenance', {
+          input: demoInput
+        });
+      }
 
       if (!data || typeof data.ok !== 'boolean') {
         throw new Error('Invalid response');
@@ -57,6 +66,10 @@ function App() {
         <button onClick={() => runAnalysis('v2')} disabled={loading}>
           V2 — Graph analysis
         </button>
+
+        <button onClick={() => runAnalysis('v3')} disabled={loading}>
+          V3 — Verification decision
+        </button>
       </div>
 
 {loading && <p>Analyzing...</p>}
@@ -73,6 +86,9 @@ function App() {
           graph={graphDemoInput}
           input={response.input}
         />
+      )}
+      {response?.ok && response.report && (
+        <VerificationDecision report={response.report} />
       )}
       {result && (
         <>

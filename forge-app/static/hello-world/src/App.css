@@ -69,3 +69,25 @@
   border-radius: 6px;
   font-weight: 600;
 }
+
+.decision-table-wrap {
+  overflow-x: auto;
+  margin-top: 16px;
+}
+
+.decision-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.decision-table th,
+.decision-table td {
+  padding: 12px;
+  border-bottom: 1px solid #dfe1e6;
+  text-align: left;
+}
+
+.decision-table th {
+  background: #f4f5f7;
+}
