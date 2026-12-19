@@ -37,3 +37,35 @@
   background: #fff7da;
   border-radius: 6px;
 }
+
+.analysis-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.topology-world {
+  margin-top: 16px;
+}
+
+.topology-route {
+  padding: 12px;
+  margin-top: 10px;
+  border: 1px solid #dfe1e6;
+  border-radius: 6px;
+}
+
+.route-flow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.network-node {
+  background: #e9f2ff;
+  border: 1px solid #a4c5f9;
+  padding: 8px;
+  border-radius: 6px;
+  font-weight: 600;
+}

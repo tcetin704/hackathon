@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import graphDemoInput from '../../../src/engine/fixtures/graph-demo-input.json';
+import GraphTopology from './GraphTopology';
 import { invoke } from '@forge/bridge';
 import demoInput from '../../../src/shared/fixtures/demo-input.json';
 import './App.css';
@@ -8,15 +10,19 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  async function runAnalysis() {
+  async function runAnalysis(mode) {
     setLoading(true);
     setError('');
     setResponse(null);
 
     try {
-      const data = await invoke('analyzeMaintenance', {
-        input: demoInput
-      });
+      const data = mode === 'v2'
+        ? await invoke('analyzeGraphMaintenance', {
+            graph: graphDemoInput
+        })
+        : await invoke('analyzeMaintenance', {
+            input: demoInput
+        });
 
       if (!data || typeof data.ok !== 'boolean') {
         throw new Error('Invalid response');
@@ -43,9 +49,17 @@ function App() {
         Synthetic demo — not a production safety guarantee.
       </p>
 
-      <button onClick={runAnalysis} disabled={loading}>
-        {loading ? 'Analyzing...' : 'Run maintenance analysis'}
-      </button>
+      <div className="analysis-actions">
+        <button onClick={() => runAnalysis('v1')} disabled={loading}>
+          V1 — Route analysis
+        </button>
+
+        <button onClick={() => runAnalysis('v2')} disabled={loading}>
+          V2 — Graph analysis
+        </button>
+      </div>
+
+{loading && <p>Analyzing...</p>}
 
       {error && <p className="warning" role="alert">{error}</p>}
 
@@ -54,7 +68,12 @@ function App() {
           {response.error.code}: {response.error.message}
         </p>
       )}
-
+      {response?.ok && response.input && (
+        <GraphTopology
+          graph={graphDemoInput}
+          input={response.input}
+        />
+      )}
       {result && (
         <>
           <section className="panel">
