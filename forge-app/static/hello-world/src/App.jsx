@@ -31,6 +31,8 @@ function App() {
         });
       } else if (mode === 'v4') {
         data = await invoke('optimizeMaintenanceSchedule');
+      } else if (mode === 'jira') {
+        data = await invoke('analyzeJiraMaintenance');
       } else {
         data = await invoke('analyzeMaintenance', {
           input: demoInput
@@ -63,7 +65,7 @@ function App() {
       </p>
 
       <JiraIssueDetails />
-      
+
       <div className="analysis-actions">
         <button onClick={() => runAnalysis('v1')} disabled={loading}>
           V1 — Route analysis
@@ -82,6 +84,13 @@ function App() {
           disabled={loading}
         >
           V4 — Schedule optimization
+        </button>
+
+        <button
+          onClick={() => runAnalysis('jira')}
+          disabled={loading}
+        >
+          Analyze Jira maintenance
         </button>
       </div>
 
@@ -108,6 +117,49 @@ function App() {
           initial={response.initial}
           optimized={response.optimized}
         />
+      )}
+      {response?.ok && response.source === 'JIRA_DEMO' && (
+        <section className="panel">
+          <h2>Jira maintenance analysis</h2>
+
+          <p className="schedule-success">
+            <strong>Live Jira maintenance data</strong>
+          </p>
+
+          <p>Horizon: {response.horizonStart}</p>
+
+          <div className="decision-table-wrap">
+            <table className="decision-table">
+              <thead>
+                <tr>
+                  <th>Jira issue</th>
+                  <th>Job</th>
+                  <th>Start</th>
+                  <th>Duration</th>
+                  <th>Resources</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {response.jiraJobs.map((job) => (
+                  <tr key={job.id}>
+                    <td>{job.issueKey}</td>
+                    <td>{job.id}</td>
+                    <td>{job.startMin} min</td>
+                    <td>{job.durationMin} min</td>
+                    <td>{job.affectedResourceIds.join(', ')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <p className="notice">
+            Maintenance records are read from Jira.
+            Network topology and evidence are synthetic.
+            No production safety guarantee.
+          </p>
+        </section>
       )}
       {result && (
         <>
