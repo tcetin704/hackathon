@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import SaveAnalysisComment from './SaveAnalysisComment';
 import graphDemoInput from '../../../src/engine/fixtures/graph-demo-input.json';
 import JiraIssueDetails from './JiraIssueDetails';
 import ScheduleOptimization from './ScheduleOptimization';
@@ -209,6 +210,14 @@ function App() {
             <p className="warning" key={index}>{warning}</p>
           ))}
         </>
+      )}
+      {response?.ok &&
+        response.source === 'JIRA_DEMO' &&
+        response.analysisFingerprint && (
+          <SaveAnalysisComment
+            key={response.analysisFingerprint}
+            analysis={response}
+          />
       )}
     </main>
   );
