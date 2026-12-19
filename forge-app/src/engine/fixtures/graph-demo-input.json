@@ -1,0 +1,157 @@
+{
+  "contractVersion": "1",
+  "serviceId": "SVC-001",
+  "horizonStart": "2026-12-20T01:00:00+03:00",
+  "horizonMin": 240,
+  "stepMin": 15,
+  "currency": "TRY",
+  "evidence": [
+    {
+      "id": "E-001",
+      "title": "Physical route diversity attestation",
+      "sourceRef": "synthetic:route-attestation",
+      "observedAt": "2026-12-05T09:00:00Z",
+      "lastTopologyChangeAt": "2026-12-12T09:00:00Z",
+      "status": "STALE",
+      "question": "Do routes A and C share the affected physical segments?",
+      "verificationCost": 250
+    }
+  ],
+  "jobs": [
+    {
+      "id": "J101",
+      "issueKey": "CHG-101",
+      "startMin": 0,
+      "durationMin": 60,
+      "affectedResourceIds": [
+        "R-A"
+      ],
+      "maxDelayMin": 90,
+      "delayCostPerMin": 10,
+      "sourceVersion": "demo-v1"
+    },
+    {
+      "id": "J102",
+      "issueKey": "CHG-102",
+      "startMin": 30,
+      "durationMin": 60,
+      "affectedResourceIds": [
+        "R-B"
+      ],
+      "maxDelayMin": 90,
+      "delayCostPerMin": 10,
+      "sourceVersion": "demo-v1"
+    },
+    {
+      "id": "J103",
+      "issueKey": "CHG-103",
+      "startMin": 45,
+      "durationMin": 60,
+      "affectedResourceIds": [
+        "R-C"
+      ],
+      "maxDelayMin": 90,
+      "delayCostPerMin": 10,
+      "sourceVersion": "demo-v1"
+    }
+  ],
+  "sourceNodeId": "S",
+  "targetNodeId": "T",
+  "hypothesisCoverageComplete": true,
+  "nodes": [
+    {
+      "id": "S",
+      "name": "Service edge"
+    },
+    {
+      "id": "A",
+      "name": "Aggregation A"
+    },
+    {
+      "id": "B",
+      "name": "Aggregation B"
+    },
+    {
+      "id": "C",
+      "name": "Aggregation C"
+    },
+    {
+      "id": "T",
+      "name": "Core gateway"
+    }
+  ],
+  "links": [
+    {
+      "id": "L-S-A",
+      "from": "S",
+      "to": "A",
+      "direction": "BIDIRECTIONAL",
+      "resourceIds": [
+        "R-A"
+      ]
+    },
+    {
+      "id": "L-A-T",
+      "from": "A",
+      "to": "T",
+      "direction": "BIDIRECTIONAL",
+      "resourceIds": [
+        "R-A"
+      ]
+    },
+    {
+      "id": "L-S-B",
+      "from": "S",
+      "to": "B",
+      "direction": "BIDIRECTIONAL",
+      "resourceIds": [
+        "R-B"
+      ]
+    },
+    {
+      "id": "L-B-T",
+      "from": "B",
+      "to": "T",
+      "direction": "BIDIRECTIONAL",
+      "resourceIds": [
+        "R-B"
+      ]
+    },
+    {
+      "id": "L-S-C",
+      "from": "S",
+      "to": "C",
+      "direction": "BIDIRECTIONAL",
+      "resourceIds": [
+        "R-C"
+      ]
+    },
+    {
+      "id": "L-C-T",
+      "from": "C",
+      "to": "T",
+      "direction": "BIDIRECTIONAL",
+      "resourceIds": [
+        "R-C"
+      ]
+    }
+  ],
+  "hypotheses": [
+    {
+      "evidenceId": "E-001",
+      "yes": {
+        "linkResourceOverrides": {
+          "L-S-A": [
+            "R-A",
+            "R-C"
+          ],
+          "L-S-C": [
+            "R-A",
+            "R-C"
+          ]
+        }
+      },
+      "no": {}
+    }
+  ]
+}
