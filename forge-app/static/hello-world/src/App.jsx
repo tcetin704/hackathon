@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import graphDemoInput from '../../../src/engine/fixtures/graph-demo-input.json';
+import ScheduleOptimization from './ScheduleOptimization';
 import VerificationDecision from './VerificationDecision';
 import GraphTopology from './GraphTopology';
 import { invoke } from '@forge/bridge';
@@ -27,6 +28,8 @@ function App() {
         data = await invoke('evaluateVerificationDecision', {
           input: demoInput
         });
+      } else if (mode === 'v4') {
+        data = await invoke('optimizeMaintenanceSchedule');
       } else {
         data = await invoke('analyzeMaintenance', {
           input: demoInput
@@ -70,6 +73,13 @@ function App() {
         <button onClick={() => runAnalysis('v3')} disabled={loading}>
           V3 — Verification decision
         </button>
+
+        <button
+          onClick={() => runAnalysis('v4')}
+          disabled={loading}
+        >
+          V4 — Schedule optimization
+        </button>
       </div>
 
 {loading && <p>Analyzing...</p>}
@@ -81,7 +91,7 @@ function App() {
           {response.error.code}: {response.error.message}
         </p>
       )}
-      {response?.ok && response.input && (
+      {response?.ok && response.result && response.input && (
         <GraphTopology
           graph={graphDemoInput}
           input={response.input}
@@ -89,6 +99,12 @@ function App() {
       )}
       {response?.ok && response.report && (
         <VerificationDecision report={response.report} />
+      )}
+      {response?.ok && response.optimized && (
+        <ScheduleOptimization
+          initial={response.initial}
+          optimized={response.optimized}
+        />
       )}
       {result && (
         <>

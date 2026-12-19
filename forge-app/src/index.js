@@ -1,5 +1,6 @@
 import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
+import { runScheduleOptimization } from './scheduler-resolver';
 import { runVerificationDecision } from './decision-resolver';
 import { runMaintenanceAnalysis } from './analysis-resolver';
 import { runGraphAnalysis } from './graph-resolver';
@@ -24,4 +25,5 @@ resolver.define('fetchLabels', async (req) => {
 resolver.define('analyzeMaintenance', runMaintenanceAnalysis);
 resolver.define('analyzeGraphMaintenance', runGraphAnalysis);
 resolver.define('evaluateVerificationDecision', runVerificationDecision);
+resolver.define('optimizeMaintenanceSchedule', runScheduleOptimization);
 export const handler = resolver.getDefinitions();
