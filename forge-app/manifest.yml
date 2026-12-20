@@ -114,3 +114,10 @@ app:
       required: true
     confluence:
       required: false
+  rovo:
+    tag: cutwit
+    description: Analyze maintenance risks, evidence costs and coordination links.
+    keywords:
+      - maintenance-risk
+      - evidence
+      - teamwork-graph
