@@ -69,6 +69,7 @@ permissions:
     - storage:app
     - read:page:confluence
     - write:page:confluence
+    - read:cmdb-object:jira
 
 app:
   runtime:

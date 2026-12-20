@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import SaveAnalysisComment from './SaveAnalysisComment';
 import ApplyScheduleProposal from './ApplyScheduleProposal';
 import graphDemoInput from '../../../src/engine/fixtures/graph-demo-input.json';
+import CheckAssetsInventory from './CheckAssetsInventory';
 import CreateConflictLink from './CreateConflictLink';
 import CreateVerificationRequest from './CreateVerificationRequest';
 import PublishConfluenceReport from './PublishConfluenceReport';
@@ -362,6 +363,14 @@ function App() {
             onBusyChange={setReportSaving}
           />
       )}
+      {response?.ok &&
+        response.source === 'JIRA_DEMO' &&
+        response.analysisFingerprint && (
+          <CheckAssetsInventory
+            key={response.analysisFingerprint}
+            analysis={response}
+          />
+        )}
     </main>
   );
 }

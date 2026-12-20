@@ -1,6 +1,7 @@
 import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
 import { applyJiraMaintenanceShift } from './jira-schedule-update-resolver';
+import { verifyJiraMaintenanceAssets } from './jira-assets-resolver';
 import { saveJiraMaintenanceAnalysis } from './jira-analysis-comment-resolver';
 import { analyzeJiraMaintenance } from './jira-maintenance-resolver';
 import { publishConfluenceRiskReport } from './confluence-report-resolver.js';
@@ -50,5 +51,9 @@ resolver.define(
 resolver.define(
   'publishConfluenceRiskReport',
   publishConfluenceRiskReport
+);
+resolver.define(
+  'verifyJiraMaintenanceAssets',
+  verifyJiraMaintenanceAssets
 );
 export const handler = resolver.getDefinitions();
