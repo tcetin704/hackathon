@@ -76,16 +76,17 @@ function compare(rows){
       currentOutageMin:s.outageMin,deltaMin:s.outageMin-first.scenarios.find(p=>p.scenarioId===s.scenarioId).outageMin}))};
 }
 
-export function createConfiguredHistoryHandlers({store,history,checkAdmin,diagnose,readIssue,demoInput,analyze,now=()=>new Date()}){
-  async function run(req,save){
+export function createConfiguredHistoryHandlers({store,history,checkAdmin,diagnose,readIssue,demoInput,analyze,audit,now=()=>new Date()}){
+  async function run(req,mode){
+    const save=mode==='record', queueAudit=mode==='queue';
     try{
       if(typeof req?.context?.accountId!=='string'||!req.context.accountId||await checkAdmin()!==true)
         return fail('FORBIDDEN','Jira administrator access is required.');
       const payload=req?.payload;
       if(!payload||typeof payload!=='object'||Array.isArray(payload)||
-        Object.keys(payload).some(k=>k!=='expectedRevision'&&!(save&&k==='confirmed'))||
+        Object.keys(payload).some(k=>k!=='expectedRevision'&&!((save||queueAudit)&&k==='confirmed'))||
         !Number.isSafeInteger(payload.expectedRevision)||payload.expectedRevision<1||
-        (save&&payload.confirmed!==true))return fail('INVALID_INPUT','Select a saved revision and confirm recording the analysis.');
+        ((save||queueAudit)&&payload.confirmed!==true))return fail('INVALID_INPUT','Select a saved revision and confirm recording the analysis.');
       const draft=await store.load();
       if(draft.state!=='DRAFT'||draft.revision!==payload.expectedRevision||!draft.config)return stale();
       const config=validateSiteConfig(draft.config);
@@ -113,10 +114,17 @@ export function createConfiguredHistoryHandlers({store,history,checkAdmin,diagno
       const result=save?await history.append(scope,scenarioIds,{snapshotId,...summary},now):
         {status:'READ_ONLY',rows:await history.list(scope,scenarioIds)};
       if((await store.load()).revision!==draft.revision)return stale();
+      if(mode==='queue'||mode==='auditStatus'){
+        if(!audit)return unavailable();
+        const auditResult=await (queueAudit?audit.start(scope,publicRows(result.rows)):audit.status(scope,publicRows(result.rows)));
+        if((await store.load()).revision!==draft.revision)return stale();
+        return auditResult.ok?{...auditResult,source:'CONFIGURED_RISK_AUDIT',revision:draft.revision}:auditResult;
+      }
       return {ok:true,revision:draft.revision,source:'CONFIGURED_HISTORY',saveStatus:result.status,
         limit:MAX_HISTORY,entries:publicRows(result.rows),comparison:compare(result.rows),
         disclaimer:'Synthetic model history only. Changes in modeled outage are not measured avoided downtime or maintenance approval.'};
     }catch{return unavailable();}
   }
-  return {record:req=>run(req,true),list:req=>run(req,false)};
+  return {record:req=>run(req,'record'),list:req=>run(req,'list'),queue:req=>run(req,'queue'),auditStatus:req=>run(req,'auditStatus')};
 }
+
