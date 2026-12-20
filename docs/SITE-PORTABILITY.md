@@ -195,3 +195,32 @@ Example binding data is in the unit test and inactive UI draft; IDs are delibera
   input, authorization, and external write outcome recording. New consumer
   requires deployment to a separate development sandbox before live verification.
   No permission scope change, live deployment or main merge performed.
+
+
+## Phase 4g — configured Jira panel and verified request Graph scope
+
+- The existing Jira coordination panel now routes through the same configured
+  read dispatcher as Rovo/MCP, taking issue and site identity from trusted
+  server context. It is available on a Jira issue rather than hard-coded demo
+  keys, but only authorized and mapped issues can return configured results.
+  The original unconfigured demo keeps its legacy read path.
+- Maintenance identity checks compare actual Jira issue IDs between analysis,
+  live link reads and Graph. Mismatches are incomplete, not successful matches.
+  The analysis action fingerprint now also binds available Jira issue IDs.
+- After a configured JSM request is created and verified, the app records
+  immutable provenance (source and request keys/IDs) in installation KVS,
+  scoped to the exact binding revision and synthetic service/horizon. Graph
+  only considers that request after fresh authenticated JSM reads confirm
+  identity and desk/request type. Unregistered requests (including requests
+  created before this phase), legacy requests, and requests of later binding
+  revisions are not imported or guessed. A provenance failure is reported
+  without retrying JSM creation. A coordination link is not completed
+  evidence verification, physical network diversity or maintenance approval.
+- The panel reports registered request verification status. Configured
+  responses expose no internal ARIs or raw issue summaries.
+- 113 isolated site-configuration tests passed locally. Tests include the
+  actual mocked Jira panel adapter, foreign/mismatched identities, denied
+  JSM requests, missing provenance and duplicate provenance writes.
+  No scope change, live deployment or main merge; real Graph availability,
+  indexing lag and JSM API response compatibility still require separate
+  sandbox testing. No automated backfill/reconciliation is provided.
