@@ -49,6 +49,13 @@ export function createConfiguredProductOperations(io){
       const verified=await io.readRequest(created.issueKey);
       if(verified?.issueKey!==created.issueKey||!same(verified.serviceDeskId,b.serviceDeskId)||
         !same(verified.requestTypeId,b.requestTypeId))throw Error('Request verification failed');
+      // Provenance is optional for legacy/mocked adapters. A failed provenance
+      // write does not retry creation or pretend that Graph can trust the request.
+      let provenanceUnavailable=false;
+      if(io.recordVerification){
+        try{await io.recordVerification(p,verified);}
+        catch{provenanceUnavailable=true;}
+      }
       let linked=false;
       try {
         const type=await io.readRelatesType();
@@ -57,7 +64,7 @@ export function createConfiguredProductOperations(io){
           linked=!!await io.findLink(p.issueKey,created.issueKey,type);
         }
       }catch{ /* request created; report link failure, never retry creation automatically */ }
-      return {ok:true,kind:'JSM',requestKey:created.issueKey,linked};
+      return {ok:true,kind:'JSM',requestKey:created.issueKey,linked,...(provenanceUnavailable?{verificationGraphStatus:'PROVENANCE_UNAVAILABLE'}:{})};
     },
     async confluence(p){
       const b=p.config.confluence,title='CutWitness Risk Report - '+p.issueKey+' - '+p.fingerprint;
@@ -104,3 +111,4 @@ export function createConfiguredProductOperations(io){
     }
   };
 }
+
