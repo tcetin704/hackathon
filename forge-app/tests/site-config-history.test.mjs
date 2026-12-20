@@ -98,3 +98,18 @@ test('bounded append-only storage retains previous entries without overwriting',
   }
   assert.equal(s.data.size,MAX_HISTORY);assert.equal((await history.list(scope,ids))[0].slot,1);
 });
+
+test('queued audit and status require same current authorization and exact saved revision',async()=>{
+  const s=fixture();await s.record();const calls=[];
+  const audit={start:async(scope,rows)=>{calls.push({scope,rows});return {ok:true,status:'QUEUED'};},
+    status:async(scope,rows)=>{calls.push({scope,rows});return {ok:true,status:'COMPLETED'};}};
+  const h=createConfiguredHistoryHandlers({...s.deps,audit});
+  assert.equal((await h.queue({context:ctx,payload:{expectedRevision:1}})).ok,false);
+  assert.equal((await h.queue({context:ctx,payload:{expectedRevision:1,confirmed:true,scope:'forged'}})).ok,false);
+  assert.equal((await h.queue({context:ctx,payload:{expectedRevision:1,confirmed:true}})).status,'QUEUED');
+  assert.equal(calls[0].rows.length,1);
+  assert.equal((await h.auditStatus({context:ctx,payload:{expectedRevision:1}})).status,'COMPLETED');
+  assert.equal(calls[0].scope,calls[1].scope);
+  s.state.admin=false;assert.equal((await h.auditStatus({context:ctx,payload:{expectedRevision:1}})).ok,false);
+  assert.equal(calls.length,2);
+});
