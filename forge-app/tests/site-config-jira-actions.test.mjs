@@ -183,3 +183,34 @@ test('Forge adapter uses asUser, exact dynamic Jira routes and sandbox gate',asy
     {path:'/rest/api/3/issue/LAB-8',method:'PUT'}]);
   assert.ok(calls.every(c=>!c.path.includes('CWMAINT')));
 });
+
+test('confirmed action records minimized attempt metadata and outcome without exposing actor reference',async()=>{
+  const s=fixture(),attempts=[],outcomes=[];
+  const old=s.deps.claim;
+  const h=createConfiguredJiraActions({...s.deps,claim:async(id,m)=>{attempts.push(m);return old(id);},
+    auditOutcome:async(id,m)=>outcomes.push(m)});
+  const p=(await h.prepare({context:ctx,payload:{expectedRevision:1}})).actionPlan;
+  const result=await h.execute({context:ctx,payload:{expectedRevision:1,fingerprint:p.fingerprint,actionId:'comment',confirmed:true}});
+  assert.equal(result.ok,true);assert.equal(result.auditStatus,'CONFIRMED');
+  assert.equal(attempts[0].kind,'COMMENT');assert.equal(attempts[0].issueKey,'LAB-8');
+  assert.match(attempts[0].actorRef,/^[a-f0-9]{64}$/);assert.notEqual(attempts[0].actorRef,ctx.accountId);
+  assert.equal(outcomes[0].status,'CONFIRMED');assert.ok(!JSON.stringify(result).includes('actorRef'));
+});
+test('audit storage failure cannot turn successful external write into retryable action',async()=>{
+  const s=fixture(),h=createConfiguredJiraActions({...s.deps,auditOutcome:async()=>{throw Error('unavailable');}});
+  const p=(await h.prepare({context:ctx,payload:{expectedRevision:1}})).actionPlan;
+  const req={context:ctx,payload:{expectedRevision:1,fingerprint:p.fingerprint,actionId:'comment',confirmed:true}};
+  const r=await h.execute(req);assert.equal(r.ok,true);assert.equal(r.auditStatus,'OUTCOME_RECORD_UNAVAILABLE');
+  assert.equal((await h.execute(req)).error.code,'ACTION_ALREADY_ATTEMPTED');assert.equal(s.writes.length,1);
+});
+test('audit distinguishes stale pre-write and ambiguous write outcomes',async()=>{
+  for(const mode of ['stale','unknown']){
+    const s=fixture(),outcomes=[];
+    if(mode==='stale')s.deps.claim=async()=>{s.issues['LAB-4'].fields.updated=date(8);return true;};
+    else s.io.addComment=async()=>{throw Error('lost response');};
+    const h=createConfiguredJiraActions({...s.deps,auditOutcome:async(id,m)=>outcomes.push(m)});
+    const p=(await h.prepare({context:ctx,payload:{expectedRevision:1}})).actionPlan;
+    const r=await h.execute({context:ctx,payload:{expectedRevision:1,fingerprint:p.fingerprint,actionId:'comment',confirmed:true}});
+    assert.equal(r.ok,false);assert.equal(outcomes[0].status,mode==='stale'?'NOT_EXECUTED':'OUTCOME_UNKNOWN');
+  }
+});
