@@ -102,8 +102,11 @@ function Replay({ result, Topology }) {
 }
 
 export default function PlanningLab({ disabled, Topology }) {
-  const [snapshot, setSnapshot] = useState(null);
-  const [selection, setSelection] = useState({});
+  // React 16 does not batch asynchronous file reads. Publish both fields atomically.
+  const [source, setSource] = useState(null);
+  const snapshot = source?.snapshot;
+  const selection = source?.selection;
+  function setSelection(next) { setSource({snapshot, selection:next}); }
   const [settings, setSettings] = useState(defaults);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -115,7 +118,7 @@ export default function PlanningLab({ disabled, Topology }) {
   function clear() {setResult(null);setError('');}
   function update(key, value) {clear();setSettings({...settings, [key]: value});}
   function choose(key, value) {clear();setSelection({...selection, [key]: value, attested: false});}
-  function reset() {clear();setSnapshot(null);setSelection({});setSettings(defaults);}
+  function reset() {clear();setSource(null);setSettings(defaults);}
   async function loadFile(e) {
     const file = e.target.files[0];
     e.target.value = '';
@@ -125,8 +128,9 @@ export default function PlanningLab({ disabled, Topology }) {
       if (file.size > 512000) throw new Error();
       const next = readExport(await file.text());
       const first = next.links[0];
-      setSnapshot(next);
-      setSelection({from:first.from, to:first.to, resources:['link:' + first.id, '', ''], attested:false});
+      setSource({snapshot:next, selection:{
+        from:first.from, to:first.to, resources:['link:' + first.id, '', ''], attested:false
+      }});
     } catch {setError('Cannot open export. Use a valid .routeguard.json file up to 512 KB. Demo selected.');}
     finally {setReading(false);}
   }

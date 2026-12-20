@@ -8,6 +8,13 @@ const find = selector => root.querySelector('.rg-lab ' + selector);
 function check(value) {
   if (!value) throw new Error('Planning UI assertion failed');
 }
+function fail(err) {
+  document.body.dataset.planner = 'failed';
+  const details=document.createElement('pre');
+  details.textContent=String(err?.stack || err).slice(0,1000);
+  document.body.appendChild(details);
+}
+window.addEventListener('error', e => fail(e.error || e.message));
 async function run() {
   ReactDOM.render(<AdvancedAnalysis/>, root);
   find('[type=submit]').click();
@@ -30,4 +37,4 @@ async function run() {
   check(!find('.rg-player') && find('.rg-source').textContent.includes('Synthetic demo'));
   document.body.dataset.planner = 'passed';
 }
-run().catch(err => {document.body.dataset.planner = 'failed';console.error(err);});
+run().catch(fail);
