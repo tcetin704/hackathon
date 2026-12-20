@@ -302,6 +302,10 @@ function buildScheduleProposal(input, result) {
 
 export async function analyzeJiraMaintenance(req) {
     const currentKey = req?.context?.extension?.issue?.key;
+    return analyzeJiraMaintenanceForIssue(currentKey);
+}
+
+export async function analyzeJiraMaintenanceForIssue(currentKey) {
 
     if (!DEMO_TASKS.some((task) => task.key === currentKey)) {
         return {
