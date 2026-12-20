@@ -1,4 +1,4 @@
-# Site portability — phases 1–4c
+# Site portability — phases 1–4h
 
 This work starts from the preserved final integration release. The purpose is to
 remove the dependency on one demo site's numeric identifiers without changing
@@ -224,3 +224,46 @@ Example binding data is in the unit test and inactive UI draft; IDs are delibera
   No scope change, live deployment or main merge; real Graph availability,
   indexing lag and JSM API response compatibility still require separate
   sandbox testing. No automated backfill/reconciliation is provided.
+
+
+
+## Phase 4h — legacy integration isolation and release preflight
+
+- Reviewed the registered Jira, JSM, Confluence, Assets, history, audit and
+  Rovo/MCP code paths. The original demo host and numerical IDs are retained
+  in legacy compatibility code, not treated as portable defaults.
+- All ten legacy site-specific bridge registrations require an authenticated
+  resolver context, an unconfigured KVS state, and an exact original demo
+  canonical base URL returned by authenticated Jira serverInfo (not UI/model
+  supplied data). The agent legacy fallback uses the same gate. Unknown,
+  malformed or inaccessible state blocks legacy execution. No new scope.
+- The main UI discovers the site mode server-side and hides legacy analysis,
+  action and history controls on independent sites. Configured flows remain
+  in Site setup. The original demo site rejects new draft saves; a separate
+  canonical Atlassian Cloud site is required. This is an entry-point guard,
+  not a transaction across KVS and Jira; in-flight calls are not cancelled.
+  Custom-domain-only responses are deliberately not supported.
+- 119 isolated site-configuration tests passed locally, including original-site
+  save denial, forged site inputs, binding drift and fixed-destination
+  resolver registration coverage. The current production deployment is
+  unchanged. This is not a comprehensive vulnerability scan.
+
+### Independent sandbox acceptance checklist
+
+1. Verify the site is distinct from the original demo host; create a dedicated
+   Forge development environment using the existing App ID and authorized
+   contributor account. Do not overwrite the original development/production
+   installation or use a production tenant.
+2. Prepare the three synthetic Jira tasks and six mapped custom fields per the
+   schema. Optional products may be null. Confirm Jira-only diagnostics and
+   preview, then add optional bindings and revalidate. No actual network data.
+3. Run configured Graph, Rovo/MCP, history, async audit and permission-denial
+   cases. Verify unrelated keys and spoofed payloads fail; on an unconfigured
+   independent site, legacy controls and direct calls must be blocked.
+4. Only with explicit sandbox authorization, enable the exact development
+   allowlist variables documented above; verify comments, links, date updates,
+   JSM and Confluence in synthetic records, including replay and uncertain
+   outcomes. Disable write flags after the test. No production writes.
+5. Validate the original demo regression separately if a later release is
+   requested. Do not merge or deploy production until the team reviews the
+   live acceptance results and known limitations.
