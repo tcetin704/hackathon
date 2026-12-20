@@ -83,8 +83,9 @@ export default function JiraIssueDetails() {
           </p>
 
           <p className="notice">
-            Maintenance data is not configured.
-            Analysis buttons still use synthetic demo data.
+            Jira maintenance analysis uses maintenance records from the
+            configured demo project. Other analysis modes use synthetic data
+            or manually imported NetBox snapshots.
           </p>
         </>
       )}
