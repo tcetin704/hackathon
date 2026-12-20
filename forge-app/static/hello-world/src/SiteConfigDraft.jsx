@@ -95,7 +95,7 @@ export default function SiteConfigDraft() {
       const result=await invoke('executeConfiguredJiraAction',payload);
       if(result?.ok){
         if(result.kind==='ASSETS'){setAssetChecks(result.checks);setActionMessage('Read-only Assets check: '+result.status);}
-        else if(result.kind==='JSM')setActionMessage('Verification request '+result.requestKey+(result.linked?' created and linked.':' created; link not verified. Check Jira.'));
+        else if(result.kind==='JSM')setActionMessage('Verification request '+result.requestKey+(result.linked?' created and linked.':' created; link not verified. Check Jira.')+(result.verificationGraphStatus==='PROVENANCE_UNAVAILABLE'?' Graph provenance could not be stored.':' '));
         else if(result.kind==='CONFLUENCE')setActionMessage('Verified Confluence page ID: '+result.pageId);
         else setActionMessage('Jira action confirmed. Prepare a new plan for further actions.');
       }
@@ -244,5 +244,6 @@ export default function SiteConfigDraft() {
     </details>
   );
 }
+
 
 
