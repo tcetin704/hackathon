@@ -15,6 +15,8 @@ export default function SiteConfigDraft() {
   const [draft, setDraft] = useState(null);
   const [text, setText] = useState('');
   const [diagnostics, setDiagnostics] = useState(null);
+  const [history, setHistory] = useState(null);
+  const [recordConfirmed, setRecordConfirmed] = useState(false);
   const [preview, setPreview] = useState(null);
   const [actionPlan, setActionPlan] = useState(null);
   const [selectedAction, setSelectedAction] = useState('');
@@ -27,6 +29,7 @@ export default function SiteConfigDraft() {
 
   async function run(operation) {
     setPreview(null);
+    setHistory(null);
     setActionPlan(null);
     setSelectedAction('');
     setActionConfirmed(false);
@@ -38,6 +41,7 @@ export default function SiteConfigDraft() {
       const data = await operation();
       if (data?.diagnostics) setDiagnostics(data.diagnostics);
       if (data?.ok !== true) throw new Error(data?.error?.message ?? 'Configuration service unavailable.');
+      if (data.source === 'CONFIGURED_HISTORY') setHistory(data);
       if (data.actionPlan) setActionPlan(data.actionPlan);
       if (data.preview) setPreview({...data.preview, revision:data.revision});
       if (data.draft) {
@@ -49,6 +53,7 @@ export default function SiteConfigDraft() {
     } finally {
       setBusy(false);
       setConfirmed(false);
+      setRecordConfirmed(false);
     }
   }
 
@@ -117,6 +122,8 @@ export default function SiteConfigDraft() {
             onChange={event => {
               setText(event.target.value);
               setPreview(null);
+              setHistory(null);
+              setRecordConfirmed(false);
               setActionPlan(null);
               setSelectedAction('');
               setActionConfirmed(false);
@@ -143,6 +150,35 @@ export default function SiteConfigDraft() {
           <button disabled={busy || !confirmed || diagnostics?.bindingsReady !== true} onClick={save}>Save inactive draft</button>
           <button disabled={busy || draft.revision < 1} onClick={runPreview}>Preview saved draft analysis</button>
           <p>Preview reads the saved revision, not unsaved edits, from a configured maintenance issue. Synthetic model only; no changes are made to Jira.</p>
+          <section aria-label="Configured analysis history">
+            <h3>Model analysis history</h3>
+            <p>Record a fresh analysis of the saved draft in app storage. No Jira records are changed.</p>
+            <label><input type="checkbox" checked={recordConfirmed}
+              disabled={busy || draft.revision < 1} onChange={e=>setRecordConfirmed(e.target.checked)}/>
+              I confirm storing this synthetic analysis summary.
+            </label>
+            <button disabled={busy || draft.revision < 1 || !recordConfirmed}
+              onClick={()=>run(()=>invoke('recordConfiguredAnalysis',{expectedRevision:draft.revision,confirmed:recordConfirmed}))}>Record fresh analysis</button>
+            <button disabled={busy || draft.revision < 1}
+              onClick={()=>run(()=>invoke('getConfiguredAnalysisHistory',{expectedRevision:draft.revision}))}>Load analysis history</button>
+            {history && (
+              <div>
+                <p role="status">{history.saveStatus} · {history.entries.length} / {history.limit} snapshots · Revision {history.revision}</p>
+                {history.saveStatus==='LIMIT_REACHED' && <p>History is full. Existing snapshots are retained; no new entry was saved.</p>}
+                <ul>{history.entries.map(entry=><li key={entry.slot}>
+                  {entry.recordedAt} · {entry.status} · {entry.scenarios.map(s=>s.scenarioId+': '+s.outageMin+' min').join(' · ')}
+                </li>)}</ul>
+                {history.comparison && <div>
+                  <h4>Latest two saved snapshots</h4>
+                  <p>{history.comparison.fromStatus} → {history.comparison.toStatus}</p>
+                  <ul>{history.comparison.scenarios.map(s=><li key={s.scenarioId}>
+                    {s.scenarioId}: {s.previousOutageMin} → {s.currentOutageMin} min ({s.deltaMin>0?'+':''}{s.deltaMin} min)
+                  </li>)}</ul>
+                </div>}
+                <p>{history.disclaimer}</p>
+              </div>
+            )}
+          </section>
           <button disabled={busy || draft.revision < 1} onClick={prepareActions}>Prepare configured actions</button>
           {actionPlan && (
             <section aria-label="Configured Jira action plan">
@@ -179,3 +215,4 @@ export default function SiteConfigDraft() {
     </details>
   );
 }
+
