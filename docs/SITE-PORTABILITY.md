@@ -164,3 +164,34 @@ Example binding data is in the unit test and inactive UI draft; IDs are delibera
   and revision separation, permission failure, and corrupted records.
   Live KVS behavior, performance, permissions and UI still need independent
   sandbox tests. No scopes were added, no deployment or live writes performed.
+
+
+## Phase 4f — configured background risk audit and action outcome records
+
+- A separate Forge Async Events queue and worker summarize the exact currently
+  saved model history (up to 20 snapshots). The request is immutable, scoped to
+  the configured history identity, and deduplicated for that exact set of
+  records. The worker uses KVS only, not Jira or user credentials. Queue events
+  contain only internal scope/request hashes; results are not exposed by
+  caller-selected identifiers. Repeated deliveries cannot overwrite the first
+  outcome; ambiguous submissions are not automatically retried.
+- Queue submission needs explicit confirmation and status reads require fresh
+  authorization and the same checks as configured history. The panel displays
+  the audit corresponding to the *current* saved history, not an older audit
+  after a new snapshot. There is no retry/reset or old-audit browser yet.
+  Summary includes risk counts, modeled latest/maximum outage and last delta.
+- Configured external write claims now atomically include minimized attempt
+  metadata: revision, issue key, action kind, pseudonymous actor reference
+  (hashed account ID), timestamp. A separate immutable outcome distinguishes
+  confirmed, partially linked JSM, not executed, and unknown results.
+  An outcome storage failure does not trigger another external write or turn
+  a confirmed product result into a failure. The UI reports the audit status.
+  Only claimed external writes are recorded, not denied requests, read-only
+  Assets checks, or already-existing links. This is not a complete security
+  audit or tamper-evident log. There is no audit log search/export or retention
+  policy yet. Existing legacy claims and legacy risk audit queue remain intact.
+- 105 isolated site-configuration tests passed locally. New tests cover pinned
+  input, concurrent submission and delivery, ambiguous queue response, invalid
+  input, authorization, and external write outcome recording. New consumer
+  requires deployment to a separate development sandbox before live verification.
+  No permission scope change, live deployment or main merge performed.
