@@ -101,6 +101,7 @@ permissions:
     - read:page:confluence
     - write:page:confluence
     - read:cmdb-object:jira
+    - read:cmdb-type:jira
     - read:graph:issue:jira
 
 app:
