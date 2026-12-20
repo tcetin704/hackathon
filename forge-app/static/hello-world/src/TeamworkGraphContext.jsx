@@ -41,7 +41,7 @@ export default function TeamworkGraphContext() {
     }
   }
 
-  if (!['CWMAINT-1', 'CWMAINT-2', 'CWMAINT-3'].includes(issueKey)) return error ? <p className="warning">{error}</p> : null;
+  if (!issueKey) return error ? <p className="warning">{error}</p> : null;
 
   return (
     <section className="panel">
@@ -57,16 +57,17 @@ export default function TeamworkGraphContext() {
             <strong>Graph status:</strong> {result.graphStatus}
           </p>
           <p>{result.graphMessage}</p>
+          {result.verificationStatus && <p>Configured revision {result.revision} · Verification request: {result.verificationStatus}</p>}
           {result.graphStatus !== 'UNAVAILABLE' && (
             <p>Source: live Atlassian Teamwork Graph API. {result.matchedCount} / {result.jiraLinks.length} Jira links matched.</p>
           )}
           <h3>Live Jira links</h3>
           <p>Graph compares work item identities across hierarchy relationships, not individual link types.</p>
-          {!result.jiraLinks.length && <p>No demo maintenance or evidence-request links returned by Jira.</p>}
+          {!result.jiraLinks.length && <p>No eligible maintenance or evidence-request links returned by Jira.</p>}
           {result.jiraLinks.map(link => {
-            const hasMatch = result.graphLinks.some(node => node.ari === link.ari && node.issueKey === link.issueKey);
+            const hasMatch = result.graphLinks.some(node => node.issueKey === link.issueKey && (result.source==='CONFIGURED_TEAMWORK_GRAPH' || node.ari === link.ari));
             return (
-              <div className="panel" key={link.ari}>
+              <div className="panel" key={link.ari ?? link.issueKey}>
                 <p><strong>{link.issueKey}</strong> — {link.category === 'EVIDENCE_REQUEST' ? 'Evidence verification request' : 'Maintenance task'}</p>
                 {link.summary && <p>{link.summary}</p>}
                 <p>Jira relationship: {link.relations.join(', ')}</p>
@@ -77,7 +78,7 @@ export default function TeamworkGraphContext() {
           {result.graphOnlyLinks.length > 0 && (
             <>
               <h3>Graph-only relationships</h3>
-              {result.graphOnlyLinks.map(link => <p key={link.ari}>{link.issueKey} — not confirmed by live Jira links.</p>)}
+              {result.graphOnlyLinks.map(link => <p key={link.ari ?? link.issueKey}>{link.issueKey} — not confirmed by live Jira links.</p>)}
             </>
           )}
           <p>Checked: {formatDate(result.checkedAt)} (Europe/Istanbul)</p>
@@ -87,4 +88,5 @@ export default function TeamworkGraphContext() {
     </section>
   );
 }
+
 
