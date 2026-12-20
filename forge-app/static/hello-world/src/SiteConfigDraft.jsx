@@ -84,20 +84,20 @@ export default function SiteConfigDraft() {
               setError('');
             }}
           />
-          <button disabled={busy} onClick={check}>Validate Jira bindings</button>
+          <button disabled={busy} onClick={check}>Validate configured bindings</button>
           {diagnostics && (
             <section aria-label="Binding diagnostics">
-              <p role="status">Jira diagnostics: {diagnostics.jiraReady ? 'PASS' : 'FAIL'} · Activation not available</p>
+              <p role="status">Binding diagnostics: {diagnostics.bindingsReady ? 'PASS' : 'FAIL'} · Activation not available</p>
               <ul>{diagnostics.checks.map(check => <li key={check.id}>{check.id}: {check.status}</li>)}</ul>
               <p>Optional products: {Object.entries(diagnostics.optional).map(([name,status]) => name + ': ' + status).join(' · ')}</p>
             </section>
           )}
           <label>
-            <input type="checkbox" checked={confirmed} disabled={busy || diagnostics?.jiraReady !== true}
+            <input type="checkbox" checked={confirmed} disabled={busy || diagnostics?.bindingsReady !== true}
               onChange={event => setConfirmed(event.target.checked)} />
             I confirm saving these demo bindings as an inactive draft.
           </label>
-          <button disabled={busy || !confirmed || diagnostics?.jiraReady !== true} onClick={save}>Save inactive draft</button>
+          <button disabled={busy || !confirmed || diagnostics?.bindingsReady !== true} onClick={save}>Save inactive draft</button>
         </>
       )}
       {busy && <p role="status">Checking site configuration…</p>}
