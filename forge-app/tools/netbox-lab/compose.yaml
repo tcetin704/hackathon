@@ -1,0 +1,57 @@
+# Disposable demonstration only. No host data directories and no published database.
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: netbox
+      POSTGRES_USER: netbox
+      POSTGRES_PASSWORD: ${RG_LAB_DB:?Use run.mjs}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-U", "netbox"]
+      interval: 3s
+      timeout: 4s
+      retries: 40
+  redis:
+    image: valkey/valkey:9.1-alpine
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 3s
+      timeout: 4s
+      retries: 40
+  netbox:
+    image: netboxcommunity/netbox:v4.7-5.1.2
+    user: "netbox:root"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      ALLOWED_HOSTS: "127.0.0.1 localhost"
+      DB_HOST: postgres
+      DB_NAME: netbox
+      DB_USER: netbox
+      DB_PASSWORD: ${RG_LAB_DB:?Use run.mjs}
+      SECRET_KEY: ${RG_LAB_SECRET:?Use run.mjs}
+      API_TOKEN_PEPPER_1: ${RG_LAB_PEPPER:?Use run.mjs}
+      REDIS_HOST: redis
+      REDIS_CACHE_HOST: redis
+      REDIS_DATABASE: "0"
+      REDIS_CACHE_DATABASE: "1"
+      SKIP_SUPERUSER: "true"
+      RG_LAB_ONLY: "routeguard-disposable"
+    healthcheck:
+      test: ["CMD", "/opt/netbox/health.sh"]
+      interval: 6s
+      timeout: 5s
+      start_period: 90s
+      retries: 50
+  proxy:
+    image: caddy:2-alpine
+    ports:
+      - "127.0.0.1::443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      netbox:
+        condition: service_healthy

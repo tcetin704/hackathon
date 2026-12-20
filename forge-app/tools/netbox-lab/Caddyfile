@@ -1,0 +1,8 @@
+{
+    auto_https disable_redirects
+    default_sni 127.0.0.1
+}
+https://127.0.0.1 {
+    tls internal
+    reverse_proxy netbox:8080
+}

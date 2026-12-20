@@ -82,7 +82,7 @@ Use the actual server's OpenAPI schema and test against its NetBox version
 before claiming live integration. The demo payload is synthetic.
 
 Supported subset: active named devices, enabled interfaces belonging to them,
-active direct cables with exactly one dcim.interface termination per side.
+connected direct cables (legacy fixture alias: active) with exactly one dcim.interface termination per side.
 The cable uses a_terminations/b_terminations with object_type and object_id.
 IDs map to nb-device-N and nb-cable-N. A cable is bidirectional in this model;
 this does not establish logical routing or traffic capacity.

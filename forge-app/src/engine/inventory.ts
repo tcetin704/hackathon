@@ -189,7 +189,9 @@ export function importNetBoxRecords(records:NetBoxRecords,meta:InventoryMetadata
     const key='nb-cable-'+c.id;
     const a=termination(c.a_terminations), b=termination(c.b_terminations);
     const from=a===null?undefined:endpoints.get(a),to=b===null?undefined:endpoints.get(b);
-    if(status(c.status)!=='active'||from===undefined||to===undefined||from===to){
+    // NetBox uses connected for cables. Retain active for the original fixtures.
+    const state=status(c.status);
+    if((state!=='connected'&&state!=='active')||from===undefined||to===undefined||from===to){
       warn('UNSUPPORTED_RECORD',key);continue;
     }
     // These custom fields are a RouteGuard integration convention, not native NetBox fields.

@@ -16,3 +16,5 @@ Thumbs.db
 
 # Operator-owned NetBox exports
 *.routeguard.json
+
+routeguard-lab-*/

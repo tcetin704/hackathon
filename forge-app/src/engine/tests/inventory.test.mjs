@@ -150,3 +150,12 @@ test('large inventory is accepted for drift, not silently truncated for the grap
   const prepared=prepareInventoryAnalysis(s,plan(),policy);
   assert.throws(()=>buildGraphAnalysisInput(prepared.graph),e=>e instanceof GraphBuildError&&e.code==='LIMIT_EXCEEDED');
 });
+test('real NetBox connected cables are usable while planned or decommissioning cables remain excluded',()=>{
+  for (const value of ['connected','planned','decommissioning','unknown']) {
+    const records=nb();
+    records.cables[0].status={value};
+    const {snapshot:s}=importNetBoxRecords(records,meta);
+    assert.equal(s.links.length, value==='connected'?1:0);
+    assert.equal(s.sourceComplete,value==='connected');
+  }
+});

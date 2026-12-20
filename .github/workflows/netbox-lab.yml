@@ -1,0 +1,34 @@
+name: NetBox lab
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/network-planning]
+    paths:
+      - .github/workflows/netbox-lab.yml
+      - forge-app/tools/netbox-lab/**
+      - forge-app/tools/netbox-export.mjs
+      - forge-app/src/engine/inventory.ts
+      - forge-app/src/engine/planning.mjs
+permissions:
+  contents: read
+jobs:
+  netbox-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Test two inventory snapshots against NetBox over HTTPS
+        run: node forge-app/tools/netbox-lab/run.mjs
+      - name: Save synthetic demo files only
+        uses: actions/upload-artifact@v4
+        with:
+          name: routeguard-lab
+          path: routeguard-lab-*/lab-*.routeguard.json
+          if-no-files-found: error
+          retention-days: 1
