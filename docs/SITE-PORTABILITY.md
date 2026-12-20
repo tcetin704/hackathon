@@ -136,3 +136,31 @@ Example binding data is in the unit test and inactive UI draft; IDs are delibera
   locally, including mocked Forge calls for the new dispatcher. Live Rovo/MCP
   context, administrator authorization and Graph regression remain to be tested
   in a separate configured sandbox.
+
+
+## Phase 4e — configured model analysis history
+
+- The administrator draft panel can explicitly record a fresh synthetic model
+  analysis or load saved summaries. This uses installation-scoped KVS, not
+  Jira writes. Current administrator permission, saved revision, Jira
+  diagnostics and authenticated access to all three records are checked on
+  each call. The scope includes the saved revision, bindings, actual Jira
+  record identities and synthetic model fixture. No caller-selected scope or
+  issue ID is accepted.
+- History is append-only through this application, using conflict-safe
+  FAIL_IF_EXISTS writes, bounded to 20 entries per scope. Consecutive identical
+  snapshots are deduplicated; when full, existing records are retained and
+  the UI reports the limit. No retention or cleanup migration is implemented.
+  Only timestamp, modeled status and per-scenario outage summaries are shown.
+  No action authorizations, raw Jira records or actor identity are displayed.
+- The comparison reports changes between the latest two saved snapshots,
+  not measured avoided downtime, financial savings or actual service health.
+  This is a synchronous model history comparison, not a migration of the
+  existing asynchronous risk audit worker or a security/compliance audit log.
+  Legacy demo history and audit paths are unchanged. Configured action
+  execution auditing and asynchronous audit migration remain follow-up work.
+- Tests: 94 isolated site configuration tests passed locally, including
+  model comparison, concurrent deduplication, bounded storage, identity
+  and revision separation, permission failure, and corrupted records.
+  Live KVS behavior, performance, permissions and UI still need independent
+  sandbox tests. No scopes were added, no deployment or live writes performed.
