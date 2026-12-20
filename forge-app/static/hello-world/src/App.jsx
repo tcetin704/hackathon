@@ -1,9 +1,14 @@
 import AdvancedAnalysis from './AdvancedAnalysis';
 import React, { useState } from 'react';
+import AnalysisHistory from './AnalysisHistory';
 import SaveAnalysisComment from './SaveAnalysisComment';
+import TeamworkGraphContext from './TeamworkGraphContext';
 import ApplyScheduleProposal from './ApplyScheduleProposal';
 import graphDemoInput from '../../../src/engine/fixtures/graph-demo-input.json';
+import CheckAssetsInventory from './CheckAssetsInventory';
 import CreateConflictLink from './CreateConflictLink';
+import CreateVerificationRequest from './CreateVerificationRequest';
+import PublishConfluenceReport from './PublishConfluenceReport';
 import JiraIssueDetails from './JiraIssueDetails';
 import ScheduleOptimization from './ScheduleOptimization';
 import VerificationDecision from './VerificationDecision';
@@ -20,6 +25,9 @@ function App() {
   const [scheduleSaving, setScheduleSaving] = useState(false);
   const [linkUpdate, setLinkUpdate] = useState(null);
   const [linkSaving, setLinkSaving] = useState(false);
+  const [verificationSaving, setVerificationSaving] = useState(false);
+  const [reportSaving, setReportSaving] = useState(false);
+  const [verificationUpdate, setVerificationUpdate] = useState(null);
 
   async function runAnalysis(mode) {
     setLoading(true);
@@ -27,6 +35,7 @@ function App() {
     setResponse(null);
     setScheduleUpdate(null);
     setLinkUpdate(null);
+    setVerificationUpdate(null);
 
     try {
       let data;
@@ -71,35 +80,37 @@ function App() {
       </header>
 
       <p className="notice">
-        Synthetic demo — not a production safety guarantee.
+        Jira analysis uses demo issues and synthetic topology. The planner uses sample data
+        or a manual NetBox JSON import without automatic sync. SAFE_IN_MODEL does
+        not guarantee live network safety or approve maintenance.
       </p>
 
       <JiraIssueDetails />
-      <AdvancedAnalysis disabled={loading || scheduleSaving || linkSaving} />
+      <TeamworkGraphContext />
 
       <div className="analysis-actions">
-        <button onClick={() => runAnalysis('v1')} disabled={loading || scheduleSaving || linkSaving}>
+        <button onClick={() => runAnalysis('v1')} disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}>
           V1 — Route analysis
         </button>
 
-        <button onClick={() => runAnalysis('v2')} disabled={loading || scheduleSaving || linkSaving}>
+        <button onClick={() => runAnalysis('v2')} disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}>
           V2 — Graph analysis
         </button>
 
-        <button onClick={() => runAnalysis('v3')} disabled={loading || scheduleSaving || linkSaving}>
+        <button onClick={() => runAnalysis('v3')} disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}>
           V3 — Verification decision
         </button>
 
         <button
           onClick={() => runAnalysis('v4')}
-          disabled={loading || scheduleSaving || linkSaving}
+          disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}
         >
           V4 — Schedule optimization
         </button>
 
         <button
           onClick={() => runAnalysis('jira')}
-          disabled={loading || scheduleSaving || linkSaving}
+          disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}
         >
           Analyze Jira maintenance
         </button>
@@ -227,6 +238,7 @@ function App() {
           <ApplyScheduleProposal
             key={'schedule-' + response.analysisFingerprint}
             analysis={response}
+            disabled={linkSaving || verificationSaving || reportSaving}
             onBusyChange={setScheduleSaving}
             onApplied={(data) => {
               setResponse(null);
@@ -262,7 +274,7 @@ function App() {
           <CreateConflictLink
             key={'link-' + response.analysisFingerprint}
             analysis={response}
-            disabled={scheduleSaving}
+            disabled={scheduleSaving || verificationSaving || reportSaving}
             onBusyChange={setLinkSaving}
             onCreated={(data) => {
               setResponse(null);
@@ -293,6 +305,80 @@ function App() {
           </p>
         </section>
       )}
+      {response?.ok &&
+        response.source === 'JIRA_DEMO' &&
+        response.analysisFingerprint && (
+          <CreateVerificationRequest
+            key={`verification-${response.analysisFingerprint}`}
+            analysis={response}
+            disabled={scheduleSaving || linkSaving || reportSaving}
+            onBusyChange={setVerificationSaving}
+            onCreated={(data) => {
+              setResponse(null);
+              setVerificationUpdate(data);
+            }}
+          />
+      )}
+
+      {verificationUpdate && (
+        <section className="panel">
+          <h2>Evidence verification request</h2>
+
+          <p className="schedule-success" role="status">
+            {verificationUpdate.alreadyExists
+              ? 'Existing verification request reused.'
+              : 'Verification request created successfully.'}
+          </p>
+
+          <p>
+            Request: {verificationUpdate.requestKey}
+          </p>
+
+          <p>
+            Evidence: {verificationUpdate.evidenceId}
+          </p>
+
+          <p>
+            Source issue: {verificationUpdate.issueKey}
+          </p>
+
+          <p>
+            Jira link: {verificationUpdate.linked
+              ? 'Verified'
+              : 'Not verified'}
+          </p>
+
+          {!verificationUpdate.linked && (
+            <p className="warning">
+              The request exists, but its Jira link could
+              not be verified. Run analysis again to retry
+              linking the existing request.
+            </p>
+          )}
+
+          <p>Run the analysis again to continue.</p>
+        </section>
+      )}
+      {response?.ok &&
+        response.source === 'JIRA_DEMO' &&
+        response.analysisFingerprint && (
+          <PublishConfluenceReport
+            key={`report-${response.analysisFingerprint}`}
+            analysis={response}
+            disabled={scheduleSaving || linkSaving || verificationSaving}
+            onBusyChange={setReportSaving}
+          />
+      )}
+      {response?.ok &&
+        response.source === 'JIRA_DEMO' &&
+        response.analysisFingerprint && (
+          <CheckAssetsInventory
+            key={response.analysisFingerprint}
+            analysis={response}
+          />
+        )}
+      <AnalysisHistory analysis={response} />
+      <AdvancedAnalysis disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving} />
     </main>
   );
 }

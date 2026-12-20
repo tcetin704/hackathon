@@ -7,19 +7,110 @@ modules:
       viewportSize: medium
       title: CutWitness
       icon: https://developer.atlassian.com/platform/forge/images/issue-panel-icon.svg
+
+  rovo:agent:
+    - key: cutwitness-risk-agent
+      name: CutWitness Risk Assistant
+      description: Explains maintenance risks, conflicts and evidence gaps using the CutWitness analysis engine.
+      prompt: resource:rovo-prompts;agent-prompt.txt
+      conversationStarters:
+        - Analyze maintenance risk for CWMAINT-2
+        - Explain the evidence gaps for CWMAINT-1
+        - Compare verification and delay costs for CWMAINT-3
+      actions:
+        - cw-analyze-risk
+        - cw-evidence-decision
+        - cw-teamwork-context
+
+  rovo:mcp:
+    - key: cutwitness-mcp
+      name: CutWitness Risk Tools
+      tools:
+        - cw-analyze-risk
+        - cw-evidence-decision
+        - cw-teamwork-context
+
+  action:
+    - key: cw-analyze-risk
+      name: Analyze maintenance risk
+      function: rovo-risk
+      description: Runs the CutWitness analysis engine using current Jira demo maintenance records and returns modeled outages, conflicts and verified schedule proposals.
+      actionVerb: GET
+      inputs:
+        issueKey:
+          title: Jira maintenance issue key
+          type: string
+          required: true
+          description: One of CWMAINT-1, CWMAINT-2 or CWMAINT-3.
+
+    - key: cw-evidence-decision
+      name: Evaluate evidence and costs
+      function: rovo-evidence
+      description: Retrieves evidence gaps, verification cost and modeled delay cost from a fresh CutWitness maintenance analysis.
+      actionVerb: GET
+      inputs:
+        issueKey:
+          title: Jira maintenance issue key
+          type: string
+          required: true
+          description: One of CWMAINT-1, CWMAINT-2 or CWMAINT-3.
+
+    - key: cw-teamwork-context
+      name: Check maintenance coordination links
+      function: rovo-teamwork
+      description: Reads permission-filtered Teamwork Graph and Jira maintenance and evidence-request relationships for a demo issue, reporting missing or divergent links without assuming network safety.
+      actionVerb: GET
+      inputs:
+        issueKey:
+          title: Jira maintenance issue key
+          type: string
+          required: true
+          description: One of CWMAINT-1, CWMAINT-2 or CWMAINT-3.
+
+  consumer:
+    - key: cw-risk-audit-consumer
+      queue: cw-risk-audit-queue
+      function: cw-risk-audit-worker
+
   function:
+    - key: cw-risk-audit-worker
+      handler: jira-risk-audit-resolver.consumeRiskAudit
+      timeoutSeconds: 60
     - key: resolver
       handler: index.handler
+    - key: rovo-risk
+      handler: rovo-actions.analyzeRisk
+    - key: rovo-evidence
+      handler: rovo-actions.evaluateEvidence
+    - key: rovo-teamwork
+      handler: teamwork-graph-resolver.getTeamworkGraphForAgent
+
 resources:
   - key: main
     path: static/hello-world/build
+  - key: rovo-prompts
+    path: resources/rovo
+
 permissions:
   scopes:
     - read:jira-work
     - write:jira-work
+    - read:servicedesk-request
+    - write:servicedesk-request
+    - storage:app
+    - read:page:confluence
+    - write:page:confluence
+    - read:cmdb-object:jira
+    - read:graph:issue:jira
+
 app:
   runtime:
     name: nodejs26.x
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/4b1d27b7-7c4a-4272-b1d6-91b37dfd026f
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false

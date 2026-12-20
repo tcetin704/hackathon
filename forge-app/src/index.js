@@ -1,13 +1,18 @@
 import { analyzeAdvancedDemo } from './advanced-resolver';
 import Resolver from '@forge/resolver';
+import { getJiraTeamworkGraphContext } from './teamwork-graph-resolver';
+import { queueJiraRiskAudit, getJiraRiskAudit } from './jira-risk-audit-resolver';
 import api, { route } from '@forge/api';
 import { applyJiraMaintenanceShift } from './jira-schedule-update-resolver';
+import { verifyJiraMaintenanceAssets } from './jira-assets-resolver';
 import { saveJiraMaintenanceAnalysis } from './jira-analysis-comment-resolver';
-import { analyzeJiraMaintenance } from './jira-maintenance-resolver';
+import { analyzeJiraMaintenanceWithHistory, getJiraAnalysisHistory } from './jira-analysis-history-resolver';
+import { publishConfluenceRiskReport } from './confluence-report-resolver.js';
 import { getCurrentJiraIssue } from './jira-issue-resolver';
 import { runScheduleOptimization } from './scheduler-resolver';
 import { runVerificationDecision } from './decision-resolver';
 import { runMaintenanceAnalysis } from './analysis-resolver';
+import { createEvidenceVerificationRequest } from './jsm-verification-resolver.js';
 import { runGraphAnalysis } from './graph-resolver';
 import {
   createMaintenanceConflictLink
@@ -35,12 +40,28 @@ resolver.define('analyzeGraphMaintenance', runGraphAnalysis);
 resolver.define('evaluateVerificationDecision', runVerificationDecision);
 resolver.define('optimizeMaintenanceSchedule', runScheduleOptimization);
 resolver.define('getCurrentJiraIssue', getCurrentJiraIssue);
-resolver.define('analyzeJiraMaintenance', analyzeJiraMaintenance);
+resolver.define('analyzeJiraMaintenance', analyzeJiraMaintenanceWithHistory);
+resolver.define('getJiraAnalysisHistory', getJiraAnalysisHistory);
 resolver.define('saveJiraMaintenanceAnalysis', saveJiraMaintenanceAnalysis);
+resolver.define(
+  'createEvidenceVerificationRequest',
+  createEvidenceVerificationRequest
+);
 resolver.define('applyJiraMaintenanceShift', applyJiraMaintenanceShift);
 resolver.define(
   'createMaintenanceConflictLink',
   createMaintenanceConflictLink
 );
+resolver.define(
+  'publishConfluenceRiskReport',
+  publishConfluenceRiskReport
+);
+resolver.define(
+  'verifyJiraMaintenanceAssets',
+  verifyJiraMaintenanceAssets
+);
+resolver.define('queueJiraRiskAudit', queueJiraRiskAudit);
+resolver.define('getJiraRiskAudit', getJiraRiskAudit);
+resolver.define('getJiraTeamworkGraphContext', getJiraTeamworkGraphContext);
 resolver.define('analyzeAdvancedDemo', analyzeAdvancedDemo);
 export const handler = resolver.getDefinitions();
