@@ -1,3 +1,4 @@
+import {isOriginalDemoSite,isSupportedCloudSite} from './site-integration-mode.mjs';
 import api, { route } from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { createSiteConfigStore } from './site-config-store.mjs';
@@ -22,6 +23,10 @@ async function checkAdmin() {
 const handlers = createSiteConfigHandlers({
   store: createSiteConfigStore(kvs),
   checkAdmin,
+  allowSave:async()=>{
+    const info=await getJson(route`/rest/api/2/serverInfo`);
+    return isSupportedCloudSite(info)&&!isOriginalDemoSite(info);
+  },
   preview: (config,issueKey) => previewConfiguredMaintenance(config,issueKey,{
     demoInput, analyze:analyzeMaintenance,
     readIssue:(key,fieldIds) => getJson(route`/rest/api/3/issue/${key}?fields=${fieldIds.join(',')}`)
@@ -43,3 +48,4 @@ export const loadSiteConfigDraft = handlers.load;
 export const diagnoseSiteConfigDraft = handlers.diagnose;
 export const saveSiteConfigDraft = handlers.save;
 export const previewSiteConfigDraft = handlers.preview;
+
