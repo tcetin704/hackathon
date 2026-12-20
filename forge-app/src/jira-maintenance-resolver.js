@@ -190,6 +190,61 @@ async function readMaintenanceJob(task) {
     };
 }
 
+function buildConflictLinkProposals(input, result, currentKey) {
+  const currentJob = input.jobs.find(
+    job => job.issueKey === currentKey
+  );
+
+  if (!currentJob) {
+    return [];
+  }
+
+  const proposals = new Map();
+
+  for (const scenario of result.scenarioResults) {
+    for (const outage of scenario.outages) {
+      const witnessIds = [...new Set(outage.witnessJobIds)];
+
+      if (!witnessIds.includes(currentJob.id)) {
+        continue;
+      }
+
+      for (const jobId of witnessIds) {
+        if (jobId === currentJob.id) {
+          continue;
+        }
+
+        const otherJob = input.jobs.find(
+          job => job.id === jobId
+        );
+
+        if (!otherJob) {
+          continue;
+        }
+
+        if (!proposals.has(otherJob.issueKey)) {
+          proposals.set(otherJob.issueKey, {
+            targetIssueKey: otherJob.issueKey,
+            targetJobId: otherJob.id,
+            witnesses: []
+          });
+        }
+
+        proposals.get(otherJob.issueKey).witnesses.push({
+          scenarioId: scenario.scenarioId,
+          startMin: outage.startMin,
+          endMin: outage.endMin,
+          witnessJobIds: witnessIds
+        });
+      }
+    }
+  }
+
+  return [...proposals.values()].sort(
+    (a, b) => a.targetIssueKey.localeCompare(b.targetIssueKey)
+  );
+}
+
 function buildScheduleProposal(input, result) {
   const shift = result.shift;
 
@@ -288,6 +343,11 @@ export async function analyzeJiraMaintenance(req) {
             horizonStart: input.horizonStart,
             jiraJobs: jobs,
             scheduleProposal: buildScheduleProposal(input, result),
+            conflictLinkProposals: buildConflictLinkProposals(
+                input,
+                result,
+                currentKey
+            ),
             result
         };
     } catch (error) {

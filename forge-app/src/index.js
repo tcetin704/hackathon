@@ -8,6 +8,9 @@ import { runScheduleOptimization } from './scheduler-resolver';
 import { runVerificationDecision } from './decision-resolver';
 import { runMaintenanceAnalysis } from './analysis-resolver';
 import { runGraphAnalysis } from './graph-resolver';
+import {
+  createMaintenanceConflictLink
+} from './jira-conflict-links-resolver';
 const resolver = new Resolver();
 
 resolver.define('fetchLabels', async (req) => {
@@ -34,4 +37,8 @@ resolver.define('getCurrentJiraIssue', getCurrentJiraIssue);
 resolver.define('analyzeJiraMaintenance', analyzeJiraMaintenance);
 resolver.define('saveJiraMaintenanceAnalysis', saveJiraMaintenanceAnalysis);
 resolver.define('applyJiraMaintenanceShift', applyJiraMaintenanceShift);
+resolver.define(
+  'createMaintenanceConflictLink',
+  createMaintenanceConflictLink
+);
 export const handler = resolver.getDefinitions();

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import SaveAnalysisComment from './SaveAnalysisComment';
 import ApplyScheduleProposal from './ApplyScheduleProposal';
 import graphDemoInput from '../../../src/engine/fixtures/graph-demo-input.json';
+import CreateConflictLink from './CreateConflictLink';
 import JiraIssueDetails from './JiraIssueDetails';
 import ScheduleOptimization from './ScheduleOptimization';
 import VerificationDecision from './VerificationDecision';
@@ -16,12 +17,15 @@ function App() {
   const [error, setError] = useState('');
   const [scheduleUpdate, setScheduleUpdate] = useState(null);
   const [scheduleSaving, setScheduleSaving] = useState(false);
+  const [linkUpdate, setLinkUpdate] = useState(null);
+  const [linkSaving, setLinkSaving] = useState(false);
 
   async function runAnalysis(mode) {
     setLoading(true);
     setError('');
     setResponse(null);
     setScheduleUpdate(null);
+    setLinkUpdate(null);
 
     try {
       let data;
@@ -72,28 +76,28 @@ function App() {
       <JiraIssueDetails />
 
       <div className="analysis-actions">
-        <button onClick={() => runAnalysis('v1')} disabled={loading || scheduleSaving}>
+        <button onClick={() => runAnalysis('v1')} disabled={loading || scheduleSaving || linkSaving}>
           V1 — Route analysis
         </button>
 
-        <button onClick={() => runAnalysis('v2')} disabled={loading || scheduleSaving}>
+        <button onClick={() => runAnalysis('v2')} disabled={loading || scheduleSaving || linkSaving}>
           V2 — Graph analysis
         </button>
 
-        <button onClick={() => runAnalysis('v3')} disabled={loading || scheduleSaving}>
+        <button onClick={() => runAnalysis('v3')} disabled={loading || scheduleSaving || linkSaving}>
           V3 — Verification decision
         </button>
 
         <button
           onClick={() => runAnalysis('v4')}
-          disabled={loading || scheduleSaving}
+          disabled={loading || scheduleSaving || linkSaving}
         >
           V4 — Schedule optimization
         </button>
 
         <button
           onClick={() => runAnalysis('jira')}
-          disabled={loading || scheduleSaving}
+          disabled={loading || scheduleSaving || linkSaving}
         >
           Analyze Jira maintenance
         </button>
@@ -219,7 +223,7 @@ function App() {
         response.source === 'JIRA_DEMO' &&
         response.scheduleProposal && (
           <ApplyScheduleProposal
-            key={response.analysisFingerprint}
+            key={'schedule-' + response.analysisFingerprint}
             analysis={response}
             onBusyChange={setScheduleSaving}
             onApplied={(data) => {
@@ -232,7 +236,7 @@ function App() {
         response.source === 'JIRA_DEMO' &&
         response.analysisFingerprint && (
           <SaveAnalysisComment
-            key={response.analysisFingerprint}
+            key={'comment-' + response.analysisFingerprint}
             analysis={response}
           />
       )}
@@ -247,6 +251,43 @@ function App() {
 
           <p>
             Run the analysis again to evaluate the new schedule.
+          </p>
+        </section>
+      )}
+      {response?.ok &&
+        response.source === 'JIRA_DEMO' &&
+        response.analysisFingerprint && (
+          <CreateConflictLink
+            key={'link-' + response.analysisFingerprint}
+            analysis={response}
+            disabled={scheduleSaving}
+            onBusyChange={setLinkSaving}
+            onCreated={(data) => {
+              setResponse(null);
+              setLinkUpdate(data);
+            }}
+          />
+      )}
+
+      {linkUpdate && (
+        <section className="panel">
+          <h2>Maintenance issues linked</h2>
+
+          <p className="schedule-success" role="status">
+            {linkUpdate.alreadyLinked
+              ? 'These issues are already linked.'
+              : 'Jira issue link created successfully.'}
+          </p>
+
+          <p>
+            {linkUpdate.issueKey} relates to{' '}
+            {linkUpdate.targetIssueKey}
+          </p>
+
+          <p>Link ID: {linkUpdate.linkId}</p>
+
+          <p>
+            Run the analysis again before creating another link.
           </p>
         </section>
       )}
