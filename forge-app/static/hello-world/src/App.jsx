@@ -3,6 +3,7 @@ import SaveAnalysisComment from './SaveAnalysisComment';
 import ApplyScheduleProposal from './ApplyScheduleProposal';
 import graphDemoInput from '../../../src/engine/fixtures/graph-demo-input.json';
 import CreateConflictLink from './CreateConflictLink';
+import CreateVerificationRequest from './CreateVerificationRequest';
 import JiraIssueDetails from './JiraIssueDetails';
 import ScheduleOptimization from './ScheduleOptimization';
 import VerificationDecision from './VerificationDecision';
@@ -19,6 +20,8 @@ function App() {
   const [scheduleSaving, setScheduleSaving] = useState(false);
   const [linkUpdate, setLinkUpdate] = useState(null);
   const [linkSaving, setLinkSaving] = useState(false);
+  const [verificationSaving, setVerificationSaving] = useState(false);
+  const [verificationUpdate, setVerificationUpdate] = useState(null);
 
   async function runAnalysis(mode) {
     setLoading(true);
@@ -26,6 +29,7 @@ function App() {
     setResponse(null);
     setScheduleUpdate(null);
     setLinkUpdate(null);
+    setVerificationUpdate(null);
 
     try {
       let data;
@@ -76,28 +80,28 @@ function App() {
       <JiraIssueDetails />
 
       <div className="analysis-actions">
-        <button onClick={() => runAnalysis('v1')} disabled={loading || scheduleSaving || linkSaving}>
+        <button onClick={() => runAnalysis('v1')} disabled={loading || scheduleSaving || linkSaving || verificationSaving}>
           V1 — Route analysis
         </button>
 
-        <button onClick={() => runAnalysis('v2')} disabled={loading || scheduleSaving || linkSaving}>
+        <button onClick={() => runAnalysis('v2')} disabled={loading || scheduleSaving || linkSaving || verificationSaving}>
           V2 — Graph analysis
         </button>
 
-        <button onClick={() => runAnalysis('v3')} disabled={loading || scheduleSaving || linkSaving}>
+        <button onClick={() => runAnalysis('v3')} disabled={loading || scheduleSaving || linkSaving || verificationSaving}>
           V3 — Verification decision
         </button>
 
         <button
           onClick={() => runAnalysis('v4')}
-          disabled={loading || scheduleSaving || linkSaving}
+          disabled={loading || scheduleSaving || linkSaving || verificationSaving}
         >
           V4 — Schedule optimization
         </button>
 
         <button
           onClick={() => runAnalysis('jira')}
-          disabled={loading || scheduleSaving || linkSaving}
+          disabled={loading || scheduleSaving || linkSaving || verificationSaving}
         >
           Analyze Jira maintenance
         </button>
@@ -225,6 +229,7 @@ function App() {
           <ApplyScheduleProposal
             key={'schedule-' + response.analysisFingerprint}
             analysis={response}
+            disabled={linkSaving || verificationSaving}
             onBusyChange={setScheduleSaving}
             onApplied={(data) => {
               setResponse(null);
@@ -260,7 +265,7 @@ function App() {
           <CreateConflictLink
             key={'link-' + response.analysisFingerprint}
             analysis={response}
-            disabled={scheduleSaving}
+            disabled={scheduleSaving || verificationSaving}
             onBusyChange={setLinkSaving}
             onCreated={(data) => {
               setResponse(null);
@@ -289,6 +294,60 @@ function App() {
           <p>
             Run the analysis again before creating another link.
           </p>
+        </section>
+      )}
+      {response?.ok &&
+        response.source === 'JIRA_DEMO' &&
+        response.analysisFingerprint && (
+          <CreateVerificationRequest
+            key={`verification-${response.analysisFingerprint}`}
+            analysis={response}
+            disabled={scheduleSaving || linkSaving}
+            onBusyChange={setVerificationSaving}
+            onCreated={(data) => {
+              setResponse(null);
+              setVerificationUpdate(data);
+            }}
+          />
+      )}
+
+      {verificationUpdate && (
+        <section className="panel">
+          <h2>Evidence verification request</h2>
+
+          <p className="schedule-success" role="status">
+            {verificationUpdate.alreadyExists
+              ? 'Existing verification request reused.'
+              : 'Verification request created successfully.'}
+          </p>
+
+          <p>
+            Request: {verificationUpdate.requestKey}
+          </p>
+
+          <p>
+            Evidence: {verificationUpdate.evidenceId}
+          </p>
+
+          <p>
+            Source issue: {verificationUpdate.issueKey}
+          </p>
+
+          <p>
+            Jira link: {verificationUpdate.linked
+              ? 'Verified'
+              : 'Not verified'}
+          </p>
+
+          {!verificationUpdate.linked && (
+            <p className="warning">
+              The request exists, but its Jira link could
+              not be verified. Run analysis again to retry
+              linking the existing request.
+            </p>
+          )}
+
+          <p>Run the analysis again to continue.</p>
         </section>
       )}
     </main>

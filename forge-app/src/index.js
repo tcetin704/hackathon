@@ -7,6 +7,7 @@ import { getCurrentJiraIssue } from './jira-issue-resolver';
 import { runScheduleOptimization } from './scheduler-resolver';
 import { runVerificationDecision } from './decision-resolver';
 import { runMaintenanceAnalysis } from './analysis-resolver';
+import { createEvidenceVerificationRequest } from './jsm-verification-resolver.js';
 import { runGraphAnalysis } from './graph-resolver';
 import {
   createMaintenanceConflictLink
@@ -36,6 +37,10 @@ resolver.define('optimizeMaintenanceSchedule', runScheduleOptimization);
 resolver.define('getCurrentJiraIssue', getCurrentJiraIssue);
 resolver.define('analyzeJiraMaintenance', analyzeJiraMaintenance);
 resolver.define('saveJiraMaintenanceAnalysis', saveJiraMaintenanceAnalysis);
+resolver.define(
+  'createEvidenceVerificationRequest',
+  createEvidenceVerificationRequest
+);
 resolver.define('applyJiraMaintenanceShift', applyJiraMaintenanceShift);
 resolver.define(
   'createMaintenanceConflictLink',

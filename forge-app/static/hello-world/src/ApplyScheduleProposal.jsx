@@ -10,7 +10,8 @@ const dateFormatter = new Intl.DateTimeFormat('en-GB', {
 export default function ApplyScheduleProposal({
   analysis,
   onApplied,
-  onBusyChange
+  onBusyChange,
+  disabled = false
 }) {
   const proposal = analysis.scheduleProposal;
 
@@ -26,7 +27,7 @@ export default function ApplyScheduleProposal({
     dateFormatter.format(new Date(value));
 
   async function applyProposal() {
-    if (!confirmed || !canApply || attempted.current) {
+    if (!confirmed || !canApply || attempted.current || disabled) {
       return;
     }
 
@@ -120,7 +121,7 @@ export default function ApplyScheduleProposal({
             <input
               type="checkbox"
               checked={confirmed}
-              disabled={applying || !!error}
+              disabled={applying || !!error || disabled}
               onChange={(event) =>
                 setConfirmed(event.target.checked)
               }
@@ -132,7 +133,7 @@ export default function ApplyScheduleProposal({
           <div className="analysis-actions">
             <button
               onClick={applyProposal}
-              disabled={!confirmed || applying || !!error}
+              disabled={!confirmed || applying || !!error || disabled}
             >
               {applying
                 ? 'Updating Jira...'
