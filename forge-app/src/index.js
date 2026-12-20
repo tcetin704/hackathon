@@ -18,7 +18,10 @@ import {
   createMaintenanceConflictLink
 } from './jira-conflict-links-resolver';
 import { loadSiteConfigDraft, diagnoseSiteConfigDraft, saveSiteConfigDraft, previewSiteConfigDraft } from './site-config-resolver.js';
+import { prepareConfiguredJiraAction, executeConfiguredJiraAction } from './site-config-jira-actions-resolver.js';
 const resolver = new Resolver();
+resolver.define('prepareConfiguredJiraAction', prepareConfiguredJiraAction);
+resolver.define('executeConfiguredJiraAction', executeConfiguredJiraAction);
 resolver.define('loadSiteConfigDraft', loadSiteConfigDraft);
 resolver.define('diagnoseSiteConfigDraft', diagnoseSiteConfigDraft);
 resolver.define('saveSiteConfigDraft', saveSiteConfigDraft);
