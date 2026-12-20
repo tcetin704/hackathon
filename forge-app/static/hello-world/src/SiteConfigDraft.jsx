@@ -15,17 +15,20 @@ export default function SiteConfigDraft() {
   const [draft, setDraft] = useState(null);
   const [text, setText] = useState('');
   const [diagnostics, setDiagnostics] = useState(null);
+  const [preview, setPreview] = useState(null);
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   async function run(operation) {
+    setPreview(null);
     setBusy(true);
     setError('');
     try {
       const data = await operation();
       if (data?.diagnostics) setDiagnostics(data.diagnostics);
       if (data?.ok !== true) throw new Error(data?.error?.message ?? 'Configuration service unavailable.');
+      if (data.preview) setPreview({...data.preview, revision:data.revision});
       if (data.draft) {
         setDraft(data.draft);
         setText(JSON.stringify(data.draft.config ?? example, null, 2));
@@ -54,6 +57,10 @@ export default function SiteConfigDraft() {
     return run(() => invoke('diagnoseSiteConfigDraft', { config: parse() }));
   }
 
+  function runPreview() {
+    return run(() => invoke('previewSiteConfigDraft', {expectedRevision:draft.revision}));
+  }
+
   function save() {
     setDiagnostics(null);
     return run(() => invoke('saveSiteConfigDraft', {
@@ -79,6 +86,7 @@ export default function SiteConfigDraft() {
             style={{ display:'block', width:'100%', boxSizing:'border-box', fontFamily:'monospace' }}
             onChange={event => {
               setText(event.target.value);
+              setPreview(null);
               setDiagnostics(null);
               setConfirmed(false);
               setError('');
@@ -98,6 +106,15 @@ export default function SiteConfigDraft() {
             I confirm saving these demo bindings as an inactive draft.
           </label>
           <button disabled={busy || !confirmed || diagnostics?.bindingsReady !== true} onClick={save}>Save inactive draft</button>
+          <button disabled={busy || draft.revision < 1} onClick={runPreview}>Preview saved draft analysis</button>
+          <p>Preview reads the saved revision, not unsaved edits, from a configured maintenance issue. Synthetic model only; no changes are made to Jira.</p>
+          {preview && (
+            <section aria-label="Saved draft analysis preview">
+              <p role="status">Revision {preview.revision} · {preview.status} · Read-only</p>
+              <ul>{preview.scenarioResults.map(s => <li key={s.scenarioId}>{s.scenarioId}: {s.outageMin} modeled outage minutes</li>)}</ul>
+              <ul>{preview.warnings.map((warning,i) => <li key={i}>{warning}</li>)}</ul>
+            </section>
+          )}
         </>
       )}
       {busy && <p role="status">Checking site configuration…</p>}
