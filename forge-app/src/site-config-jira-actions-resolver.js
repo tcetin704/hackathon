@@ -1,4 +1,5 @@
 import api, { route, getAppContext } from '@forge/api';
+import {createVerificationLinkStore} from './site-config-verification-links.mjs';
 import { kvs } from '@forge/kvs';
 import { createSiteConfigStore } from './site-config-store.mjs';
 import { diagnoseSiteBindings } from './site-config-product-diagnostics.mjs';
@@ -55,6 +56,7 @@ const readWorkspaces=()=>get(route`/rest/servicedeskapi/assets/workspace`);
 const readObjectType=(workspace,b)=>get(route`/jsm/assets/workspace/${workspace}/v1/objecttype/${b.objectTypeId}`);
 const products=createConfiguredProductOperations({
   ...io,readWorkspaces,readObjectType,
+  recordVerification:createVerificationLinkStore(kvs).record,
   createRequest:async data=>(await write(route`/rest/servicedeskapi/request`,'POST',data,[201])).json(),
   readRequest:key=>get(route`/rest/servicedeskapi/request/${key}`),
   createPage:data=>confluence(route`/wiki/api/v2/pages`,{method:'POST',body:JSON.stringify(data)}),
@@ -87,4 +89,5 @@ const handlers=createConfiguredJiraActions({
 });
 export const prepareConfiguredJiraAction=handlers.prepare;
 export const executeConfiguredJiraAction=handlers.execute;
+
 
