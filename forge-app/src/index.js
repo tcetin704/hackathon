@@ -1,4 +1,5 @@
 import Resolver from '@forge/resolver';
+import { queueJiraRiskAudit, getJiraRiskAudit } from './jira-risk-audit-resolver';
 import api, { route } from '@forge/api';
 import { applyJiraMaintenanceShift } from './jira-schedule-update-resolver';
 import { verifyJiraMaintenanceAssets } from './jira-assets-resolver';
@@ -57,4 +58,6 @@ resolver.define(
   'verifyJiraMaintenanceAssets',
   verifyJiraMaintenanceAssets
 );
+resolver.define('queueJiraRiskAudit', queueJiraRiskAudit);
+resolver.define('getJiraRiskAudit', getJiraRiskAudit);
 export const handler = resolver.getDefinitions();

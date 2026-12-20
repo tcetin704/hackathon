@@ -39,7 +39,7 @@ async function canReadDemoIssue(key) {
     issue.fields?.labels?.includes('cutwitness-maintenance');
 }
 
-export async function getJiraAnalysisHistory(req) {
+export async function checkJiraAnalysisHistoryAccess(req) {
   // Never accept a caller-supplied issue key. Each snapshot contains all three jobs,
   // so verify the current user's access to all three before returning any history.
   const issueKey = req?.context?.extension?.issue?.key;
@@ -58,7 +58,21 @@ export async function getJiraAnalysisHistory(req) {
       };
     }
 
-    return { ok: true, issueKey, ...await history.list(issueKey) };
+    return { ok: true, issueKey };
+  } catch {
+    console.warn('CutWitness analysis history could not be read.');
+    return {
+      ok: false,
+      error: { code: 'INTEGRATION_ERROR', message: 'Analysis history is unavailable. Please retry.' }
+    };
+  }
+}
+
+export async function getJiraAnalysisHistory(req) {
+  const access = await checkJiraAnalysisHistoryAccess(req);
+  if (!access.ok) return access;
+  try {
+    return { ok: true, issueKey: access.issueKey, ...await history.list(access.issueKey) };
   } catch {
     console.warn('CutWitness analysis history could not be read.');
     return {

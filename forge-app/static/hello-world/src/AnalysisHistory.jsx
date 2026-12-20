@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { invoke, view } from '@forge/bridge';
+import BackgroundRiskAudit from './BackgroundRiskAudit';
 
 const formatter = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'short',
@@ -106,6 +107,7 @@ export default function AnalysisHistory({ analysis }) {
           ))}
         </>
       )}
+      <BackgroundRiskAudit issueKey={issueKey} historyLoaded={Boolean(data?.entries?.length)} />
     </section>
   );
 }
