@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSiteConfigStore, MAX_DRAFT_REVISIONS } from '../src/site-config-store.mjs';
 import { diagnoseJiraBindings } from '../src/site-config-diagnostics.mjs';
+import { diagnoseSiteBindings } from '../src/site-config-product-diagnostics.mjs';
 import { createSiteConfigHandlers } from '../src/site-config-handlers.mjs';
 
 const fixture = () => ({
@@ -140,7 +141,7 @@ test('draft save requires confirmation and successful server diagnostic',async()
   const store=createSiteConfigStore(memoryKvs());
   let pass=false, calls=0;
   const handlers=createSiteConfigHandlers({store,checkAdmin:async()=>true,
-    diagnose:async()=>{calls++;return {jiraReady:pass,activationReady:false};}});
+    diagnose:async()=>{calls++;return {jiraReady:pass,bindingsReady:pass,activationReady:false};}});
   const payload={config:fixture(),expectedRevision:0};
   assert.equal((await handlers.save(req(payload))).error.code,'CONFIRMATION_REQUIRED');
   assert.equal(calls,0);
@@ -159,9 +160,101 @@ test('unexpected storage error is sanitized',async()=>{
   assert.ok(!JSON.stringify(result).includes('secret'));
 });
 
+
+const workspaceId = 'a2778e1d-939d-581d-c8e2-9d5a59de456b';
+function configured() {
+  return {...fixture(),jsm:{serviceDeskId:'21',requestTypeId:'111'},
+    confluence:{spaceId:'222',parentPageId:'333'},assets:{schemaId:'44',objectTypeId:'55'}};
+}
+function productFixtures() {
+  return {
+    requestType:{id:'111',serviceDeskId:'21'},
+    requestFields:{requestTypeFields:[{fieldId:'summary',required:true},{fieldId:'description',required:false}]},
+    parentPage:{id:'333',spaceId:'222',status:'current'},
+    workspaces:{values:[{workspaceId}],isLastPage:true},
+    objectType:{id:'55',objectSchemaId:'44',workspaceId,abstractObjectType:false}
+  };
+}
+function fakeProducts(config=configured(),data=productFixtures()) {
+  return {...fakeJira(config),readRequestType:async()=>data.requestType,
+    readRequestFields:async()=>data.requestFields,readParentPage:async()=>data.parentPage,
+    readWorkspaces:async()=>data.workspaces,readObjectType:async(id)=>{assert.equal(id,workspaceId);return data.objectType;}};
+}
+test('all configured metadata checks pass, but activation stays unavailable',async()=>{
+  const result=await diagnoseSiteBindings(configured(),fakeProducts());
+  assert.deepEqual(result.optional,{jsm:'PASS',confluence:'PASS',assets:'PASS'});
+  assert.equal(result.checks.length,14);
+  assert.equal(result.bindingsReady,true);
+  assert.equal(result.activationReady,false);
+});
+test('disabled products do not cause any API call',async()=>{
+  const config=fixture();
+  const result=await diagnoseSiteBindings(config,fakeJira(config));
+  assert.deepEqual(result.optional,{jsm:'DISABLED',confluence:'DISABLED',assets:'DISABLED'});
+  assert.equal(result.bindingsReady,true);
+});
+test('JSM rejects a wrong request type or desk',async()=>{
+  for(const field of ['id','serviceDeskId']){
+    const data=productFixtures();data.requestType[field]='999';
+    const result=await diagnoseSiteBindings(configured(),fakeProducts(configured(),data));
+    assert.equal(result.optional.jsm,'FAIL');assert.equal(result.bindingsReady,false);
+  }
+});
+test('JSM rejects missing, duplicate, malformed or unsupported required fields',async()=>{
+  for(const fields of [
+    [{fieldId:'summary',required:true}],
+    [{fieldId:'summary',required:true},{fieldId:'description',required:false},{fieldId:'summary',required:true}],
+    [{fieldId:'summary',required:true},{fieldId:'description'}],
+    [{fieldId:'summary',required:true},{fieldId:'description',required:false},{fieldId:'customfield_123',required:true}]
+  ]){
+    const data=productFixtures();data.requestFields.requestTypeFields=fields;
+    assert.equal((await diagnoseSiteBindings(configured(),fakeProducts(configured(),data))).optional.jsm,'FAIL');
+  }
+});
+test('Confluence parent must be current and in the configured space',async()=>{
+  for(const [key,value] of [['id','999'],['spaceId','999'],['status','trashed']]){
+    const data=productFixtures();data.parentPage[key]=value;
+    assert.equal((await diagnoseSiteBindings(configured(),fakeProducts(configured(),data))).optional.confluence,'FAIL');
+  }
+});
+test('Assets skips object type lookup if workspace is ambiguous, incomplete or malformed',async()=>{
+  for(const data of [{values:[],isLastPage:true},{values:[{workspaceId},{workspaceId}],isLastPage:true},
+    {values:[{workspaceId}],isLastPage:false},{values:[{workspaceId:'../unsafe'}],isLastPage:true}]){
+    const adapters=fakeProducts();adapters.readWorkspaces=async()=>data;
+    let calls=0;adapters.readObjectType=async()=>{calls++;};
+    const result=await diagnoseSiteBindings(configured(),adapters);
+    assert.equal(result.optional.assets,'FAIL');assert.equal(calls,0);
+  }
+});
+test('Assets rejects wrong ID, schema, workspace or abstract object type',async()=>{
+  for(const [key,value] of [['id','99'],['objectSchemaId','99'],['workspaceId','other'],['abstractObjectType',true]]){
+    const data=productFixtures();data.objectType[key]=value;
+    assert.equal((await diagnoseSiteBindings(configured(),fakeProducts(configured(),data))).optional.assets,'FAIL');
+  }
+});
+test('product read errors are sanitized and a failing product prevents saving',async()=>{
+  const config=configured(), adapters=fakeProducts();
+  adapters.readParentPage=async()=>{throw Error('private API error');};
+  const store=createSiteConfigStore(memoryKvs());
+  const handlers=createSiteConfigHandlers({store,checkAdmin:async()=>true,diagnose:c=>diagnoseSiteBindings(c,adapters)});
+  const result=await handlers.save(req({config,confirmed:true,expectedRevision:0,diagnostics:{bindingsReady:true}}));
+  assert.equal(result.error.code,'PRODUCT_BINDINGS_INVALID');
+  assert.equal(result.diagnostics.optional.confluence,'FAIL');
+  assert.ok(!JSON.stringify(result).includes('private API error'));
+  assert.equal((await store.load()).revision,0);
+});
+test('Jira failure still prevents saving even if all optional products pass',async()=>{
+  const adapters=fakeProducts();adapters.readFields=async()=>[];
+  const result=await diagnoseSiteBindings(configured(),adapters);
+  assert.equal(result.jiraReady,false);
+  assert.equal(result.bindingsReady,false);
+  assert.deepEqual(result.optional,{jsm:'PASS',confluence:'PASS',assets:'PASS'});
+});
+
 test('Forge adapter uses only authenticated GETs and KVS drafts', async t => {
   const { registerHooks } = await import('node:module');
-  const kvs = memoryKvs(), config=fixture(), jira=fakeJira(config);
+  const kvs = memoryKvs(), config=configured(), jira=fakeJira(config);
+  const products=productFixtures();
   let admin=false;
   const requests=[];
   globalThis.cwDraftKvs=kvs;
@@ -172,9 +265,22 @@ test('Forge adapter uses only authenticated GETs and KVS drafts', async t => {
       return {ok:true,json:async()=>({permissions:{ADMINISTER:{havePermission:admin}}})};
     }
     if(path==='/rest/api/3/field') return {ok:true,json:jira.readFields};
+    const lookup={
+      '/rest/servicedeskapi/servicedesk/21/requesttype/111':products.requestType,
+      '/rest/servicedeskapi/servicedesk/21/requesttype/111/field':products.requestFields,
+      '/rest/servicedeskapi/assets/workspace':products.workspaces,
+      ['/jsm/assets/workspace/'+workspaceId+'/v1/objecttype/55']:products.objectType
+    };
+    if(Object.hasOwn(lookup,path)) return {ok:true,json:async()=>lookup[path]};
     const match=path.match(/^\/rest\/api\/3\/issue\/(LAB-\d+)\?fields=project,labels,(.+)$/);
     assert.ok(match,path);
     return {ok:true,json:()=>jira.readIssue(match[1],match[2].split(','))};
+  };
+  globalThis.cwDraftConfluence=async(path,opts)=>{
+    requests.push(path);
+    assert.equal(path,'/wiki/api/v2/pages/333');
+    assert.equal(opts.method ?? 'GET','GET');
+    return {ok:true,json:async()=>products.parentPage};
   };
   const hooks=registerHooks({
     resolve(id,ctx,next){
@@ -184,12 +290,12 @@ test('Forge adapter uses only authenticated GETs and KVS drafts', async t => {
     },
     load(url,ctx,next){
       if(url==='mock:cw-draft-api')return{shortCircuit:true,format:'module',
-        source:'export const route=String.raw; export default {asUser:()=>({requestJira:globalThis.cwDraftRequest})};'};
+        source:'export const route=String.raw; export default {asUser:()=>({requestJira:globalThis.cwDraftRequest,requestConfluence:globalThis.cwDraftConfluence})};'};
       if(url==='mock:cw-draft-kvs')return{shortCircuit:true,format:'module',source:'export const kvs=globalThis.cwDraftKvs;'};
       return next(url,ctx);
     }
   });
-  t.after(()=>{delete globalThis.cwDraftKvs;delete globalThis.cwDraftRequest;});
+  t.after(()=>{delete globalThis.cwDraftKvs;delete globalThis.cwDraftRequest;delete globalThis.cwDraftConfluence;});
   let resolver;
   try {resolver=await import('../src/site-config-resolver.js');}
   finally {hooks.deregister();}
@@ -199,9 +305,13 @@ test('Forge adapter uses only authenticated GETs and KVS drafts', async t => {
   admin=true;
   const check=await resolver.diagnoseSiteConfigDraft(input);
   assert.equal(check.diagnostics.jiraReady,true);
+  assert.equal(check.diagnostics.bindingsReady,true);
+  assert.deepEqual(check.diagnostics.optional,{jsm:'PASS',confluence:'PASS',assets:'PASS'});
   const saved=await resolver.saveSiteConfigDraft(input);
   assert.equal(saved.ok,true);
   assert.equal(saved.draft.revision,1);
   assert.equal((await resolver.loadSiteConfigDraft(req())).draft.state,'DRAFT');
   assert.ok(requests.includes('/rest/api/3/field'));
+  assert.ok(requests.includes('/wiki/api/v2/pages/333'));
+  assert.ok(requests.includes('/jsm/assets/workspace/'+workspaceId+'/v1/objecttype/55'));
 });
