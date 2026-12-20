@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import AnalysisHistory from './AnalysisHistory';
 import SaveAnalysisComment from './SaveAnalysisComment';
+import TeamworkGraphContext from './TeamworkGraphContext';
 import ApplyScheduleProposal from './ApplyScheduleProposal';
 import graphDemoInput from '../../../src/engine/fixtures/graph-demo-input.json';
 import CheckAssetsInventory from './CheckAssetsInventory';
@@ -82,6 +83,7 @@ function App() {
       </p>
 
       <JiraIssueDetails />
+      <TeamworkGraphContext />
 
       <div className="analysis-actions">
         <button onClick={() => runAnalysis('v1')} disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}>

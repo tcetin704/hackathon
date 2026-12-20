@@ -20,6 +20,15 @@ modules:
       actions:
         - cw-analyze-risk
         - cw-evidence-decision
+        - cw-teamwork-context
+
+  rovo:mcp:
+    - key: cutwitness-mcp
+      name: CutWitness Risk Tools
+      tools:
+        - cw-analyze-risk
+        - cw-evidence-decision
+        - cw-teamwork-context
 
   action:
     - key: cw-analyze-risk
@@ -46,6 +55,18 @@ modules:
           required: true
           description: One of CWMAINT-1, CWMAINT-2 or CWMAINT-3.
 
+    - key: cw-teamwork-context
+      name: Check maintenance coordination links
+      function: rovo-teamwork
+      description: Reads permission-filtered Teamwork Graph and Jira maintenance and evidence-request relationships for a demo issue, reporting missing or divergent links without assuming network safety.
+      actionVerb: GET
+      inputs:
+        issueKey:
+          title: Jira maintenance issue key
+          type: string
+          required: true
+          description: One of CWMAINT-1, CWMAINT-2 or CWMAINT-3.
+
   consumer:
     - key: cw-risk-audit-consumer
       queue: cw-risk-audit-queue
@@ -61,6 +82,8 @@ modules:
       handler: rovo-actions.analyzeRisk
     - key: rovo-evidence
       handler: rovo-actions.evaluateEvidence
+    - key: rovo-teamwork
+      handler: teamwork-graph-resolver.getTeamworkGraphForAgent
 
 resources:
   - key: main
@@ -78,6 +101,7 @@ permissions:
     - read:page:confluence
     - write:page:confluence
     - read:cmdb-object:jira
+    - read:graph:issue:jira
 
 app:
   runtime:

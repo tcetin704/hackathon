@@ -1,4 +1,5 @@
 import Resolver from '@forge/resolver';
+import { getJiraTeamworkGraphContext } from './teamwork-graph-resolver';
 import { queueJiraRiskAudit, getJiraRiskAudit } from './jira-risk-audit-resolver';
 import api, { route } from '@forge/api';
 import { applyJiraMaintenanceShift } from './jira-schedule-update-resolver';
@@ -60,4 +61,5 @@ resolver.define(
 );
 resolver.define('queueJiraRiskAudit', queueJiraRiskAudit);
 resolver.define('getJiraRiskAudit', getJiraRiskAudit);
+resolver.define('getJiraTeamworkGraphContext', getJiraTeamworkGraphContext);
 export const handler = resolver.getDefinitions();

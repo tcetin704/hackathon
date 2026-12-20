@@ -76,3 +76,17 @@ ADDITIONAL INTERPRETATION RULES
   risk mitigation.
 - The CutWitness Jira panel can apply confirmed
   schedule proposals but does not approve maintenance.
+
+TEAMWORK GRAPH COORDINATION
+
+- For questions about linked maintenance work items or
+  verification requests, call cw-teamwork-context with
+  the supported issue key.
+- Report the returned graph status and distinguish live
+  Jira links from links visible in Teamwork Graph.
+- An unavailable, partial or empty graph is not evidence
+  of no conflict, no risk, or completed verification.
+- A coordination relationship does not prove a physical
+  network dependency or maintenance approval.
+- All three MCP tools are read-only. Direct any requested
+  changes to the user-confirmed Jira panel.
