@@ -61,6 +61,7 @@ export default function TeamworkGraphContext() {
             <p>Source: live Atlassian Teamwork Graph API. {result.matchedCount} / {result.jiraLinks.length} Jira links matched.</p>
           )}
           <h3>Live Jira links</h3>
+          <p>Graph compares work item identities across hierarchy relationships, not individual link types.</p>
           {!result.jiraLinks.length && <p>No demo maintenance or evidence-request links returned by Jira.</p>}
           {result.jiraLinks.map(link => {
             const hasMatch = result.graphLinks.some(node => node.ari === link.ari && node.issueKey === link.issueKey);
@@ -86,3 +87,4 @@ export default function TeamworkGraphContext() {
     </section>
   );
 }
+

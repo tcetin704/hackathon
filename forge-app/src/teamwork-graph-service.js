@@ -2,13 +2,17 @@
 export const GRAPH_OPERATION = 'cutwitness_maintenanceLinks';
 export const GRAPH_QUERY = `
   query cutwitness_maintenanceLinks($issueAri: ID!) {
-    source: jiraWorkItem(id: $issueAri) {
+    source: objects(ids: [$issueAri]) {
       id
-      key
+      data {
+        ... on JiraWorkItem {
+          id
+          key
+        }
+      }
     }
     related: jiraWorkItemHierarchy(
       id: $issueAri,
-      kinds: [LINKED, BLOCKS, BLOCKED_BY],
       first: 25
     ) {
       edges {
@@ -105,9 +109,15 @@ export function compareGraphLinks(base, body) {
   if (!body || (body.errors != null && (!Array.isArray(body.errors) || body.errors.length))) {
     return graphUnavailable(base, 'Teamwork Graph returned a query error. Check its scope and availability.');
   }
-  const source = body.data?.source;
+  // The live Preview schema exposes objects(ids: ...), not the older
+  // jiraWorkItem root. The optional kinds filter currently raises
+  // OperationNotSupported in the underlying service for some sites.
+  const sources = body.data?.source;
+  const source = Array.isArray(sources) && sources.length === 1 ? sources[0] : null;
   const connection = body.data?.related;
-  if (source?.id !== base.issueAri || source?.key !== base.issueKey) {
+  if (source?.id !== base.issueAri ||
+      source?.data?.id !== base.issueAri ||
+      source?.data?.key !== base.issueKey) {
     return graphUnavailable(base, 'The work item was not visible in Teamwork Graph. Check Graph scope, permissions and indexing.');
   }
   if (!Array.isArray(connection?.edges) || typeof connection.pageInfo?.hasNextPage !== 'boolean') {
@@ -139,9 +149,9 @@ export function compareGraphLinks(base, body) {
   const graphMessage = incomplete
     ? 'Only the first 25 graph relationships were requested, or some rows were incomplete. This is not an exhaustive check.'
     : gap
-      ? 'The graph and live Jira links differ. Indexing, permissions or unsupported relationship types can cause gaps.'
+      ? 'The graph and live Jira links differ. Indexing, permissions or other hierarchy relationship types can cause gaps.'
       : graphLinks.length
-        ? 'Visible demo relationships match the current Jira links.'
+        ? 'Visible demo work item identities match the current Jira links. Relationship types are not independently verified.'
         : 'No eligible coordination links were found in either source. This does not establish safety.';
 
   return {
