@@ -2,6 +2,9 @@ import api, { route } from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { createSiteConfigStore } from './site-config-store.mjs';
 import { diagnoseSiteBindings } from './site-config-product-diagnostics.mjs';
+import { previewConfiguredMaintenance } from './site-config-preview.mjs';
+import { analyzeMaintenance } from './engine/index';
+import demoInput from './shared/fixtures/demo-input.json';
 import { createSiteConfigHandlers } from './site-config-handlers.mjs';
 
 async function getJson(url, product = 'jira') {
@@ -19,6 +22,10 @@ async function checkAdmin() {
 const handlers = createSiteConfigHandlers({
   store: createSiteConfigStore(kvs),
   checkAdmin,
+  preview: (config,issueKey) => previewConfiguredMaintenance(config,issueKey,{
+    demoInput, analyze:analyzeMaintenance,
+    readIssue:(key,fieldIds) => getJson(route`/rest/api/3/issue/${key}?fields=${fieldIds.join(',')}`)
+  }),
   diagnose: config => diagnoseSiteBindings(config, {
     readFields: () => getJson(route`/rest/api/3/field`),
     readIssue: (key, fieldIds) => {
@@ -35,3 +42,4 @@ const handlers = createSiteConfigHandlers({
 export const loadSiteConfigDraft = handlers.load;
 export const diagnoseSiteConfigDraft = handlers.diagnose;
 export const saveSiteConfigDraft = handlers.save;
+export const previewSiteConfigDraft = handlers.preview;
