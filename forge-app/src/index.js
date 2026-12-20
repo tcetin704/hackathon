@@ -1,3 +1,4 @@
+import {getSiteIntegrationMode,legacyDemoOnly} from './site-integration-mode-resolver.js';
 import { analyzeAdvancedDemo } from './advanced-resolver';
 import Resolver from '@forge/resolver';
 import { getJiraTeamworkGraphContext } from './site-config-agent-resolver.js';
@@ -21,6 +22,7 @@ import { loadSiteConfigDraft, diagnoseSiteConfigDraft, saveSiteConfigDraft, prev
 import { recordConfiguredAnalysis, getConfiguredAnalysisHistory, queueConfiguredRiskAudit, getConfiguredRiskAudit } from './site-config-history-resolver.js';
 import { prepareConfiguredJiraAction, executeConfiguredJiraAction } from './site-config-jira-actions-resolver.js';
 const resolver = new Resolver();
+resolver.define('getSiteIntegrationMode', getSiteIntegrationMode);
 resolver.define('queueConfiguredRiskAudit', queueConfiguredRiskAudit);
 resolver.define('getConfiguredRiskAudit', getConfiguredRiskAudit);
 resolver.define('recordConfiguredAnalysis', recordConfiguredAnalysis);
@@ -53,31 +55,32 @@ resolver.define('analyzeGraphMaintenance', runGraphAnalysis);
 resolver.define('evaluateVerificationDecision', runVerificationDecision);
 resolver.define('optimizeMaintenanceSchedule', runScheduleOptimization);
 resolver.define('getCurrentJiraIssue', getCurrentJiraIssue);
-resolver.define('analyzeJiraMaintenance', analyzeJiraMaintenanceWithHistory);
-resolver.define('getJiraAnalysisHistory', getJiraAnalysisHistory);
-resolver.define('saveJiraMaintenanceAnalysis', saveJiraMaintenanceAnalysis);
+resolver.define('analyzeJiraMaintenance', legacyDemoOnly(analyzeJiraMaintenanceWithHistory));
+resolver.define('getJiraAnalysisHistory', legacyDemoOnly(getJiraAnalysisHistory));
+resolver.define('saveJiraMaintenanceAnalysis', legacyDemoOnly(saveJiraMaintenanceAnalysis));
 resolver.define(
   'createEvidenceVerificationRequest',
-  createEvidenceVerificationRequest
+  legacyDemoOnly(createEvidenceVerificationRequest)
 );
-resolver.define('applyJiraMaintenanceShift', applyJiraMaintenanceShift);
+resolver.define('applyJiraMaintenanceShift', legacyDemoOnly(applyJiraMaintenanceShift));
 resolver.define(
   'createMaintenanceConflictLink',
-  createMaintenanceConflictLink
+  legacyDemoOnly(createMaintenanceConflictLink)
 );
 resolver.define(
   'publishConfluenceRiskReport',
-  publishConfluenceRiskReport
+  legacyDemoOnly(publishConfluenceRiskReport)
 );
 resolver.define(
   'verifyJiraMaintenanceAssets',
-  verifyJiraMaintenanceAssets
+  legacyDemoOnly(verifyJiraMaintenanceAssets)
 );
-resolver.define('queueJiraRiskAudit', queueJiraRiskAudit);
-resolver.define('getJiraRiskAudit', getJiraRiskAudit);
+resolver.define('queueJiraRiskAudit', legacyDemoOnly(queueJiraRiskAudit));
+resolver.define('getJiraRiskAudit', legacyDemoOnly(getJiraRiskAudit));
 resolver.define('getJiraTeamworkGraphContext', getJiraTeamworkGraphContext);
 resolver.define('analyzeAdvancedDemo', analyzeAdvancedDemo);
 export const handler = resolver.getDefinitions();
+
 
 
 
