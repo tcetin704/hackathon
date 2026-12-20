@@ -3,6 +3,8 @@ import { validateSiteConfig } from './site-config.mjs';
 import { parseMaintenanceJob, parseJiraTime } from './jira-maintenance-input.mjs';
 import { buildConflictLinkProposals, buildScheduleProposal } from './jira-maintenance-proposals.mjs';
 
+import { configuredProductActions, productOperationIdentity } from './site-config-product-actions.mjs';
+
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const fail = (code,message) => ({ok:false,error:{code,message}});
 const stale = () => fail('STALE_INPUT','Configuration or maintenance data changed. Prepare a new plan.');
@@ -32,7 +34,7 @@ export async function buildConfiguredActionPlan(draft, issueKey, {readIssue,demo
   for(const link of buildConflictLinkProposals(input,result,issueKey)) {
     actions.push({id:'link:'+link.targetIssueKey,kind:'LINK',target:link.targetIssueKey});
   }
-  return {fingerprint,actions,result,issueKey,jobs,revision:draft.revision,config};
+  return {fingerprint,actions,result,issueKey,jobs,revision:draft.revision,config,serviceId:input.serviceId,horizonStart:input.horizonStart};
 }
 
 function commentBody(plan) {
@@ -45,7 +47,7 @@ function commentBody(plan) {
   return {type:'doc',version:1,content:lines.map(text=>({type:'paragraph',content:[{type:'text',text}]}))};
 }
 
-export function createConfiguredJiraActions({store,checkAdmin,diagnose,canWrite,claim,io,demoInput,analyze}) {
+export function createConfiguredJiraActions({store,checkAdmin,diagnose,canWrite,claim,io,demoInput,analyze,products}) {
   async function authorize(req) {
     if (typeof req?.context?.accountId !== 'string' || !req.context.accountId || await checkAdmin() !== true)
       return fail('FORBIDDEN','Jira administrator access is required.');
@@ -56,8 +58,10 @@ export function createConfiguredJiraActions({store,checkAdmin,diagnose,canWrite,
     if (draft.state!=='DRAFT' || !draft.config || draft.revision!==req.payload.expectedRevision) return stale();
     const issueKey=req.context?.extension?.issue?.key;
     if (!Object.values(draft.config.jira.tasks).includes(issueKey)) return unavailable();
-    if ((await diagnose(draft.config)).jiraReady !== true) return unavailable();
+    const diagnostics=await diagnose(draft.config);
+    if (diagnostics.jiraReady !== true) return unavailable();
     const plan=await buildConfiguredActionPlan(draft,issueKey,{readIssue:io.readIssue,demoInput,analyze});
+    if(products)plan.actions.push(...configuredProductActions(plan,diagnostics.optional));
     if ((await store.load()).revision!==draft.revision) return stale();
     return {ok:true,plan};
   }
@@ -74,7 +78,7 @@ export function createConfiguredJiraActions({store,checkAdmin,diagnose,canWrite,
         const state=await getPlan(req);if(!state.ok)return state;
         const p=state.plan;
         return {ok:true,actionPlan:{revision:p.revision,fingerprint:p.fingerprint,issueKey:p.issueKey,
-          status:p.result.status,actions:p.actions.map(({sourceVersion,...action})=>action),
+          status:p.result.status,actions:p.actions.map(({sourceVersion,...action})=>({...action,enabled:action.readOnly===true||canWrite(req.context,p.config,action.kind)===true})),
           writesEnabled:canWrite(req.context,p.config)===true}};
       } catch {return unavailable();}
     },
@@ -89,12 +93,18 @@ export function createConfiguredJiraActions({store,checkAdmin,diagnose,canWrite,
         // Check deployment and configured site before expensive diagnostics or writes.
         const draft=await store.load();
         if(draft.state!=='DRAFT'||!draft.config||draft.revision!==payload.expectedRevision)return stale();
-        if(canWrite(req.context,draft.config)!==true)return fail('WRITES_DISABLED','Configured writes are disabled outside the explicitly allowlisted development sandbox.');
+        if(payload.actionId!=='assets'&&canWrite(req.context,draft.config)!==true)return fail('WRITES_DISABLED','Configured writes are disabled outside the explicitly allowlisted development sandbox.');
         const state=await getPlan(req);if(!state.ok)return state;
         const p=state.plan;
         if(p.fingerprint!==payload.fingerprint)return stale();
         const action=p.actions.find(a=>a.id===payload.actionId);
         if(!action)return unavailable();
+        if(action.kind==='ASSETS'){
+          const outcome=await products.assets(p);
+          if((await store.load()).revision!==p.revision)return stale();
+          return outcome;
+        }
+        if(canWrite(req.context,p.config,action.kind)!==true)return fail('WRITES_DISABLED','Product destination is not allowlisted for sandbox writes.');
         let linkType;
         if(action.kind==='LINK'){
           linkType=await io.readRelatesType();
@@ -104,12 +114,15 @@ export function createConfiguredJiraActions({store,checkAdmin,diagnose,canWrite,
         }
         // Installation-scoped permanent claim prevents replay of the same action/snapshot.
         // Never automatically retry an uncertain Jira write; check Jira first.
-        const operation=hash({fingerprint:p.fingerprint,action:action.id});
+        const operation=hash(productOperationIdentity(p,action));
         if(await claim(operation)!==true)return fail('ACTION_ALREADY_ATTEMPTED','This action was already attempted. Check Jira before preparing a new plan.');
         claimed=true;
         const fresh=await getPlan(req);
         if(!fresh.ok)return fresh;
-        if(fresh.plan.fingerprint!==p.fingerprint || canWrite(req.context,fresh.plan.config)!==true)return stale();
+        if(fresh.plan.fingerprint!==p.fingerprint || !fresh.plan.actions.some(a=>a.id===action.id) ||
+          canWrite(req.context,fresh.plan.config,action.kind)!==true)return stale();
+        if(action.kind==='JSM')return await products.jsm(p);
+        if(action.kind==='CONFLUENCE')return await products.confluence(p);
         if(action.kind==='COMMENT'){
           const id=await io.addComment(p.issueKey,commentBody(p));
           if(!id)throw Error('Unverified comment');
