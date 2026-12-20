@@ -3,7 +3,7 @@ import api, { route } from '@forge/api';
 import { applyJiraMaintenanceShift } from './jira-schedule-update-resolver';
 import { verifyJiraMaintenanceAssets } from './jira-assets-resolver';
 import { saveJiraMaintenanceAnalysis } from './jira-analysis-comment-resolver';
-import { analyzeJiraMaintenance } from './jira-maintenance-resolver';
+import { analyzeJiraMaintenanceWithHistory, getJiraAnalysisHistory } from './jira-analysis-history-resolver';
 import { publishConfluenceRiskReport } from './confluence-report-resolver.js';
 import { getCurrentJiraIssue } from './jira-issue-resolver';
 import { runScheduleOptimization } from './scheduler-resolver';
@@ -37,7 +37,8 @@ resolver.define('analyzeGraphMaintenance', runGraphAnalysis);
 resolver.define('evaluateVerificationDecision', runVerificationDecision);
 resolver.define('optimizeMaintenanceSchedule', runScheduleOptimization);
 resolver.define('getCurrentJiraIssue', getCurrentJiraIssue);
-resolver.define('analyzeJiraMaintenance', analyzeJiraMaintenance);
+resolver.define('analyzeJiraMaintenance', analyzeJiraMaintenanceWithHistory);
+resolver.define('getJiraAnalysisHistory', getJiraAnalysisHistory);
 resolver.define('saveJiraMaintenanceAnalysis', saveJiraMaintenanceAnalysis);
 resolver.define(
   'createEvidenceVerificationRequest',

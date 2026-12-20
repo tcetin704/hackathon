@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import AnalysisHistory from './AnalysisHistory';
 import SaveAnalysisComment from './SaveAnalysisComment';
 import ApplyScheduleProposal from './ApplyScheduleProposal';
 import graphDemoInput from '../../../src/engine/fixtures/graph-demo-input.json';
@@ -371,6 +372,7 @@ function App() {
             analysis={response}
           />
         )}
+      <AnalysisHistory analysis={response} />
     </main>
   );
 }
