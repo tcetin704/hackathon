@@ -1,4 +1,4 @@
-# Site portability — phases 1–2
+# Site portability — phases 1–3
 
 This work starts from the preserved final integration release. The purpose is to
 remove the dependency on one demo site's numeric identifiers without changing
@@ -15,10 +15,28 @@ the original deployment.
 
 Phase 2 adds an inactive, installation-scoped KVS draft service and a collapsed Site setup section in the Jira panel. The server verifies the authenticated Jira user's global ADMINISTER permission before any configuration read, diagnostic or write. Nine read-only diagnostics check the six field schemas and three labelled synthetic Jira records. Optional JSM, Confluence and Assets mappings are explicitly NOT_VERIFIED until product diagnostics are implemented. Saving requires confirmation and a fresh server-side Jira check. Immutable draft revisions use strictly consistent KVS get and atomic FAIL_IF_EXISTS; at most 64 revisions are permitted before a maintenance migration. No draft can activate the existing live resolvers. No scope changes or deployment occurred.
 
+Phase 3 validates the configured optional products with authenticated, read-only API calls:
+- JSM: request type belongs to the selected service desk, and its creation fields accept
+  the existing summary/description payload without other mandatory fields.
+- Confluence: the selected parent page is current and belongs to the selected space.
+- Assets: exactly one complete workspace is discoverable; the selected concrete object
+  type belongs to that workspace and the selected schema.
+- Disabled integrations are not queried. Denied, malformed or ambiguous reads fail
+  closed. Saving revalidates all enabled bindings server-side. No raw API errors
+  are returned. These checks do not establish permission to perform future writes.
+- The manifest adds only the read-only `read:cmdb-type:jira` scope. An isolated
+  deployment and any required consent/upgrade remain pending. No demo or production
+  deployment was changed.
+
+API references:
+- https://developer.atlassian.com/cloud/jira/service-desk/rest/api-group-servicedesk/
+- https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/
+- https://developer.atlassian.com/cloud/assets/rest/api-group-objecttype/
+
 ## Follow-up acceptance gates
 
 1. Validate the draft service with real Forge KVS and permission APIs in a separate sandbox; no production deployment until confirmed. Add retention/migration and activation authorization before using drafts in live flows.
-2. Extend read-only diagnostics to JSM request type/desk, Confluence space/parent, Assets schema/type, and stricter synthetic fixture horizon/resources compatibility.
+2. Verify the optional product diagnostics in a separate live site, including negative permission tests, and add stricter synthetic fixture horizon/resources compatibility.
 3. Migrate every affected resolver (including schedule writes, stale fingerprints,
    history, Rovo, and MCP) together; preserve user permissions and explicit write
    confirmations. Do not accept client-supplied target IDs to bypass the mapping.
@@ -32,4 +50,4 @@ Run the new unit tests from forge-app:
 node --test tests/site-config*.test.mjs
 ```
 
-Example binding data is in the unit test and inactive UI draft; IDs are deliberately fictitious. 29 isolated tests passed locally (including mocked Forge adapter, denied admin access, immutable revision conflicts and invalid binding diagnostics). Full Forge deployment and live regression are pending.
+Example binding data is in the unit test and inactive UI draft; IDs are deliberately fictitious. 38 isolated tests passed locally (including mocked Forge adapter, denied admin access, immutable revision conflicts and invalid binding diagnostics, product metadata and read-only API route checks). Full Forge deployment and live regression are pending.
