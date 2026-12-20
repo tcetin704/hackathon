@@ -14,3 +14,15 @@
 - [ ] G1 Both: integrate, test clean install, document, demo and submit
 
 Target: 22 December 2026, 20:00 TRT internal release freeze. Do not mark a task complete before testing.
+
+## Post-prototype portability and commercialization
+
+See [Demo deployment and portability](DEMO-DEPLOYMENT.md) for the current release boundaries.
+
+- [ ] P1: Installation-scoped admin configuration for Jira project, demo issue selection and custom-field mappings.
+- [ ] P2: Configurable JSM service desk/request type, Confluence site/space/parent page and Assets schema/object type; remove fixed tenant identifiers.
+- [ ] P3: Validate configuration and permissions before reads/writes; fail closed if invalid, retain explicit confirmation and duplicate protection.
+- [ ] P4: Onboarding diagnostics and clean-install regression on an independent sandbox with different field and resource IDs.
+- [ ] P5: Review privacy, data retention, support and commercial-readiness requirements before general production use.
+
+Preserve the working demo and Forge App ID; do not merge to main until the team approves the release.
