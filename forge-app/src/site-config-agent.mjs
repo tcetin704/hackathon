@@ -1,4 +1,5 @@
 import { buildConfiguredActionPlan } from './site-config-jira-actions.mjs';
+import {matchesVerificationRequest} from './site-config-verification-links.mjs';
 import { validateSiteConfig } from './site-config.mjs';
 import { GRAPH_QUERY, GRAPH_OPERATION, compareGraphLinks } from './teamwork-graph-service.js';
 
@@ -33,18 +34,39 @@ async function graphForPlan(p,cloudId,io,now){
   const binding=p.config.jira,keys=Object.values(binding.tasks);
   const records=await Promise.all(keys.map(k=>io.readGraphIssue(k)));
   if(records.some((r,i)=>!validGraphIssue(r,keys[i],binding.projectKey))||
-    new Set(records.map(r=>r.id)).size!==records.length)return unknown();
+    new Set(records.map(r=>r.id)).size!==records.length||
+    records.some(r=>p.issueIdentities?.[r.key]!==r.id))return unknown();
   const byKey=new Map(records.map(r=>[r.key,r]));
   const source=byKey.get(p.issueKey);
   const ari=id=>'ari:cloud:jira:'+cloudId+':issue/'+id;
   const links=new Map();
   let mismatch=false;
+  // Only an app-recorded request from this exact revision and source identity
+  // may be considered. Recheck access, identity and service desk/type as user.
+  let verificationStatus='DISABLED';
+  if(p.config.jsm){
+    verificationStatus='NO_REGISTERED_REQUEST';
+    try{
+      if(!io.loadVerification||!io.readVerificationRequest)throw Error('Verification reader unavailable');
+      const record=await io.loadVerification(p,source.id);
+      if(record){
+        const request=await io.readVerificationRequest(record.requestKey);
+        if(!matchesVerificationRequest(request,record,p.config.jsm)||
+          byKey.has(record.requestKey)||records.some(r=>r.id===record.requestId)){
+          verificationStatus='UNAVAILABLE';mismatch=true;
+        }else{
+          byKey.set(record.requestKey,{id:record.requestId,key:record.requestKey,verification:true});
+          verificationStatus='VERIFIED_REQUEST';
+        }
+      }
+    }catch{verificationStatus='UNAVAILABLE';mismatch=true;}
+  }
   for(const link of source.fields.issuelinks){
     for(const [direction,target] of [['outward',link?.outwardIssue],['inward',link?.inwardIssue]]){
       if(!byKey.has(target?.key)||target.key===source.key)continue;
       const verified=byKey.get(target.key);
       if(String(target.id)!==verified.id){mismatch=true;continue;}
-      const existing=links.get(target.key)??{ari:ari(verified.id),issueKey:target.key,category:'MAINTENANCE',relations:[]};
+      const existing=links.get(target.key)??{ari:ari(verified.id),issueKey:target.key,category:verified.verification?'EVIDENCE_REQUEST':'MAINTENANCE',relations:[]};
       const relation=link.type?.[direction]??link.type?.name;
       // The agent does not receive arbitrary Jira text or summaries.
       const safeRelation=relation==='relates to'?'relates to':'Linked work item';
@@ -52,19 +74,23 @@ async function graphForPlan(p,cloudId,io,now){
       links.set(target.key,existing);
     }
   }
-  const base={ok:true,source:'CONFIGURED_TEAMWORK_GRAPH',issueKey:p.issueKey,optionalScope:'CONFIGURED_MAINTENANCE_ONLY',
+  const base={ok:true,source:'CONFIGURED_TEAMWORK_GRAPH',issueKey:p.issueKey,optionalScope:verificationStatus==='VERIFIED_REQUEST'?'CONFIGURED_MAINTENANCE_AND_VERIFICATION':'CONFIGURED_MAINTENANCE_ONLY',verificationStatus,
     revision:p.revision,cloudId,issueAri:ari(source.id),checkedAt:now().toISOString(),
     jiraLinks:[...links.values()].sort((a,b)=>a.issueKey.localeCompare(b.issueKey)),
-    disclaimer:'Coordination links only. Verification-request links are not included in this configured preview. No physical dependency evidence or maintenance approval.'};
+    disclaimer:'Coordination links only. Only a registered and currently accessible verification request is eligible; older or unregistered requests are excluded. No physical dependency evidence, completed verification or maintenance approval.'};
   let result;
   try {
     const body=await io.queryGraph(GRAPH_QUERY,{issueAri:base.issueAri},GRAPH_OPERATION);
-    result=compareGraphLinks(base,body,k=>byKey.has(k));
+    result=compareGraphLinks(base,body,(k,nodeAri)=>{
+      if(!byKey.has(k))return false;
+      if(nodeAri!==ari(byKey.get(k).id)){mismatch=true;return false;}
+      return true;
+    });
   }catch{
     result={...base,graphStatus:'UNAVAILABLE',graphMessage:'Teamwork Graph request failed.',
       graphLinks:[],missingGraphLinks:[],graphOnlyLinks:[],hasNextPage:null};
   }
-  if(mismatch&&result.graphStatus!=='UNAVAILABLE')result={...result,graphStatus:'PARTIAL',graphMessage:'Some configured Jira link identities were inconsistent.'};
+  if(mismatch&&result.graphStatus!=='UNAVAILABLE')result={...result,graphStatus:'PARTIAL',graphMessage:'Some configured link identities or verification request checks were incomplete.'};
   // No cloud ID or ARIs in the model response; scoped key-level findings suffice.
   const projectLinks=items=>items.map(({ari,...item})=>item);
   const {cloudId:unusedCloud,issueAri:unusedAri,...publicResult}=result;
@@ -109,3 +135,4 @@ export function createSiteAgentService({store,checkAdmin,diagnose,io,demoInput,a
     }catch{return unknown();}
   };
 }
+
