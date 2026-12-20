@@ -1,4 +1,5 @@
 import api,{route,getAppContext} from '@forge/api';
+import {createVerificationLinkStore} from './site-config-verification-links.mjs';
 import {kvs} from '@forge/kvs';
 import {createSiteConfigStore} from './site-config-store.mjs';
 import {diagnoseJiraBindings} from './site-config-diagnostics.mjs';
@@ -25,6 +26,8 @@ const run=createSiteAgentService({
   io:{
     readIssue,
     readGraphIssue:key=>readIssue(key,['project','labels','issuelinks']),
+    loadVerification:createVerificationLinkStore(kvs).load,
+    readVerificationRequest:key=>get(route`/rest/servicedeskapi/request/${key}`),
     async queryGraph(query,variables,operationName){
       const res=await api.asUser().requestTeamworkGraph(query,variables,operationName);
       if(!res.ok)throw Error('Graph access unavailable');
@@ -43,3 +46,11 @@ const run=createSiteAgentService({
 export const analyzeRisk=(payload,context)=>run('risk',payload,context);
 export const evaluateEvidence=(payload,context)=>run('evidence',payload,context);
 export const getTeamworkGraphForAgent=(payload,context)=>run('graph',payload,context);
+
+
+// Jira bridge context is trusted server-side; no payload-supplied issue or site.
+export function getJiraTeamworkGraphContext(req){
+  const context=req?.context;
+  if(typeof context?.accountId!=='string'||!context.accountId)return {ok:false,error:{code:'FORBIDDEN',message:'Authenticated Jira context required.'}};
+  return run('graph',{issueKey:context?.extension?.issue?.key},context);
+}
