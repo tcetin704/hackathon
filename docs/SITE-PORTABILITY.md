@@ -1,4 +1,4 @@
-# Site portability — phases 1–3
+# Site portability — phases 1–4a
 
 This work starts from the preserved final integration release. The purpose is to
 remove the dependency on one demo site's numeric identifiers without changing
@@ -33,6 +33,18 @@ API references:
 - https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/
 - https://developer.atlassian.com/cloud/assets/rest/api-group-objecttype/
 
+Phase 4a introduces the administrator-only **Preview saved draft analysis** action.
+It uses the latest saved revision, the authenticated user's Jira read permissions,
+and the issue key from trusted resolver context. Client-supplied bindings and target
+keys cannot select records. Enabled product diagnostics run again before preview.
+The real engine consumes the three configured Jira jobs; the input parser is shared
+with the legacy demo path. The fixed synthetic topology, resources R-A/R-B/R-C,
+and fixture horizon still apply. Results expose modeled status and outage minutes,
+not an action fingerprint, write proposal, or history record. An unsaved edit is
+not previewed, and concurrent revision changes reject the response.
+No configuration is activated, no Jira writes are made, and legacy integrations
+retain their original bindings. No new scopes are required.
+
 ## Follow-up acceptance gates
 
 1. Validate the draft service with real Forge KVS and permission APIs in a separate sandbox; no production deployment until confirmed. Add retention/migration and activation authorization before using drafts in live flows.
@@ -50,4 +62,4 @@ Run the new unit tests from forge-app:
 node --test tests/site-config*.test.mjs
 ```
 
-Example binding data is in the unit test and inactive UI draft; IDs are deliberately fictitious. 38 isolated tests passed locally (including mocked Forge adapter, denied admin access, immutable revision conflicts and invalid binding diagnostics, product metadata and read-only API route checks). Full Forge deployment and live regression are pending.
+Example binding data is in the unit test and inactive UI draft; IDs are deliberately fictitious. 47 isolated tests passed locally (including mocked Forge adapter, denied admin access, immutable revision conflicts and invalid binding diagnostics, product metadata and read-only API route checks, and configured analysis with the actual engine). Full Forge deployment and live regression are pending.
