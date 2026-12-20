@@ -4,7 +4,7 @@ const failure = (code, message) => ({ ok: false, error: { code, message } });
 const SAFE_CODES = new Set(['INVALID_REVISION','SITE_CONFIG_CONFLICT','SITE_CONFIG_LIMIT',
   'SITE_CONFIG_CORRUPT','INVALID_SITE_CONFIG']);
 
-export function createSiteConfigHandlers({ store, checkAdmin, diagnose }) {
+export function createSiteConfigHandlers({ store, checkAdmin, diagnose, preview }) {
   async function guard(req, action) {
     // req.context comes from the server-side resolver, not bridge payload.
     if (typeof req?.context?.accountId !== 'string' || !req.context.accountId) {
@@ -28,6 +28,30 @@ export function createSiteConfigHandlers({ store, checkAdmin, diagnose }) {
       const valid = resolveSiteConfig(req?.payload?.config);
       if (!valid.ok) return valid;
       return { ok: true, diagnostics: await diagnose(valid.config) };
+    }),
+    preview: req => guard(req, async () => {
+      const payload = req?.payload;
+      if (!payload || Object.keys(payload).some(key => key !== 'expectedRevision') ||
+          !Number.isSafeInteger(payload.expectedRevision) || payload.expectedRevision < 1) {
+        return failure('INVALID_REVISION', 'Select a saved draft revision.');
+      }
+      const draft = await store.load();
+      if (!draft.config || draft.state !== 'DRAFT' || draft.revision !== payload.expectedRevision) {
+        return failure('SITE_CONFIG_CONFLICT', 'Draft changed; reload before previewing.');
+      }
+      const issueKey = req?.context?.extension?.issue?.key;
+      if (!Object.values(draft.config.jira.tasks).includes(issueKey)) {
+        return failure('INVALID_INPUT', 'Open a maintenance issue configured in the saved draft.');
+      }
+      const diagnostics = await diagnose(draft.config);
+      if (diagnostics.bindingsReady !== true) {
+        return { ...failure('PRODUCT_BINDINGS_INVALID','Configured binding diagnostics did not pass.'), diagnostics };
+      }
+      const result = await preview(draft.config, issueKey);
+      if ((await store.load()).revision !== draft.revision) {
+        return failure('SITE_CONFIG_CONFLICT', 'Draft changed; reload before previewing.');
+      }
+      return result.ok ? {...result,revision:draft.revision} : result;
     }),
     save: req => guard(req, async () => {
       if (req?.payload?.confirmed !== true) {
