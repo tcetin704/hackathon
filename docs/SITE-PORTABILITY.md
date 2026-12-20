@@ -1,4 +1,4 @@
-# Site portability — phases 1–4a
+# Site portability — phases 1–4b
 
 This work starts from the preserved final integration release. The purpose is to
 remove the dependency on one demo site's numeric identifiers without changing
@@ -45,6 +45,29 @@ not previewed, and concurrent revision changes reject the response.
 No configuration is activated, no Jira writes are made, and legacy integrations
 retain their original bindings. No new scopes are required.
 
+Phase 4b adds a separate, administrator-only configured Jira trial action plan:
+- A real engine analysis of the saved draft yields a comment, verified schedule
+  shift only on its target issue, and eligible conflict links. The plan fingerprint
+  includes configuration, revision, current issue, source versions, and result.
+- The server reconstructs the action from current records, not client-supplied
+  target/field/date data, and requires an explicit confirmation for one action.
+- Writes default to disabled. They require Forge DEVELOPMENT environment,
+  exact trusted cloud ID matching `CW_SANDBOX_CLOUD_ID`, and exact project key
+  matching `CW_SANDBOX_PROJECT_KEY`. The original CWMAINT project is excluded.
+  Set these environment variables only for a separate synthetic private sandbox,
+  following team review; do not enable them in the existing demo environment.
+- Uses authenticated user calls for Jira comment/link/date update, with post-write
+  verification for link and dates. Permanent atomic KVS claims prevent a replay
+  of one exact action/snapshot, including concurrent attempts. If an outcome is
+  uncertain or a claim is consumed, inspect Jira before preparing another plan.
+  Claims need an operational retention/recovery policy before general release.
+- Jira writes are not transactional with Jira reads or Forge KVS. A concurrent
+  external edit between final reanalysis and write cannot be ruled out. Do not use
+  synthetic trial actions on production maintenance or treat them as CAB approval.
+- Legacy resolver proposal generation shares pure helpers; existing bindings and
+  manifest are untouched. No deployment, environment flags, or actual Jira data
+  were changed in this phase. New write tests use mocked Jira/KVS with the real engine.
+
 ## Follow-up acceptance gates
 
 1. Validate the draft service with real Forge KVS and permission APIs in a separate sandbox; no production deployment until confirmed. Add retention/migration and activation authorization before using drafts in live flows.
@@ -62,4 +85,4 @@ Run the new unit tests from forge-app:
 node --test tests/site-config*.test.mjs
 ```
 
-Example binding data is in the unit test and inactive UI draft; IDs are deliberately fictitious. 47 isolated tests passed locally (including mocked Forge adapter, denied admin access, immutable revision conflicts and invalid binding diagnostics, product metadata and read-only API route checks, and configured analysis with the actual engine). Full Forge deployment and live regression are pending.
+Example binding data is in the unit test and inactive UI draft; IDs are deliberately fictitious. 61 isolated tests passed locally (including mocked Forge adapter, denied admin access, immutable revision conflicts and invalid binding diagnostics, product metadata and read-only API route checks, configured analysis with the actual engine, and gated Jira action trials). Full Forge deployment and live regression are pending.
