@@ -123,5 +123,47 @@ test('actual Forge adapter uses authenticated user GET and graph calls with inst
   assert.equal((await r.analyzeRisk({issueKey:'LAB-4'})).status,'CONFIRMED_OUTAGE');
   assert.equal((await r.evaluateEvidence({issueKey:'LAB-4'})).verificationCost,250);
   assert.equal((await r.getTeamworkGraphForAgent({issueKey:'LAB-4',context:{cloudId:other}})).graphStatus,'MATCHED');
+  const panel=await r.getJiraTeamworkGraphContext({context:{accountId:'admin',cloudId:cloud,extension:{issue:{key:'LAB-4'}}},
+    payload:{issueKey:'OTHER-1',cloudId:other}});
+  assert.equal(panel.graphStatus,'MATCHED');assert.equal(panel.issueKey,'LAB-4');
+  assert.equal((await r.getJiraTeamworkGraphContext({payload:{issueKey:'LAB-4'}})).error.code,'FORBIDDEN');
   assert.ok(calls.every(p=>!p.includes('CWMAINT')));
+});
+
+
+function withVerification(s){
+  s.state.draft.config={...config,jsm:{serviceDeskId:'21',requestTypeId:'111'}};
+  s.io.loadVerification=async()=>({requestKey:'LABHELP-17',requestId:'777'});
+  s.io.readVerificationRequest=async()=>({issueKey:'LABHELP-17',issueId:'777',serviceDeskId:'21',requestTypeId:'111'});
+  s.issues['LAB-4'].fields.issuelinks.push({outwardIssue:{key:'LABHELP-17',id:'777',fields:{summary:'secret'}},type:{outward:'relates to'}});
+  s.graph.data.related.edges.push({node:{id:ari('777'),key:'LABHELP-17'}});
+  return s;
+}
+test('registered verification request and actual mapped identity are included without raw IDs',async()=>{
+  const s=withVerification(fixture()),r=await s.run('graph');
+  assert.equal(r.graphStatus,'MATCHED');assert.equal(r.verificationStatus,'VERIFIED_REQUEST');
+  assert.equal(r.jiraLinks.find(x=>x.issueKey==='LABHELP-17').category,'EVIDENCE_REQUEST');
+  assert.equal(r.graphLinks.length,2);assert.ok(!JSON.stringify(r).includes('secret'));assert.ok(!JSON.stringify(r).includes('ari:cloud'));
+});
+test('wrong request type, denied access and missing provenance exclude verification request',async()=>{
+  for(const [mutation,status] of [
+    [s=>s.io.readVerificationRequest=async()=>({issueKey:'LABHELP-17',issueId:'777',serviceDeskId:'21',requestTypeId:'999'}),'UNAVAILABLE'],
+    [s=>s.io.readVerificationRequest=async()=>{throw Error('private');},'UNAVAILABLE'],
+    [s=>s.io.loadVerification=async()=>null,'NO_REGISTERED_REQUEST']
+  ]){
+    const s=withVerification(fixture());mutation(s);const r=await s.run('graph');
+    assert.equal(r.verificationStatus,status);assert.ok(!JSON.stringify(r).includes('LABHELP-17'));
+    if(status==='UNAVAILABLE')assert.equal(r.graphStatus,'PARTIAL');
+  }
+});
+test('Graph node with same key and wrong identity is not shown as a valid relationship',async()=>{
+  const s=withVerification(fixture());s.graph.data.related.edges.at(-1).node.id=ari('778');
+  const r=await s.run('graph');assert.equal(r.graphStatus,'PARTIAL');
+  assert.ok(!r.graphLinks.some(x=>x.issueKey==='LABHELP-17'));
+  assert.ok(r.missingGraphLinks.some(x=>x.issueKey==='LABHELP-17'));
+});
+test('replaced maintenance identity between engine and graph reads fails closed',async()=>{
+  const s=fixture(),read=s.io.readGraphIssue;
+  s.io.readGraphIssue=async key=>({...await read(key),id:key==='LAB-4'?'99':s.issues[key].id});
+  assert.equal((await s.run('graph')).ok,false);
 });
