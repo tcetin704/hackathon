@@ -256,7 +256,7 @@ test('Forge adapter uses only authenticated GETs and KVS drafts', async t => {
   const { registerHooks } = await import('node:module');
   const kvs = memoryKvs(), config=configured(), jira=fakeJira(config);
   const products=productFixtures();
-  let admin=false;
+  let admin=false,baseUrl='https://one-atlas-w8t8a.atlassian.net';
   const requests=[];
   globalThis.cwDraftKvs=kvs;
   globalThis.cwDraftRequest=async(path,opts)=>{
@@ -265,6 +265,7 @@ test('Forge adapter uses only authenticated GETs and KVS drafts', async t => {
     if(path==='/rest/api/3/mypermissions?permissions=ADMINISTER') {
       return {ok:true,json:async()=>({permissions:{ADMINISTER:{havePermission:admin}}})};
     }
+    if(path==='/rest/api/2/serverInfo')return {ok:true,json:async()=>({baseUrl})};
     if(path==='/rest/api/3/field') return {ok:true,json:jira.readFields};
     const lookup={
       '/rest/servicedeskapi/servicedesk/21/requesttype/111':products.requestType,
@@ -323,6 +324,9 @@ test('Forge adapter uses only authenticated GETs and KVS drafts', async t => {
   assert.equal(check.diagnostics.jiraReady,true);
   assert.equal(check.diagnostics.bindingsReady,true);
   assert.deepEqual(check.diagnostics.optional,{jsm:'PASS',confluence:'PASS',assets:'PASS'});
+  assert.equal((await resolver.saveSiteConfigDraft(input)).error.code,'SITE_SAVE_DISABLED');
+  assert.equal(kvs.data.size,0);
+  baseUrl='https://independent-lab.atlassian.net';
   const saved=await resolver.saveSiteConfigDraft(input);
   assert.equal(saved.ok,true);
   assert.equal(saved.draft.revision,1);
