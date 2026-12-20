@@ -11,7 +11,7 @@ const example = {
   jsm: null, confluence: null, assets: null
 };
 
-export default function SiteConfigDraft() {
+export default function SiteConfigDraft({onSaved,siteMode}) {
   const [draft, setDraft] = useState(null);
   const [text, setText] = useState('');
   const [diagnostics, setDiagnostics] = useState(null);
@@ -105,9 +105,11 @@ export default function SiteConfigDraft() {
 
   function save() {
     setDiagnostics(null);
-    return run(() => invoke('saveSiteConfigDraft', {
-      config: parse(), expectedRevision: draft.revision, confirmed
-    }));
+    return run(async () => {
+      const result=await invoke('saveSiteConfigDraft',{config:parse(),expectedRevision:draft.revision,confirmed});
+      if(result?.ok)onSaved?.();
+      return result;
+    });
   }
 
   const activeAction=actionPlan?.actions.find(a=>a.id===selectedAction);
@@ -115,8 +117,8 @@ export default function SiteConfigDraft() {
     <details className="panel">
       <summary>Site setup · administrator draft</summary>
       <p className="notice">
-        Configure an independent demo site. Drafts are not active and cannot change the
-        current maintenance integrations. Explicit sandbox-only trial actions are separate. Only Jira administrators may load or save drafts.
+        Configure an independent demo site. Saving is disabled on the original demo site.
+        The saved draft enables configured previews and separate sandbox-only trial actions. Only Jira administrators may load or save drafts.
         Never paste credentials or real network data here.
       </p>
       <button disabled={busy} onClick={load}>{draft ? 'Reload draft' : 'Load configuration draft'}</button>
@@ -158,7 +160,7 @@ export default function SiteConfigDraft() {
               onChange={event => setConfirmed(event.target.checked)} />
             I confirm saving these demo bindings as an inactive draft.
           </label>
-          <button disabled={busy || !confirmed || diagnostics?.bindingsReady !== true} onClick={save}>Save inactive draft</button>
+          <button disabled={busy || !confirmed || diagnostics?.bindingsReady !== true || !['SETUP_REQUIRED','CONFIGURED'].includes(siteMode)} onClick={save}>Save inactive draft</button>
           <button disabled={busy || draft.revision < 1} onClick={runPreview}>Preview saved draft analysis</button>
           <p>Preview reads the saved revision, not unsaved edits, from a configured maintenance issue. Synthetic model only; no changes are made to Jira.</p>
           <section aria-label="Configured analysis history">
@@ -244,6 +246,7 @@ export default function SiteConfigDraft() {
     </details>
   );
 }
+
 
 
 
