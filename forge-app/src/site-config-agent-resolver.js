@@ -1,4 +1,5 @@
 import api,{route,getAppContext} from '@forge/api';
+import {requireLegacyDemo} from './site-integration-mode-resolver.js';
 import {createVerificationLinkStore} from './site-config-verification-links.mjs';
 import {kvs} from '@forge/kvs';
 import {createSiteConfigStore} from './site-config-store.mjs';
@@ -36,7 +37,8 @@ const run=createSiteAgentService({
     cloudId:context=>configuredCloudId(getAppContext()?.installation?.contexts,context)
   },
   demoInput,analyze:analyzeMaintenance,
-  legacy:(kind,payload,context)=>{
+  legacy:async(kind,payload,context)=>{
+    const denied=await requireLegacyDemo();if(denied)return denied;
     if(kind==='risk')return legacyRisk(payload);
     if(kind==='evidence')return legacyEvidence(payload);
     if(kind==='graph')return legacyGraph({...payload,context:{cloudId:context?.cloudId}});
@@ -54,3 +56,4 @@ export function getJiraTeamworkGraphContext(req){
   if(typeof context?.accountId!=='string'||!context.accountId)return {ok:false,error:{code:'FORBIDDEN',message:'Authenticated Jira context required.'}};
   return run('graph',{issueKey:context?.extension?.issue?.key},context);
 }
+
