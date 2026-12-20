@@ -19,6 +19,7 @@ export default function SiteConfigDraft() {
   const [actionPlan, setActionPlan] = useState(null);
   const [selectedAction, setSelectedAction] = useState('');
   const [actionConfirmed, setActionConfirmed] = useState(false);
+  const [assetChecks, setAssetChecks] = useState(null);
   const [actionMessage, setActionMessage] = useState('');
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -29,6 +30,7 @@ export default function SiteConfigDraft() {
     setActionPlan(null);
     setSelectedAction('');
     setActionConfirmed(false);
+    setAssetChecks(null);
     setActionMessage('');
     setBusy(true);
     setError('');
@@ -78,7 +80,12 @@ export default function SiteConfigDraft() {
       actionId:selectedAction,confirmed:actionConfirmed};
     return run(async () => {
       const result=await invoke('executeConfiguredJiraAction',payload);
-      if(result?.ok) setActionMessage('Jira action confirmed. Prepare a new plan for further actions.');
+      if(result?.ok){
+        if(result.kind==='ASSETS'){setAssetChecks(result.checks);setActionMessage('Read-only Assets check: '+result.status);}
+        else if(result.kind==='JSM')setActionMessage('Verification request '+result.requestKey+(result.linked?' created and linked.':' created; link not verified. Check Jira.'));
+        else if(result.kind==='CONFLUENCE')setActionMessage('Verified Confluence page ID: '+result.pageId);
+        else setActionMessage('Jira action confirmed. Prepare a new plan for further actions.');
+      }
       return result;
     });
   }
@@ -90,6 +97,7 @@ export default function SiteConfigDraft() {
     }));
   }
 
+  const activeAction=actionPlan?.actions.find(a=>a.id===selectedAction);
   return (
     <details className="panel">
       <summary>Site setup · administrator draft</summary>
@@ -112,6 +120,7 @@ export default function SiteConfigDraft() {
               setActionPlan(null);
               setSelectedAction('');
               setActionConfirmed(false);
+              setAssetChecks(null);
               setActionMessage('');
               setDiagnostics(null);
               setConfirmed(false);
@@ -134,27 +143,28 @@ export default function SiteConfigDraft() {
           <button disabled={busy || !confirmed || diagnostics?.bindingsReady !== true} onClick={save}>Save inactive draft</button>
           <button disabled={busy || draft.revision < 1} onClick={runPreview}>Preview saved draft analysis</button>
           <p>Preview reads the saved revision, not unsaved edits, from a configured maintenance issue. Synthetic model only; no changes are made to Jira.</p>
-          <button disabled={busy || draft.revision < 1} onClick={prepareActions}>Prepare configured Jira actions</button>
+          <button disabled={busy || draft.revision < 1} onClick={prepareActions}>Prepare configured actions</button>
           {actionPlan && (
             <section aria-label="Configured Jira action plan">
               <p>Revision {actionPlan.revision} · {actionPlan.status} · {actionPlan.issueKey}</p>
-              <p>{actionPlan.writesEnabled ? 'Development sandbox trial only. No maintenance approval.' : 'Writes disabled. Plan preview only.'}</p>
+              <p>{actionPlan.writesEnabled ? 'Development sandbox trial only. No maintenance approval.' : 'Writes disabled. Read-only checks remain available.'}</p>
               {actionPlan.actions.map(action => (
                 <label key={action.id} style={{display:'block'}}>
                   <input type="radio" name="configured-action" value={action.id} checked={selectedAction===action.id}
-                    disabled={busy || !actionPlan.writesEnabled} onChange={()=>{setSelectedAction(action.id);setActionConfirmed(false);}}/>
-                  {action.kind} · {action.target}
+                    disabled={busy || !action.enabled} onChange={()=>{setSelectedAction(action.id);setActionConfirmed(false);}}/>
+                  {action.kind} · {action.target}{!action.enabled ? " (disabled)" : ""}
                   {action.kind==='SHIFT' && <span> · {action.oldStart} – {action.oldEnd} → {action.newStart} – {action.newEnd}</span>}
                 </label>
               ))}
               <label><input type="checkbox" checked={actionConfirmed}
-                disabled={busy || !selectedAction || !actionPlan.writesEnabled} onChange={e=>setActionConfirmed(e.target.checked)}/>
-                I confirm this exact Jira action on synthetic sandbox records.
+                disabled={busy || !selectedAction || !activeAction?.enabled} onChange={e=>setActionConfirmed(e.target.checked)}/>
+                I confirm this exact action for the configured synthetic records.
               </label>
-              <button disabled={busy || !actionPlan.writesEnabled || !selectedAction || !actionConfirmed} onClick={executeAction}>Execute confirmed sandbox action</button>
+              <button disabled={busy || !activeAction?.enabled || !selectedAction || !actionConfirmed} onClick={executeAction}>Execute confirmed action</button>
             </section>
           )}
           {actionMessage && <p role="status">{actionMessage}</p>}
+          {assetChecks && <ul>{assetChecks.map((c,i)=><li key={i}>{c.issueKey} · {c.resourceId}: {c.status} ({c.matchCount})</li>)}</ul>}
           {preview && (
             <section aria-label="Saved draft analysis preview">
               <p role="status">Revision {preview.revision} · {preview.status} · Read-only</p>
