@@ -1,3 +1,4 @@
+import AdvancedAnalysis from './AdvancedAnalysis';
 import React, { useState } from 'react';
 import SaveAnalysisComment from './SaveAnalysisComment';
 import ApplyScheduleProposal from './ApplyScheduleProposal';
@@ -74,6 +75,7 @@ function App() {
       </p>
 
       <JiraIssueDetails />
+      <AdvancedAnalysis disabled={loading || scheduleSaving || linkSaving} />
 
       <div className="analysis-actions">
         <button onClick={() => runAnalysis('v1')} disabled={loading || scheduleSaving || linkSaving}>

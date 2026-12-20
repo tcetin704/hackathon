@@ -1,0 +1,21 @@
+.cw-advanced { background:#fafcfe; color:#172b4d; }
+.cw-advanced fieldset { border:0; padding:0; margin:12px 0; min-width:0; }
+.cw-controls { display:flex; flex-wrap:wrap; gap:12px; margin:12px 0; }
+.cw-controls label,.cw-select { display:flex; flex-direction:column; gap:5px; font-size:12px; font-weight:600; flex:1 1 140px; min-width:0; }
+.cw-advanced select,.cw-advanced input { border:1px solid #b8c3d1; border-radius:5px; padding:8px; background:#fff; color:#172b4d; width:100%; max-width:100%; box-sizing:border-box; font:inherit; }
+.cw-advanced select:focus,.cw-advanced input:focus { outline:2px solid #388bff; outline-offset:2px; }
+.cw-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:9px; margin:12px 0; }
+.cw-metric { min-width:0; border:1px solid #dbe4ee; border-radius:8px; background:white; padding:12px; display:grid; gap:5px; }
+.cw-metric span { font-size:12px; color:#53667c; }.cw-metric strong { font-size:16px; overflow-wrap:anywhere; }
+.cw-section { border-top:1px solid #dbe4ee; padding-top:12px; margin-top:18px; }
+.cw-section h3 { font-size:15px; margin:8px 0; }
+.cw-table-wrap { overflow-x:auto; margin:10px 0; }
+.cw-table-wrap table { border-collapse:collapse; width:100%; font-size:12px; }
+.cw-table-wrap th,.cw-table-wrap td { padding:8px; text-align:left; border-bottom:1px solid #dbe4ee; overflow-wrap:anywhere; }
+.cw-table-wrap th { background:#eaf0f6; }
+.cw-bar { height:12px; background:#e3eaf2; border-radius:6px; overflow:hidden; min-width:36px; }.cw-bar div { height:100%; }
+.cw-bar-row { display:grid;grid-template-columns:100px 1fr 60px;gap:8px;align-items:center;font-size:12px;margin:8px 0; }
+.cw-network { width:100%; background:#fff; border:1px solid #dbe4ee; border-radius:8px; }
+.cw-legend { display:flex; flex-wrap:wrap; gap:12px; font-size:11px; }.cw-green {color:#087f68}.cw-red {color:#b42318}.cw-amber {color:#966418}
+.cw-info,.cw-status { padding:10px; background:#e8f3f3; border-radius:5px; overflow-wrap:anywhere; }.cw-status {font-weight:600;}
+.cw-warnings { margin:10px 0;font-size:12px;color:#53667c; }.cw-warnings summary {cursor:pointer;}

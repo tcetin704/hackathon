@@ -1,3 +1,4 @@
+import { analyzeAdvancedDemo } from './advanced-resolver';
 import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
 import { applyJiraMaintenanceShift } from './jira-schedule-update-resolver';
@@ -41,4 +42,5 @@ resolver.define(
   'createMaintenanceConflictLink',
   createMaintenanceConflictLink
 );
+resolver.define('analyzeAdvancedDemo', analyzeAdvancedDemo);
 export const handler = resolver.getDefinitions();

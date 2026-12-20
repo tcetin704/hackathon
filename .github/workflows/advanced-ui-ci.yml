@@ -1,0 +1,23 @@
+name: Custom UI build
+on:
+  push:
+    branches: [feature/advanced-engine-ui, feature/forge-app, main]
+  pull_request:
+    branches: [main, feature/forge-app]
+permissions:
+  contents: read
+jobs:
+  custom-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: forge-app/static/hello-world
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
