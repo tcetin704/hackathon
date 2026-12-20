@@ -17,7 +17,11 @@ import { runGraphAnalysis } from './graph-resolver';
 import {
   createMaintenanceConflictLink
 } from './jira-conflict-links-resolver';
+import { loadSiteConfigDraft, diagnoseSiteConfigDraft, saveSiteConfigDraft } from './site-config-resolver.js';
 const resolver = new Resolver();
+resolver.define('loadSiteConfigDraft', loadSiteConfigDraft);
+resolver.define('diagnoseSiteConfigDraft', diagnoseSiteConfigDraft);
+resolver.define('saveSiteConfigDraft', saveSiteConfigDraft);
 
 resolver.define('fetchLabels', async (req) => {
   const key = req.context.extension.issue.key;
