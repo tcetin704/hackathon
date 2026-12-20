@@ -1,6 +1,6 @@
 import { validateSiteConfig } from './site-config.mjs';
 
-// Draft revisions only. No live resolver can consume these records yet.
+// Draft revisions only. Configured preview and gated trial resolvers consume these records; no production activation.
 // Forge KVS is installation-scoped. Use strictly consistent get and atomic
 // FAIL_IF_EXISTS writes; never query or overwrite a mutable "latest" pointer.
 export const MAX_DRAFT_REVISIONS = 64;
