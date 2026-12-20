@@ -14,9 +14,9 @@ modules:
       description: Explains maintenance risks, conflicts and evidence gaps using the CutWitness analysis engine.
       prompt: resource:rovo-prompts;agent-prompt.txt
       conversationStarters:
-        - Analyze maintenance risk for CWMAINT-2
-        - Explain the evidence gaps for CWMAINT-1
-        - Compare verification and delay costs for CWMAINT-3
+        - Analyze risk for a configured maintenance issue
+        - Explain evidence gaps for my configured maintenance issue
+        - Compare verification and delay costs for a configured issue
       actions:
         - cw-analyze-risk
         - cw-evidence-decision
@@ -34,14 +34,14 @@ modules:
     - key: cw-analyze-risk
       name: Analyze maintenance risk
       function: rovo-risk
-      description: Runs the CutWitness analysis engine using current Jira demo maintenance records and returns modeled outages, conflicts and verified schedule proposals.
+      description: Runs the CutWitness analysis engine using the saved synthetic maintenance configuration or original demo and returns modeled outages, conflicts and modeled recommendations.
       actionVerb: GET
       inputs:
         issueKey:
           title: Jira maintenance issue key
           type: string
           required: true
-          description: One of CWMAINT-1, CWMAINT-2 or CWMAINT-3.
+          description: Exact issue key in the saved maintenance configuration, or an original demo key on an unconfigured installation.
 
     - key: cw-evidence-decision
       name: Evaluate evidence and costs
@@ -53,19 +53,19 @@ modules:
           title: Jira maintenance issue key
           type: string
           required: true
-          description: One of CWMAINT-1, CWMAINT-2 or CWMAINT-3.
+          description: Exact issue key in the saved maintenance configuration, or an original demo key on an unconfigured installation.
 
     - key: cw-teamwork-context
       name: Check maintenance coordination links
       function: rovo-teamwork
-      description: Reads permission-filtered Teamwork Graph and Jira maintenance and evidence-request relationships for a demo issue, reporting missing or divergent links without assuming network safety.
+      description: Reads permission-filtered Teamwork Graph and Jira maintenance and evidence-request relationships for a configured maintenance issue or original demo, reporting missing or divergent links without assuming network safety.
       actionVerb: GET
       inputs:
         issueKey:
           title: Jira maintenance issue key
           type: string
           required: true
-          description: One of CWMAINT-1, CWMAINT-2 or CWMAINT-3.
+          description: Exact issue key in the saved maintenance configuration, or an original demo key on an unconfigured installation.
 
   consumer:
     - key: cw-risk-audit-consumer
@@ -79,11 +79,11 @@ modules:
     - key: resolver
       handler: index.handler
     - key: rovo-risk
-      handler: rovo-actions.analyzeRisk
+      handler: site-config-agent-resolver.analyzeRisk
     - key: rovo-evidence
-      handler: rovo-actions.evaluateEvidence
+      handler: site-config-agent-resolver.evaluateEvidence
     - key: rovo-teamwork
-      handler: teamwork-graph-resolver.getTeamworkGraphForAgent
+      handler: site-config-agent-resolver.getTeamworkGraphForAgent
 
 resources:
   - key: main
