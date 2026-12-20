@@ -1,7 +1,8 @@
 import api, { route, getAppContext } from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { createSiteConfigStore } from './site-config-store.mjs';
-import { diagnoseJiraBindings } from './site-config-diagnostics.mjs';
+import { diagnoseSiteBindings } from './site-config-product-diagnostics.mjs';
+import { createConfiguredProductOperations, productWriteAllowed } from './site-config-product-actions.mjs';
 import { createConfiguredJiraActions, sandboxWritesAllowed } from './site-config-jira-actions.mjs';
 import { analyzeMaintenance } from './engine/index';
 import demoInput from './shared/fixtures/demo-input.json';
@@ -45,21 +46,40 @@ const io={
     await write(route`/rest/api/3/issue/${key}`,'PUT',{fields},[200,204]);
   }
 };
+async function confluence(url,options={}){
+  const res=await api.asUser().requestConfluence(url,{headers:{Accept:'application/json','Content-Type':'application/json'},...options});
+  if(!res.ok)throw Error('Confluence request failed');
+  return res.json();
+}
+const readWorkspaces=()=>get(route`/rest/servicedeskapi/assets/workspace`);
+const readObjectType=(workspace,b)=>get(route`/jsm/assets/workspace/${workspace}/v1/objecttype/${b.objectTypeId}`);
+const products=createConfiguredProductOperations({
+  ...io,readWorkspaces,readObjectType,
+  createRequest:async data=>(await write(route`/rest/servicedeskapi/request`,'POST',data,[201])).json(),
+  readRequest:key=>get(route`/rest/servicedeskapi/request/${key}`),
+  createPage:data=>confluence(route`/wiki/api/v2/pages`,{method:'POST',body:JSON.stringify(data)}),
+  readPage:id=>confluence(route`/wiki/api/v2/pages/${id}?body-format=storage`),
+  queryAssets:async(workspace,aql)=>(await write(route`/jsm/assets/workspace/${workspace}/v1/object/aql?startAt=0&maxResults=50&includeAttributes=false`,'POST',{qlQuery:aql},[200])).json()
+});
 const handlers=createConfiguredJiraActions({
   store:createSiteConfigStore(kvs),
   checkAdmin:async()=> (await get(route`/rest/api/3/mypermissions?permissions=ADMINISTER`))
     ?.permissions?.ADMINISTER?.havePermission===true,
-  diagnose:config=>diagnoseJiraBindings(config,{
+  diagnose:config=>diagnoseSiteBindings(config,{
     readFields:()=>get(route`/rest/api/3/field`),
-    readIssue:(key,fields)=>readIssue(key,['project','labels',...fields])
+    readIssue:(key,fields)=>readIssue(key,['project','labels',...fields]),
+    readRequestType:b=>get(route`/rest/servicedeskapi/servicedesk/${b.serviceDeskId}/requesttype/${b.requestTypeId}`),
+    readRequestFields:b=>get(route`/rest/servicedeskapi/servicedesk/${b.serviceDeskId}/requesttype/${b.requestTypeId}/field`),
+    readParentPage:b=>confluence(route`/wiki/api/v2/pages/${b.parentPageId}`),
+    readWorkspaces,readObjectType
   }),
-  canWrite:(context,config)=>sandboxWritesAllowed(context,config,getAppContext().environmentType,process.env),
+  canWrite:(context,config,kind)=>sandboxWritesAllowed(context,config,getAppContext().environmentType,process.env)&&productWriteAllowed(config,kind,process.env),
   claim:async operation=>{
     const key='cw:configured-jira-action:v1:'+operation;
     try {await kvs.set(key,{state:'ATTEMPTED'},{keyPolicy:'FAIL_IF_EXISTS'});return true;}
     catch(error){if(await kvs.get(key)!==undefined)return false;throw error;}
   },
-  io,demoInput,analyze:analyzeMaintenance
+  io,demoInput,analyze:analyzeMaintenance,products
 });
 export const prepareConfiguredJiraAction=handlers.prepare;
 export const executeConfiguredJiraAction=handlers.execute;
