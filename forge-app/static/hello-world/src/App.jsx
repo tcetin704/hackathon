@@ -4,6 +4,7 @@ import ApplyScheduleProposal from './ApplyScheduleProposal';
 import graphDemoInput from '../../../src/engine/fixtures/graph-demo-input.json';
 import CreateConflictLink from './CreateConflictLink';
 import CreateVerificationRequest from './CreateVerificationRequest';
+import PublishConfluenceReport from './PublishConfluenceReport';
 import JiraIssueDetails from './JiraIssueDetails';
 import ScheduleOptimization from './ScheduleOptimization';
 import VerificationDecision from './VerificationDecision';
@@ -21,6 +22,7 @@ function App() {
   const [linkUpdate, setLinkUpdate] = useState(null);
   const [linkSaving, setLinkSaving] = useState(false);
   const [verificationSaving, setVerificationSaving] = useState(false);
+  const [reportSaving, setReportSaving] = useState(false);
   const [verificationUpdate, setVerificationUpdate] = useState(null);
 
   async function runAnalysis(mode) {
@@ -80,28 +82,28 @@ function App() {
       <JiraIssueDetails />
 
       <div className="analysis-actions">
-        <button onClick={() => runAnalysis('v1')} disabled={loading || scheduleSaving || linkSaving || verificationSaving}>
+        <button onClick={() => runAnalysis('v1')} disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}>
           V1 — Route analysis
         </button>
 
-        <button onClick={() => runAnalysis('v2')} disabled={loading || scheduleSaving || linkSaving || verificationSaving}>
+        <button onClick={() => runAnalysis('v2')} disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}>
           V2 — Graph analysis
         </button>
 
-        <button onClick={() => runAnalysis('v3')} disabled={loading || scheduleSaving || linkSaving || verificationSaving}>
+        <button onClick={() => runAnalysis('v3')} disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}>
           V3 — Verification decision
         </button>
 
         <button
           onClick={() => runAnalysis('v4')}
-          disabled={loading || scheduleSaving || linkSaving || verificationSaving}
+          disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}
         >
           V4 — Schedule optimization
         </button>
 
         <button
           onClick={() => runAnalysis('jira')}
-          disabled={loading || scheduleSaving || linkSaving || verificationSaving}
+          disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}
         >
           Analyze Jira maintenance
         </button>
@@ -229,7 +231,7 @@ function App() {
           <ApplyScheduleProposal
             key={'schedule-' + response.analysisFingerprint}
             analysis={response}
-            disabled={linkSaving || verificationSaving}
+            disabled={linkSaving || verificationSaving || reportSaving}
             onBusyChange={setScheduleSaving}
             onApplied={(data) => {
               setResponse(null);
@@ -265,7 +267,7 @@ function App() {
           <CreateConflictLink
             key={'link-' + response.analysisFingerprint}
             analysis={response}
-            disabled={scheduleSaving || verificationSaving}
+            disabled={scheduleSaving || verificationSaving || reportSaving}
             onBusyChange={setLinkSaving}
             onCreated={(data) => {
               setResponse(null);
@@ -302,7 +304,7 @@ function App() {
           <CreateVerificationRequest
             key={`verification-${response.analysisFingerprint}`}
             analysis={response}
-            disabled={scheduleSaving || linkSaving}
+            disabled={scheduleSaving || linkSaving || reportSaving}
             onBusyChange={setVerificationSaving}
             onCreated={(data) => {
               setResponse(null);
@@ -349,6 +351,16 @@ function App() {
 
           <p>Run the analysis again to continue.</p>
         </section>
+      )}
+      {response?.ok &&
+        response.source === 'JIRA_DEMO' &&
+        response.analysisFingerprint && (
+          <PublishConfluenceReport
+            key={`report-${response.analysisFingerprint}`}
+            analysis={response}
+            disabled={scheduleSaving || linkSaving || verificationSaving}
+            onBusyChange={setReportSaving}
+          />
       )}
     </main>
   );

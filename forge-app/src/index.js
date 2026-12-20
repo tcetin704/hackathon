@@ -3,6 +3,7 @@ import api, { route } from '@forge/api';
 import { applyJiraMaintenanceShift } from './jira-schedule-update-resolver';
 import { saveJiraMaintenanceAnalysis } from './jira-analysis-comment-resolver';
 import { analyzeJiraMaintenance } from './jira-maintenance-resolver';
+import { publishConfluenceRiskReport } from './confluence-report-resolver.js';
 import { getCurrentJiraIssue } from './jira-issue-resolver';
 import { runScheduleOptimization } from './scheduler-resolver';
 import { runVerificationDecision } from './decision-resolver';
@@ -45,5 +46,9 @@ resolver.define('applyJiraMaintenanceShift', applyJiraMaintenanceShift);
 resolver.define(
   'createMaintenanceConflictLink',
   createMaintenanceConflictLink
+);
+resolver.define(
+  'publishConfluenceRiskReport',
+  publishConfluenceRiskReport
 );
 export const handler = resolver.getDefinitions();

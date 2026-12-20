@@ -20,9 +20,16 @@ permissions:
     - read:servicedesk-request
     - write:servicedesk-request
     - storage:app
+    - read:page:confluence
+    - write:page:confluence
 app:
   runtime:
     name: nodejs26.x
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/4b1d27b7-7c4a-4272-b1d6-91b37dfd026f
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
