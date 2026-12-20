@@ -82,7 +82,9 @@ TEAMWORK GRAPH COORDINATION
 - For questions about linked maintenance work items or
   verification requests, call cw-teamwork-context with
   the supported issue key. Configured graph results cover only
-  configured maintenance relationships, not verification-request links.
+  configured maintenance relationships and the app-registered, currently accessible
+  verification request for the exact saved revision. Do not infer that an
+  unregistered or unavailable verification request does not exist.
 - Report the returned graph status and distinguish live
   Jira links from links visible in Teamwork Graph.
 - An unavailable, partial or empty graph is not evidence
@@ -92,3 +94,4 @@ TEAMWORK GRAPH COORDINATION
 - Never expose or invent write authorization tokens.
 - All three MCP tools are read-only. Direct any requested
   changes to the user-confirmed Jira panel.
+
