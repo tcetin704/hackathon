@@ -1,4 +1,4 @@
-# Site portability — phase 1
+# Site portability — phases 1–2
 
 This work starts from the preserved final integration release. The purpose is to
 remove the dependency on one demo site's numeric identifiers without changing
@@ -13,19 +13,12 @@ the original deployment.
 - The three Jira jobs remain the synthetic fixture J101/J102/J103. The module
   cannot validate the existence, permissions, type or ownership of live records.
 
-The validator is intentionally **not connected to production resolvers yet**.
-The existing demo continues to use its existing configuration. No Forge scope,
-storage migration, deployment or Jira write is part of this change.
+Phase 2 adds an inactive, installation-scoped KVS draft service and a collapsed Site setup section in the Jira panel. The server verifies the authenticated Jira user's global ADMINISTER permission before any configuration read, diagnostic or write. Nine read-only diagnostics check the six field schemas and three labelled synthetic Jira records. Optional JSM, Confluence and Assets mappings are explicitly NOT_VERIFIED until product diagnostics are implemented. Saving requires confirmation and a fresh server-side Jira check. Immutable draft revisions use strictly consistent KVS get and atomic FAIL_IF_EXISTS; at most 64 revisions are permitted before a maintenance migration. No draft can activate the existing live resolvers. No scope changes or deployment occurred.
 
 ## Follow-up acceptance gates
 
-1. Implement an installation-scoped KVS configuration service with server-side
-   admin authorization, validated reads/writes, and revision-aware persistence.
-   Missing or invalid configuration must fail closed without falling back to
-   another site's IDs. Do not store tokens in this binding object.
-2. Add read-only binding diagnostics using permission-aware product APIs:
-   field IDs/types, project/job labels, request type/desk relationship,
-   Confluence space/parent relationship, Assets schema/type relationship.
+1. Validate the draft service with real Forge KVS and permission APIs in a separate sandbox; no production deployment until confirmed. Add retention/migration and activation authorization before using drafts in live flows.
+2. Extend read-only diagnostics to JSM request type/desk, Confluence space/parent, Assets schema/type, and stricter synthetic fixture horizon/resources compatibility.
 3. Migrate every affected resolver (including schedule writes, stale fingerprints,
    history, Rovo, and MCP) together; preserve user permissions and explicit write
    confirmations. Do not accept client-supplied target IDs to bypass the mapping.
@@ -36,7 +29,7 @@ storage migration, deployment or Jira write is part of this change.
 
 Run the new unit tests from forge-app:
 ```sh
-node --test tests/site-config.test.mjs
+node --test tests/site-config*.test.mjs
 ```
 
-Example binding data is in the unit test; IDs are deliberately fictitious.
+Example binding data is in the unit test and inactive UI draft; IDs are deliberately fictitious. 29 isolated tests passed locally (including mocked Forge adapter, denied admin access, immutable revision conflicts and invalid binding diagnostics). Full Forge deployment and live regression are pending.
