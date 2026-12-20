@@ -1,4 +1,6 @@
 import api,{route} from '@forge/api';
+import {Queue} from '@forge/events';
+import {createConfiguredAsyncAudit} from './site-config-async-audit.mjs';
 import {kvs} from '@forge/kvs';
 import {createSiteConfigStore} from './site-config-store.mjs';
 import {diagnoseJiraBindings} from './site-config-diagnostics.mjs';
@@ -12,8 +14,9 @@ async function get(path){
   return response.json();
 }
 const readIssue=(key,fields)=>get(route`/rest/api/3/issue/${key}?fields=${fields.join(',')}`);
+const audit=createConfiguredAsyncAudit(kvs,new Queue({key:'cw-configured-risk-audit-queue'}));
 const handlers=createConfiguredHistoryHandlers({
-  store:createSiteConfigStore(kvs),history:createConfiguredHistoryStore(kvs),
+  audit,store:createSiteConfigStore(kvs),history:createConfiguredHistoryStore(kvs),
   checkAdmin:async()=> (await get(route`/rest/api/3/mypermissions?permissions=ADMINISTER`))
     ?.permissions?.ADMINISTER?.havePermission===true,
   diagnose:config=>diagnoseJiraBindings(config,{
@@ -23,3 +26,7 @@ const handlers=createConfiguredHistoryHandlers({
 });
 export const recordConfiguredAnalysis=handlers.record;
 export const getConfiguredAnalysisHistory=handlers.list;
+
+
+export const queueConfiguredRiskAudit=handlers.queue;
+export const getConfiguredRiskAudit=handlers.auditStatus;
