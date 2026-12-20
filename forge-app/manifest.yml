@@ -70,13 +70,13 @@ modules:
   consumer:
     - key: cw-configured-risk-audit-consumer
       queue: cw-configured-risk-audit-queue
-      function: cw-configured-risk-audit-worker
+      function: cw-config-audit-worker
     - key: cw-risk-audit-consumer
       queue: cw-risk-audit-queue
       function: cw-risk-audit-worker
 
   function:
-    - key: cw-configured-risk-audit-worker
+    - key: cw-config-audit-worker
       handler: site-config-audit-worker.consumeConfiguredRiskAudit
       timeoutSeconds: 60
     - key: cw-risk-audit-worker
