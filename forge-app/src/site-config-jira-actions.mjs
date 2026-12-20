@@ -47,7 +47,7 @@ function commentBody(plan) {
   return {type:'doc',version:1,content:lines.map(text=>({type:'paragraph',content:[{type:'text',text}]}))};
 }
 
-export function createConfiguredJiraActions({store,checkAdmin,diagnose,canWrite,claim,io,demoInput,analyze,products}) {
+export function createConfiguredJiraActions({store,checkAdmin,diagnose,canWrite,claim,io,demoInput,analyze,products,auditOutcome,now=()=>new Date()}) {
   async function authorize(req) {
     if (typeof req?.context?.accountId !== 'string' || !req.context.accountId || await checkAdmin() !== true)
       return fail('FORBIDDEN','Jira administrator access is required.');
@@ -83,7 +83,8 @@ export function createConfiguredJiraActions({store,checkAdmin,diagnose,canWrite,
       } catch {return unavailable();}
     },
     async execute(req) {
-      let claimed=false;
+      let claimed=false, operation, writeStarted=false;
+      const run=async()=>{
       try {
         const denied=await authorize(req);if(denied)return denied;
         const payload=req.payload;
@@ -114,13 +115,17 @@ export function createConfiguredJiraActions({store,checkAdmin,diagnose,canWrite,
         }
         // Installation-scoped permanent claim prevents replay of the same action/snapshot.
         // Never automatically retry an uncertain Jira write; check Jira first.
-        const operation=hash(productOperationIdentity(p,action));
-        if(await claim(operation)!==true)return fail('ACTION_ALREADY_ATTEMPTED','This action was already attempted. Check Jira before preparing a new plan.');
+        operation=hash(productOperationIdentity(p,action));
+        const auditMetadata={revision:p.revision,issueKey:p.issueKey,kind:action.kind,
+          actorRef:hash({domain:'CW_ACTION_ACTOR_V1',accountId:req.context.accountId}),
+          attemptedAt:now().toISOString()};
+        if(await claim(operation,auditMetadata)!==true)return fail('ACTION_ALREADY_ATTEMPTED','This action was already attempted. Check Jira before preparing a new plan.');
         claimed=true;
         const fresh=await getPlan(req);
         if(!fresh.ok)return fresh;
         if(fresh.plan.fingerprint!==p.fingerprint || !fresh.plan.actions.some(a=>a.id===action.id) ||
           canWrite(req.context,fresh.plan.config,action.kind)!==true)return stale();
+        writeStarted=true;
         if(action.kind==='JSM')return await products.jsm(p);
         if(action.kind==='CONFLUENCE')return await products.confluence(p);
         if(action.kind==='COMMENT'){
@@ -149,6 +154,18 @@ export function createConfiguredJiraActions({store,checkAdmin,diagnose,canWrite,
       } catch {
         return claimed?fail('ACTION_OUTCOME_UNKNOWN','Action outcome unavailable. Check Jira before retrying.'):unavailable();
       }
+      };
+      const result=await run();
+      if(!claimed||!auditOutcome)return result;
+      const status=!writeStarted?'NOT_EXECUTED':result.ok?(result.kind==='JSM'&&!result.linked?'PARTIAL':'CONFIRMED'):'OUTCOME_UNKNOWN';
+      try{
+        await auditOutcome(operation,{status,completedAt:now().toISOString()});
+        return {...result,auditStatus:status};
+      }catch{
+        // Never retry a product write or report failure purely because logging failed.
+        return {...result,auditStatus:'OUTCOME_RECORD_UNAVAILABLE'};
+      }
     }
   };
 }
+
