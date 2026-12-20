@@ -15,6 +15,9 @@ export default function SiteConfigDraft() {
   const [draft, setDraft] = useState(null);
   const [text, setText] = useState('');
   const [diagnostics, setDiagnostics] = useState(null);
+  const [riskAudit,setRiskAudit] = useState(null);
+  const [auditConfirmed,setAuditConfirmed] = useState(false);
+  const [operationAudit,setOperationAudit] = useState(null);
   const [history, setHistory] = useState(null);
   const [recordConfirmed, setRecordConfirmed] = useState(false);
   const [preview, setPreview] = useState(null);
@@ -30,6 +33,8 @@ export default function SiteConfigDraft() {
   async function run(operation) {
     setPreview(null);
     setHistory(null);
+    setRiskAudit(null);
+    setOperationAudit(null);
     setActionPlan(null);
     setSelectedAction('');
     setActionConfirmed(false);
@@ -39,8 +44,10 @@ export default function SiteConfigDraft() {
     setError('');
     try {
       const data = await operation();
+      if (data?.auditStatus) setOperationAudit(data.auditStatus);
       if (data?.diagnostics) setDiagnostics(data.diagnostics);
       if (data?.ok !== true) throw new Error(data?.error?.message ?? 'Configuration service unavailable.');
+      if (data.source === 'CONFIGURED_RISK_AUDIT') setRiskAudit(data);
       if (data.source === 'CONFIGURED_HISTORY') setHistory(data);
       if (data.actionPlan) setActionPlan(data.actionPlan);
       if (data.preview) setPreview({...data.preview, revision:data.revision});
@@ -54,6 +61,7 @@ export default function SiteConfigDraft() {
       setBusy(false);
       setConfirmed(false);
       setRecordConfirmed(false);
+      setAuditConfirmed(false);
     }
   }
 
@@ -123,6 +131,9 @@ export default function SiteConfigDraft() {
               setText(event.target.value);
               setPreview(null);
               setHistory(null);
+              setRiskAudit(null);
+              setAuditConfirmed(false);
+              setOperationAudit(null);
               setRecordConfirmed(false);
               setActionPlan(null);
               setSelectedAction('');
@@ -178,6 +189,23 @@ export default function SiteConfigDraft() {
                 <p>{history.disclaimer}</p>
               </div>
             )}
+            <h4>Background model risk audit</h4>
+            <label><input type="checkbox" checked={auditConfirmed} disabled={busy || draft.revision < 1}
+              onChange={e=>setAuditConfirmed(e.target.checked)}/> Submit the current saved history for background analysis.</label>
+            <button disabled={busy || draft.revision < 1 || !auditConfirmed} onClick={()=>run(()=>invoke('queueConfiguredRiskAudit',{
+              expectedRevision:draft.revision,confirmed:auditConfirmed}))}>Queue risk audit</button>
+            <button disabled={busy || draft.revision < 1} onClick={()=>run(()=>invoke('getConfiguredRiskAudit',{
+              expectedRevision:draft.revision}))}>Check audit status</button>
+            {riskAudit && <div>
+              <p role="status">{riskAudit.status} · Revision {riskAudit.revision}</p>
+              <p>Only the audit for the current saved history is displayed. A new snapshot requires a new audit.</p>
+              {riskAudit.summary && <>
+                <p>{riskAudit.summary.recordCount} snapshots · Latest: {riskAudit.summary.latestStatus}</p>
+                <ul>{riskAudit.summary.scenarios.map(s=><li key={s.scenarioId}>{s.scenarioId}: latest {s.latestMin} min · maximum {s.maxOutageMin} min
+                  {s.deltaMin!==null?' · latest change '+s.deltaMin+' min':''}</li>)}</ul>
+              </>}
+              <p>{riskAudit.disclaimer}</p>
+            </div>}
           </section>
           <button disabled={busy || draft.revision < 1} onClick={prepareActions}>Prepare configured actions</button>
           {actionPlan && (
@@ -199,6 +227,7 @@ export default function SiteConfigDraft() {
               <button disabled={busy || !activeAction?.enabled || !selectedAction || !actionConfirmed} onClick={executeAction}>Execute confirmed action</button>
             </section>
           )}
+          {operationAudit && <p role="status">Action audit: {operationAudit}. Check the destination if the outcome is uncertain.</p>}
           {actionMessage && <p role="status">{actionMessage}</p>}
           {assetChecks && <ul>{assetChecks.map((c,i)=><li key={i}>{c.issueKey} · {c.resourceId}: {c.status} ({c.matchCount})</li>)}</ul>}
           {preview && (
@@ -215,4 +244,5 @@ export default function SiteConfigDraft() {
     </details>
   );
 }
+
 
