@@ -134,7 +134,7 @@ export function compareGraphLinks(base, body, eligible = eligibleLink) {
       invalidRows++;
       continue;
     }
-    if (!eligible(node.key) || node.key === base.issueKey) continue;
+    if (!eligible(node.key,node.id) || node.key === base.issueKey) continue;
     graphMap.set(node.id, { ari: node.id, issueKey: node.key });
   }
 
@@ -191,3 +191,4 @@ export function createTeamworkGraphService({ readIssue, queryGraph, now = () => 
     }
   };
 }
+
