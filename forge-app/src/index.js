@@ -1,6 +1,6 @@
 import { analyzeAdvancedDemo } from './advanced-resolver';
 import Resolver from '@forge/resolver';
-import { getJiraTeamworkGraphContext } from './teamwork-graph-resolver';
+import { getJiraTeamworkGraphContext } from './site-config-agent-resolver.js';
 import { queueJiraRiskAudit, getJiraRiskAudit } from './jira-risk-audit-resolver';
 import api, { route } from '@forge/api';
 import { applyJiraMaintenanceShift } from './jira-schedule-update-resolver';
@@ -78,5 +78,6 @@ resolver.define('getJiraRiskAudit', getJiraRiskAudit);
 resolver.define('getJiraTeamworkGraphContext', getJiraTeamworkGraphContext);
 resolver.define('analyzeAdvancedDemo', analyzeAdvancedDemo);
 export const handler = resolver.getDefinitions();
+
 
 
