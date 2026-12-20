@@ -74,12 +74,17 @@ const handlers=createConfiguredJiraActions({
     readWorkspaces,readObjectType
   }),
   canWrite:(context,config,kind)=>sandboxWritesAllowed(context,config,getAppContext().environmentType,process.env)&&productWriteAllowed(config,kind,process.env),
-  claim:async operation=>{
+  claim:async (operation,metadata)=>{
     const key='cw:configured-jira-action:v1:'+operation;
-    try {await kvs.set(key,{state:'ATTEMPTED'},{keyPolicy:'FAIL_IF_EXISTS'});return true;}
+    try {await kvs.set(key,{state:'ATTEMPTED',...metadata},{keyPolicy:'FAIL_IF_EXISTS'});return true;}
     catch(error){if(await kvs.get(key)!==undefined)return false;throw error;}
+  },
+  auditOutcome:async (operation,outcome)=>{
+    const key='cw:configured-jira-action:v1:'+operation+':outcome';
+    await kvs.set(key,outcome,{keyPolicy:'FAIL_IF_EXISTS'});
   },
   io,demoInput,analyze:analyzeMaintenance,products
 });
 export const prepareConfiguredJiraAction=handlers.prepare;
 export const executeConfiguredJiraAction=handlers.execute;
+
