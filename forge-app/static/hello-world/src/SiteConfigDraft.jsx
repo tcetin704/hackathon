@@ -1,0 +1,107 @@
+import React, { useState } from 'react';
+import { invoke } from '@forge/bridge';
+
+const example = {
+  version: 1,
+  jira: { projectKey: 'LAB', fields: {
+    jobId: 'customfield_20001', plannedStart: 'customfield_20002',
+    plannedEnd: 'customfield_20003', resources: 'customfield_20004',
+    maxDelay: 'customfield_20005', delayCost: 'customfield_20006'
+  }, tasks: { J101: 'LAB-1', J102: 'LAB-2', J103: 'LAB-3' } },
+  jsm: null, confluence: null, assets: null
+};
+
+export default function SiteConfigDraft() {
+  const [draft, setDraft] = useState(null);
+  const [text, setText] = useState('');
+  const [diagnostics, setDiagnostics] = useState(null);
+  const [confirmed, setConfirmed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function run(operation) {
+    setBusy(true);
+    setError('');
+    try {
+      const data = await operation();
+      if (data?.diagnostics) setDiagnostics(data.diagnostics);
+      if (data?.ok !== true) throw new Error(data?.error?.message ?? 'Configuration service unavailable.');
+      if (data.draft) {
+        setDraft(data.draft);
+        setText(JSON.stringify(data.draft.config ?? example, null, 2));
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Configuration service unavailable.');
+    } finally {
+      setBusy(false);
+      setConfirmed(false);
+    }
+  }
+
+  function parse() {
+    try { return JSON.parse(text); }
+    catch { throw new Error('Enter valid JSON.'); }
+  }
+
+  function load() {
+    setDraft(null);
+    setDiagnostics(null);
+    return run(() => invoke('loadSiteConfigDraft'));
+  }
+
+  function check() {
+    setDiagnostics(null);
+    return run(() => invoke('diagnoseSiteConfigDraft', { config: parse() }));
+  }
+
+  function save() {
+    setDiagnostics(null);
+    return run(() => invoke('saveSiteConfigDraft', {
+      config: parse(), expectedRevision: draft.revision, confirmed
+    }));
+  }
+
+  return (
+    <details className="panel">
+      <summary>Site setup · administrator draft</summary>
+      <p className="notice">
+        Configure an independent demo site. Drafts are not active and cannot change the
+        current maintenance integrations. Only Jira administrators may load or save drafts.
+        Never paste credentials or real network data here.
+      </p>
+      <button disabled={busy} onClick={load}>{draft ? 'Reload draft' : 'Load configuration draft'}</button>
+      {draft && (
+        <>
+          <p>Revision {draft.revision} · {draft.state}. Example identifiers must be replaced with your own demo IDs.</p>
+          <label htmlFor="site-config-json">Site binding JSON</label>
+          <textarea
+            id="site-config-json" rows={16} value={text} disabled={busy}
+            style={{ display:'block', width:'100%', boxSizing:'border-box', fontFamily:'monospace' }}
+            onChange={event => {
+              setText(event.target.value);
+              setDiagnostics(null);
+              setConfirmed(false);
+              setError('');
+            }}
+          />
+          <button disabled={busy} onClick={check}>Validate Jira bindings</button>
+          {diagnostics && (
+            <section aria-label="Binding diagnostics">
+              <p role="status">Jira diagnostics: {diagnostics.jiraReady ? 'PASS' : 'FAIL'} · Activation not available</p>
+              <ul>{diagnostics.checks.map(check => <li key={check.id}>{check.id}: {check.status}</li>)}</ul>
+              <p>Optional products: {Object.entries(diagnostics.optional).map(([name,status]) => name + ': ' + status).join(' · ')}</p>
+            </section>
+          )}
+          <label>
+            <input type="checkbox" checked={confirmed} disabled={busy || diagnostics?.jiraReady !== true}
+              onChange={event => setConfirmed(event.target.checked)} />
+            I confirm saving these demo bindings as an inactive draft.
+          </label>
+          <button disabled={busy || !confirmed || diagnostics?.jiraReady !== true} onClick={save}>Save inactive draft</button>
+        </>
+      )}
+      {busy && <p role="status">Checking site configuration…</p>}
+      {error && <p role="alert" className="warning">{error}</p>}
+    </details>
+  );
+}
