@@ -1,3 +1,4 @@
+import SiteConfigDraft from './SiteConfigDraft';
 import AdvancedAnalysis from './AdvancedAnalysis';
 import React, { useState } from 'react';
 import AnalysisHistory from './AnalysisHistory';
@@ -86,6 +87,7 @@ function App() {
       </p>
 
       <JiraIssueDetails />
+      <SiteConfigDraft />
       <TeamworkGraphContext />
 
       <div className="analysis-actions">
