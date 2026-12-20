@@ -21,11 +21,14 @@ export function sandboxWritesAllowed(context, config, environmentType, env) {
 export async function buildConfiguredActionPlan(draft, issueKey, {readIssue,demoInput,analyze}) {
   const config = validateSiteConfig(draft.config), b=config.jira;
   if (!Object.values(b.tasks).includes(issueKey)) throw Error('Unconfigured issue');
-  const jobs=await Promise.all(Object.entries(b.tasks).map(async ([jobId,key]) =>
-    parseMaintenanceJob(await readIssue(key,fieldsFor(b)),{jobId,key},
-      {fieldIds:b.fields,projectKey:b.projectKey,demoInput})));
+  const issueIdentities={};
+  const jobs=await Promise.all(Object.entries(b.tasks).map(async ([jobId,key]) =>{
+    const issue=await readIssue(key,fieldsFor(b));
+    if(typeof issue?.id==='string'&&/^[1-9][0-9]{0,19}$/.test(issue.id))issueIdentities[key]=issue.id;
+    return parseMaintenanceJob(issue,{jobId,key},{fieldIds:b.fields,projectKey:b.projectKey,demoInput});
+  }));
   const input={...demoInput,jobs}, result=analyze(input);
-  const fingerprint=hash({domain:'CW_CONFIGURED_ACTION_V1',revision:draft.revision,config,issueKey,input,result});
+  const fingerprint=hash({domain:'CW_CONFIGURED_ACTION_V1',revision:draft.revision,config,issueKey,issueIdentities:Object.entries(issueIdentities).sort(),input,result});
   const actions=[{id:'comment',kind:'COMMENT',target:issueKey}];
   const shift=buildScheduleProposal(input,result);
   if (shift?.issueKey===issueKey) actions.push({id:'shift',kind:'SHIFT',target:issueKey,
@@ -34,7 +37,7 @@ export async function buildConfiguredActionPlan(draft, issueKey, {readIssue,demo
   for(const link of buildConflictLinkProposals(input,result,issueKey)) {
     actions.push({id:'link:'+link.targetIssueKey,kind:'LINK',target:link.targetIssueKey});
   }
-  return {fingerprint,actions,result,issueKey,jobs,revision:draft.revision,config,serviceId:input.serviceId,horizonStart:input.horizonStart};
+  return {fingerprint,actions,result,issueKey,jobs,issueIdentities,revision:draft.revision,config,serviceId:input.serviceId,horizonStart:input.horizonStart};
 }
 
 function commentBody(plan) {
