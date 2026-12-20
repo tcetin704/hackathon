@@ -4,7 +4,7 @@ const failure = (code, message) => ({ ok: false, error: { code, message } });
 const SAFE_CODES = new Set(['INVALID_REVISION','SITE_CONFIG_CONFLICT','SITE_CONFIG_LIMIT',
   'SITE_CONFIG_CORRUPT','INVALID_SITE_CONFIG']);
 
-export function createSiteConfigHandlers({ store, checkAdmin, diagnose, preview }) {
+export function createSiteConfigHandlers({ store, checkAdmin, diagnose, preview, allowSave = async()=>true }) {
   async function guard(req, action) {
     // req.context comes from the server-side resolver, not bridge payload.
     if (typeof req?.context?.accountId !== 'string' || !req.context.accountId) {
@@ -57,6 +57,7 @@ export function createSiteConfigHandlers({ store, checkAdmin, diagnose, preview 
       if (req?.payload?.confirmed !== true) {
         return failure('CONFIRMATION_REQUIRED', 'Confirm saving a draft configuration.');
       }
+      if(await allowSave()!==true)return failure('SITE_SAVE_DISABLED','Save bindings only in a separate verified Atlassian Cloud site.');
       const valid = resolveSiteConfig(req.payload.config);
       if (!valid.ok) return valid;
       const revision = req.payload.expectedRevision;
