@@ -112,3 +112,27 @@ node --test tests/site-config*.test.mjs
 ```
 
 Example binding data is in the unit test and inactive UI draft; IDs are deliberately fictitious. 74 isolated tests passed locally (including mocked Forge adapter, denied admin access, immutable revision conflicts and invalid binding diagnostics, product metadata and read-only API route checks, configured analysis with the actual engine, and gated Jira action trials). Full Forge deployment and live regression are pending.
+
+## Phase 4d — configured read-only Rovo and MCP tools
+
+- The three existing tool keys use a shared configured dispatcher. When a draft
+  exists, only exact mapped maintenance issue keys are accepted. Each call
+  requires current Jira administrator permission, fresh Jira binding diagnostics,
+  authenticated reads and the existing analysis engine. Configuration revision
+  changes invalidate the response. Corrupt or unavailable configuration fails
+  closed; the original demo is retained only for its original keys when no
+  draft exists.
+- Configured risk and evidence responses expose modeled findings, not write
+  authorization fingerprints or proposal tokens. The agent prompt explicitly
+  requires read-only operation and distinguishes model results from approval.
+- Configured Teamwork Graph checks source and target Jira identities using
+  authenticated reads, queries the trusted installation site, and scopes
+  results to mapped synthetic maintenance issues. It excludes unrelated issue
+  summaries and internal ARIs from the response. Missing/partial Graph results
+  are not evidence of physical dependencies. JSM verification links and the
+  Jira UI Graph panel still need configured migration.
+- No change to requested scopes or action keys; no deployment, environment
+  changes or live writes performed. 84 isolated site-configuration tests passed
+  locally, including mocked Forge calls for the new dispatcher. Live Rovo/MCP
+  context, administrator authorization and Graph regression remain to be tested
+  in a separate configured sandbox.
