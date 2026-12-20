@@ -16,18 +16,27 @@ export default function SiteConfigDraft() {
   const [text, setText] = useState('');
   const [diagnostics, setDiagnostics] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [actionPlan, setActionPlan] = useState(null);
+  const [selectedAction, setSelectedAction] = useState('');
+  const [actionConfirmed, setActionConfirmed] = useState(false);
+  const [actionMessage, setActionMessage] = useState('');
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   async function run(operation) {
     setPreview(null);
+    setActionPlan(null);
+    setSelectedAction('');
+    setActionConfirmed(false);
+    setActionMessage('');
     setBusy(true);
     setError('');
     try {
       const data = await operation();
       if (data?.diagnostics) setDiagnostics(data.diagnostics);
       if (data?.ok !== true) throw new Error(data?.error?.message ?? 'Configuration service unavailable.');
+      if (data.actionPlan) setActionPlan(data.actionPlan);
       if (data.preview) setPreview({...data.preview, revision:data.revision});
       if (data.draft) {
         setDraft(data.draft);
@@ -61,6 +70,19 @@ export default function SiteConfigDraft() {
     return run(() => invoke('previewSiteConfigDraft', {expectedRevision:draft.revision}));
   }
 
+  function prepareActions() {
+    return run(() => invoke('prepareConfiguredJiraAction',{expectedRevision:draft.revision}));
+  }
+  function executeAction() {
+    const payload={expectedRevision:actionPlan.revision,fingerprint:actionPlan.fingerprint,
+      actionId:selectedAction,confirmed:actionConfirmed};
+    return run(async () => {
+      const result=await invoke('executeConfiguredJiraAction',payload);
+      if(result?.ok) setActionMessage('Jira action confirmed. Prepare a new plan for further actions.');
+      return result;
+    });
+  }
+
   function save() {
     setDiagnostics(null);
     return run(() => invoke('saveSiteConfigDraft', {
@@ -73,7 +95,7 @@ export default function SiteConfigDraft() {
       <summary>Site setup · administrator draft</summary>
       <p className="notice">
         Configure an independent demo site. Drafts are not active and cannot change the
-        current maintenance integrations. Only Jira administrators may load or save drafts.
+        current maintenance integrations. Explicit sandbox-only trial actions are separate. Only Jira administrators may load or save drafts.
         Never paste credentials or real network data here.
       </p>
       <button disabled={busy} onClick={load}>{draft ? 'Reload draft' : 'Load configuration draft'}</button>
@@ -87,6 +109,10 @@ export default function SiteConfigDraft() {
             onChange={event => {
               setText(event.target.value);
               setPreview(null);
+              setActionPlan(null);
+              setSelectedAction('');
+              setActionConfirmed(false);
+              setActionMessage('');
               setDiagnostics(null);
               setConfirmed(false);
               setError('');
@@ -108,6 +134,27 @@ export default function SiteConfigDraft() {
           <button disabled={busy || !confirmed || diagnostics?.bindingsReady !== true} onClick={save}>Save inactive draft</button>
           <button disabled={busy || draft.revision < 1} onClick={runPreview}>Preview saved draft analysis</button>
           <p>Preview reads the saved revision, not unsaved edits, from a configured maintenance issue. Synthetic model only; no changes are made to Jira.</p>
+          <button disabled={busy || draft.revision < 1} onClick={prepareActions}>Prepare configured Jira actions</button>
+          {actionPlan && (
+            <section aria-label="Configured Jira action plan">
+              <p>Revision {actionPlan.revision} · {actionPlan.status} · {actionPlan.issueKey}</p>
+              <p>{actionPlan.writesEnabled ? 'Development sandbox trial only. No maintenance approval.' : 'Writes disabled. Plan preview only.'}</p>
+              {actionPlan.actions.map(action => (
+                <label key={action.id} style={{display:'block'}}>
+                  <input type="radio" name="configured-action" value={action.id} checked={selectedAction===action.id}
+                    disabled={busy || !actionPlan.writesEnabled} onChange={()=>{setSelectedAction(action.id);setActionConfirmed(false);}}/>
+                  {action.kind} · {action.target}
+                  {action.kind==='SHIFT' && <span> · {action.oldStart} – {action.oldEnd} → {action.newStart} – {action.newEnd}</span>}
+                </label>
+              ))}
+              <label><input type="checkbox" checked={actionConfirmed}
+                disabled={busy || !selectedAction || !actionPlan.writesEnabled} onChange={e=>setActionConfirmed(e.target.checked)}/>
+                I confirm this exact Jira action on synthetic sandbox records.
+              </label>
+              <button disabled={busy || !actionPlan.writesEnabled || !selectedAction || !actionConfirmed} onClick={executeAction}>Execute confirmed sandbox action</button>
+            </section>
+          )}
+          {actionMessage && <p role="status">{actionMessage}</p>}
           {preview && (
             <section aria-label="Saved draft analysis preview">
               <p role="status">Revision {preview.revision} · {preview.status} · Read-only</p>
