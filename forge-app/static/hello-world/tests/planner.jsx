@@ -29,7 +29,12 @@ async function run() {
   const upload = find('input[type=file]');
   upload.files = transfer.files;
   upload.dispatchEvent(new Event('change', { bubbles: true }));
-  for (let i = 0; i < 50 && !find('.rg-check'); i++) await new Promise(resolve => setTimeout(resolve, 20));
+  // The SLA checkbox is present even in demo mode. Wait for the file read
+  // to finish and for the form to become actionable before submitting.
+  for (let i = 0; i < 100 && find('fieldset').disabled; i++) {
+    await new Promise(resolve => setTimeout(resolve, 20));
+  }
+  check(!find('fieldset').disabled);
   check(find('.rg-source').textContent.includes('NetBox export'));
   find('[type=submit]').click();
   check(find('[role=status]').textContent.includes('SLA estimates withheld'));
