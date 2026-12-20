@@ -39,10 +39,13 @@ export function createSiteConfigHandlers({ store, checkAdmin, diagnose }) {
       if (!Number.isSafeInteger(revision) || revision < 0) {
         return failure('INVALID_REVISION', 'A valid expected revision is required.');
       }
-      // Re-read Jira server side; never trust a diagnostic or role sent by UI.
+      // Re-read configured product bindings server side; never trust a diagnostic or role sent by UI.
       const diagnostics = await diagnose(valid.config);
       if (diagnostics.jiraReady !== true) {
         return { ...failure('JIRA_BINDINGS_INVALID','Jira binding diagnostics did not pass.'), diagnostics };
+      }
+      if (diagnostics.bindingsReady !== true) {
+        return { ...failure('PRODUCT_BINDINGS_INVALID','Configured product binding diagnostics did not pass.'), diagnostics };
       }
       const draft = await store.append(valid.config, revision);
       return { ok: true, draft, diagnostics };
