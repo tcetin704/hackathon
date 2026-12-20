@@ -1,4 +1,5 @@
 import test from 'node:test';
+import demoFixture from '../src/shared/fixtures/demo-input.json' with {type:'json'};
 import assert from 'node:assert/strict';
 import { createSiteConfigStore, MAX_DRAFT_REVISIONS } from '../src/site-config-store.mjs';
 import { diagnoseJiraBindings } from '../src/site-config-diagnostics.mjs';
@@ -272,6 +273,18 @@ test('Forge adapter uses only authenticated GETs and KVS drafts', async t => {
       ['/jsm/assets/workspace/'+workspaceId+'/v1/objecttype/55']:products.objectType
     };
     if(Object.hasOwn(lookup,path)) return {ok:true,json:async()=>lookup[path]};
+    const previewMatch=path.match(/^\/rest\/api\/3\/issue\/(LAB-\d+)\?fields=(.+),project,labels,updated$/);
+    if(previewMatch){
+      const [_,key,ids]=previewMatch;
+      const f=config.jira.fields;
+      assert.deepEqual(ids.split(','),Object.values(f));
+      const job=demoFixture.jobs.find(j=>config.jira.tasks[j.id]===key);
+      assert.ok(job);
+      const date=min=>new Date(Date.parse(demoFixture.horizonStart)+min*60000).toISOString();
+      return {ok:true,json:async()=>({key,fields:{project:{key:'LAB'},labels:['cutwitness-demo','cutwitness-maintenance'],updated:date(0),
+        [f.jobId]:job.id,[f.plannedStart]:date(job.startMin),[f.plannedEnd]:date(job.startMin+job.durationMin),
+        [f.resources]:job.affectedResourceIds.join(','),[f.maxDelay]:job.maxDelayMin,[f.delayCost]:job.delayCostPerMin}})};
+    }
     const match=path.match(/^\/rest\/api\/3\/issue\/(LAB-\d+)\?fields=project,labels,(.+)$/);
     assert.ok(match,path);
     return {ok:true,json:()=>jira.readIssue(match[1],match[2].split(','))};
@@ -284,11 +297,14 @@ test('Forge adapter uses only authenticated GETs and KVS drafts', async t => {
   };
   const hooks=registerHooks({
     resolve(id,ctx,next){
+      if(id==='./engine/index' && ctx.parentURL.endsWith('/site-config-resolver.js'))return next('./engine/index.ts',ctx);
+      if(id==='./shared/fixtures/demo-input.json' && ctx.parentURL.endsWith('/site-config-resolver.js'))return {shortCircuit:true,url:'mock:cw-draft-fixture'};
       if(id==='@forge/api')return{shortCircuit:true,url:'mock:cw-draft-api'};
       if(id==='@forge/kvs')return{shortCircuit:true,url:'mock:cw-draft-kvs'};
       return next(id,ctx);
     },
     load(url,ctx,next){
+      if(url==='mock:cw-draft-fixture')return{shortCircuit:true,format:'module',source:'export default '+JSON.stringify(demoFixture)};
       if(url==='mock:cw-draft-api')return{shortCircuit:true,format:'module',
         source:'export const route=String.raw; export default {asUser:()=>({requestJira:globalThis.cwDraftRequest,requestConfluence:globalThis.cwDraftConfluence})};'};
       if(url==='mock:cw-draft-kvs')return{shortCircuit:true,format:'module',source:'export const kvs=globalThis.cwDraftKvs;'};
@@ -311,6 +327,11 @@ test('Forge adapter uses only authenticated GETs and KVS drafts', async t => {
   assert.equal(saved.ok,true);
   assert.equal(saved.draft.revision,1);
   assert.equal((await resolver.loadSiteConfigDraft(req())).draft.state,'DRAFT');
+  const preview=await resolver.previewSiteConfigDraft({context:{accountId:'admin-test',extension:{issue:{key:'LAB-4'}}},payload:{expectedRevision:1}});
+  assert.equal(preview.ok,true);assert.equal(preview.source,'SITE_CONFIG_PREVIEW');
+  assert.deepEqual(preview.preview.scenarioResults.map(s=>s.outageMin),[15,60]);
+  assert.equal(kvs.data.size,1);
+  assert.ok(requests.every(path=>!path.includes('CWMAINT')));
   assert.ok(requests.includes('/rest/api/3/field'));
   assert.ok(requests.includes('/wiki/api/v2/pages/333'));
   assert.ok(requests.includes('/jsm/assets/workspace/'+workspaceId+'/v1/objecttype/55'));
