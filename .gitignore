@@ -13,3 +13,6 @@ Thumbs.db
 .vscode/
 .idea/
 .forge/
+
+# Operator-owned NetBox exports
+*.routeguard.json

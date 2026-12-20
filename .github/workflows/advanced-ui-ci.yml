@@ -1,7 +1,7 @@
 name: Custom UI build
 on:
   push:
-    branches: [feature/advanced-engine-ui, feature/forge-app, main]
+    branches: [feature/network-planning, feature/advanced-engine-ui, feature/forge-app, main]
   pull_request:
     branches: [main, feature/forge-app]
 permissions:
@@ -21,3 +21,4 @@ jobs:
           package-manager-cache: false
       - run: npm ci --no-audit --no-fund
       - run: npm run build
+      - run: node tests/smoke.mjs

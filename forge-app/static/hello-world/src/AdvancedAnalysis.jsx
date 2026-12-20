@@ -1,3 +1,4 @@
+import PlanningLab from './PlanningLab';
 import React, { useState } from 'react';
 import { invoke } from '@forge/bridge';
 import './AdvancedAnalysis.css';
@@ -120,7 +121,9 @@ export default function AdvancedAnalysis({ disabled = false }) {
     } catch {setError('Advanced analysis unavailable. Please retry.');}
     finally {setBusy(false)}
   }
-  return <section className="panel cw-advanced">
+  return <>
+    <PlanningLab disabled={disabled} Topology={Topology}/>
+    <section className="panel cw-advanced">
     <h2>Advanced network analysis · V5–V8</h2>
     <p className="notice">Read-only synthetic scenarios. Inventory and telemetry are provided fixtures, not live NetBox or network measurements. No maintenance approval or Jira update.</p>
     <fieldset disabled={busy||disabled}>
@@ -133,5 +136,5 @@ export default function AdvancedAnalysis({ disabled = false }) {
     </fieldset>
     {error&&<p role="alert" className="warning">{error}</p>}
     {result&&<Results key={mode+nodeCount+demand} r={result}/>}
-  </section>;
+  </section></>;
 }
