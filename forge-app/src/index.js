@@ -18,9 +18,11 @@ import {
   createMaintenanceConflictLink
 } from './jira-conflict-links-resolver';
 import { loadSiteConfigDraft, diagnoseSiteConfigDraft, saveSiteConfigDraft, previewSiteConfigDraft } from './site-config-resolver.js';
-import { recordConfiguredAnalysis, getConfiguredAnalysisHistory } from './site-config-history-resolver.js';
+import { recordConfiguredAnalysis, getConfiguredAnalysisHistory, queueConfiguredRiskAudit, getConfiguredRiskAudit } from './site-config-history-resolver.js';
 import { prepareConfiguredJiraAction, executeConfiguredJiraAction } from './site-config-jira-actions-resolver.js';
 const resolver = new Resolver();
+resolver.define('queueConfiguredRiskAudit', queueConfiguredRiskAudit);
+resolver.define('getConfiguredRiskAudit', getConfiguredRiskAudit);
 resolver.define('recordConfiguredAnalysis', recordConfiguredAnalysis);
 resolver.define('getConfiguredAnalysisHistory', getConfiguredAnalysisHistory);
 resolver.define('prepareConfiguredJiraAction', prepareConfiguredJiraAction);
@@ -76,4 +78,5 @@ resolver.define('getJiraRiskAudit', getJiraRiskAudit);
 resolver.define('getJiraTeamworkGraphContext', getJiraTeamworkGraphContext);
 resolver.define('analyzeAdvancedDemo', analyzeAdvancedDemo);
 export const handler = resolver.getDefinitions();
+
 
