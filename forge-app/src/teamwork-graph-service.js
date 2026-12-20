@@ -103,7 +103,7 @@ function graphUnavailable(base, message) {
   };
 }
 
-export function compareGraphLinks(base, body) {
+export function compareGraphLinks(base, body, eligible = eligibleLink) {
   // GraphQL can return HTTP 200 with errors or missing data. Never call such a
   // response a successful or empty graph result.
   if (!body || (body.errors != null && (!Array.isArray(body.errors) || body.errors.length))) {
@@ -134,7 +134,7 @@ export function compareGraphLinks(base, body) {
       invalidRows++;
       continue;
     }
-    if (!eligibleLink(node.key) || node.key === base.issueKey) continue;
+    if (!eligible(node.key) || node.key === base.issueKey) continue;
     graphMap.set(node.id, { ari: node.id, issueKey: node.key });
   }
 
