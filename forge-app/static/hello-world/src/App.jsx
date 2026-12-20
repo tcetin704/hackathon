@@ -1,6 +1,6 @@
 import SiteConfigDraft from './SiteConfigDraft';
 import AdvancedAnalysis from './AdvancedAnalysis';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import AnalysisHistory from './AnalysisHistory';
 import SaveAnalysisComment from './SaveAnalysisComment';
 import TeamworkGraphContext from './TeamworkGraphContext';
@@ -19,6 +19,8 @@ import demoInput from '../../../src/shared/fixtures/demo-input.json';
 import './App.css';
 
 function App() {
+  const [siteMode,setSiteMode]=useState('LOADING');
+  const [modeReload,setModeReload]=useState(0);
   const [response, setResponse] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -30,6 +32,20 @@ function App() {
   const [reportSaving, setReportSaving] = useState(false);
   const [verificationUpdate, setVerificationUpdate] = useState(null);
 
+  useEffect(()=>{
+    let active=true;
+    setSiteMode('LOADING');
+    invoke('getSiteIntegrationMode').then(result=>{
+      if(active)setSiteMode(result?.ok?result.mode:'UNAVAILABLE');
+    }).catch(()=>{if(active)setSiteMode('UNAVAILABLE');});
+    return ()=>{active=false;};
+  },[modeReload]);
+  function refreshSiteMode(){
+    setSiteMode('LOADING');
+    setResponse(null);
+    setScheduleUpdate(null);setLinkUpdate(null);setVerificationUpdate(null);
+    setModeReload(n=>n+1);
+  }
   async function runAnalysis(mode) {
     setLoading(true);
     setError('');
@@ -87,7 +103,7 @@ function App() {
       </p>
 
       <JiraIssueDetails />
-      <SiteConfigDraft />
+      <SiteConfigDraft onSaved={refreshSiteMode} siteMode={siteMode} />
       <TeamworkGraphContext />
 
       <div className="analysis-actions">
@@ -110,12 +126,15 @@ function App() {
           V4 — Schedule optimization
         </button>
 
-        <button
+        {siteMode==='LEGACY_DEMO' && <button
           onClick={() => runAnalysis('jira')}
           disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}
         >
           Analyze Jira maintenance
-        </button>
+        </button>}
+        {siteMode==='CONFIGURED' && <p className="notice">Use Site setup for configured analysis and confirmed trial actions.</p>}
+        {siteMode==='SETUP_REQUIRED' && <p className="notice">Configure this demo site's bindings before using Jira maintenance analysis.</p>}
+        {siteMode==='UNAVAILABLE' && <p className="warning">Site identity unavailable. Site-specific integrations cannot be selected. <button onClick={refreshSiteMode}>Retry</button></p>}
       </div>
 
 {loading && <p>Analyzing...</p>}
@@ -142,7 +161,7 @@ function App() {
           optimized={response.optimized}
         />
       )}
-      {response?.ok && response.source === 'JIRA_DEMO' && (
+      {siteMode==='LEGACY_DEMO' && response?.ok && response.source === 'JIRA_DEMO' && (
         <section className="panel">
           <h2>Jira maintenance analysis</h2>
 
@@ -235,7 +254,7 @@ function App() {
         </>
       )}
       {response?.ok &&
-        response.source === 'JIRA_DEMO' &&
+        siteMode==='LEGACY_DEMO' && response.source === 'JIRA_DEMO' &&
         response.scheduleProposal && (
           <ApplyScheduleProposal
             key={'schedule-' + response.analysisFingerprint}
@@ -249,7 +268,7 @@ function App() {
           />
       )}
       {response?.ok &&
-        response.source === 'JIRA_DEMO' &&
+        siteMode==='LEGACY_DEMO' && response.source === 'JIRA_DEMO' &&
         response.analysisFingerprint && (
           <SaveAnalysisComment
             key={'comment-' + response.analysisFingerprint}
@@ -271,7 +290,7 @@ function App() {
         </section>
       )}
       {response?.ok &&
-        response.source === 'JIRA_DEMO' &&
+        siteMode==='LEGACY_DEMO' && response.source === 'JIRA_DEMO' &&
         response.analysisFingerprint && (
           <CreateConflictLink
             key={'link-' + response.analysisFingerprint}
@@ -308,7 +327,7 @@ function App() {
         </section>
       )}
       {response?.ok &&
-        response.source === 'JIRA_DEMO' &&
+        siteMode==='LEGACY_DEMO' && response.source === 'JIRA_DEMO' &&
         response.analysisFingerprint && (
           <CreateVerificationRequest
             key={`verification-${response.analysisFingerprint}`}
@@ -362,7 +381,7 @@ function App() {
         </section>
       )}
       {response?.ok &&
-        response.source === 'JIRA_DEMO' &&
+        siteMode==='LEGACY_DEMO' && response.source === 'JIRA_DEMO' &&
         response.analysisFingerprint && (
           <PublishConfluenceReport
             key={`report-${response.analysisFingerprint}`}
@@ -372,14 +391,14 @@ function App() {
           />
       )}
       {response?.ok &&
-        response.source === 'JIRA_DEMO' &&
+        siteMode==='LEGACY_DEMO' && response.source === 'JIRA_DEMO' &&
         response.analysisFingerprint && (
           <CheckAssetsInventory
             key={response.analysisFingerprint}
             analysis={response}
           />
         )}
-      <AnalysisHistory analysis={response} />
+      {siteMode==='LEGACY_DEMO' && <AnalysisHistory analysis={response} />}
       <AdvancedAnalysis disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving} />
     </main>
   );
