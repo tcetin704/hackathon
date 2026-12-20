@@ -14,7 +14,7 @@ const f=config.jira.fields,date=m=>new Date(Date.parse(demoInput.horizonStart)+m
 const context={accountId:'admin',cloudId:'sandbox',extension:{issue:{key:'LAB-4'}}};
 function fixture(){
   const draft={state:'DRAFT',revision:1,config:structuredClone(config)};
-  const issues=Object.fromEntries(demoInput.jobs.map(j=>{const key=config.jira.tasks[j.id];return [key,{key,fields:{
+  const issues=Object.fromEntries(demoInput.jobs.map((j,i)=>{const key=config.jira.tasks[j.id];return [key,{key,id:String(i+1),fields:{
     project:{key:'LAB'},labels:['cutwitness-demo','cutwitness-maintenance'],updated:date(0),
     [f.jobId]:j.id,[f.plannedStart]:date(j.startMin),[f.plannedEnd]:date(j.startMin+j.durationMin),
     [f.resources]:j.affectedResourceIds.join(','),[f.maxDelay]:j.maxDelayMin,[f.delayCost]:j.delayCostPerMin}}];}));
@@ -25,7 +25,7 @@ function fixture(){
   const io={
     readIssue:async k=>structuredClone(issues[k]),
     createRequest:async body=>{writes.push({kind:'jsm',body});return {issueKey:'LABHELP-17'};},
-    readRequest:async key=>({issueKey:key,serviceDeskId:'21',requestTypeId:'111'}),
+    readRequest:async key=>({issueKey:key,issueId:'777',serviceDeskId:'21',requestTypeId:'111'}),
     readRelatesType:async()=> '7',findLink:async(k,v)=>links.has(k+':'+v)?'8':null,
     createLink:async(k,v)=>{writes.push({kind:'link',k,v});links.add(k+':'+v);},
     createPage:async body=>{writes.push({kind:'page',body});page={...body,id:'900',body:{storage:{value:body.body.value}}};return {id:'900'};},
@@ -174,4 +174,16 @@ test('Forge adapter routes configured JSM/Confluence/Assets using asUser and no 
     ['jira','/rest/servicedeskapi/request'],['jira','/rest/api/3/issueLink'],
     ['confluence','/wiki/api/v2/pages'],['jira','/jsm/assets/workspace/'+workspace+'/v1/object/aql?startAt=0&maxResults=50&includeAttributes=false']]);
   assert.ok(calls.every(c=>!c[1].includes('CWMAINT')));
+});
+
+
+test('verified JSM provenance captured only after destination verification; failure does not recreate request',async()=>{
+  const s=fixture(),records=[];
+  s.io.recordVerification=async(p,r)=>{records.push([p.issueKey,r.issueId]);};
+  const r=await s.execute(await s.prepare(),'jsm');
+  assert.equal(r.ok,true);assert.deepEqual(records,[['LAB-4','777']]);
+  const other=fixture();other.io.recordVerification=async()=>{throw Error('unavailable');};
+  const outcome=await other.execute(await other.prepare(),'jsm');
+  assert.equal(outcome.ok,true);assert.equal(outcome.verificationGraphStatus,'PROVENANCE_UNAVAILABLE');
+  assert.equal(other.writes.filter(w=>w.kind==='jsm').length,1);
 });
