@@ -1,4 +1,4 @@
-# Site portability — phases 1–4b
+# Site portability — phases 1–4c
 
 This work starts from the preserved final integration release. The purpose is to
 remove the dependency on one demo site's numeric identifiers without changing
@@ -68,6 +68,32 @@ Phase 4b adds a separate, administrator-only configured Jira trial action plan:
   manifest are untouched. No deployment, environment flags, or actual Jira data
   were changed in this phase. New write tests use mocked Jira/KVS with the real engine.
 
+Phase 4c extends the configured action plan to JSM, Confluence and Assets.
+- A product action is offered only when its configured bindings pass fresh metadata
+  checks. Disabled or failing products are not invoked for an action.
+- JSM creates an evidence request using the configured desk/request type, verifies
+  the returned request against those IDs, then attempts a symmetric Jira link.
+  A link failure is shown as partial success; it does not trigger another request.
+  A permanent claim is keyed by configured destination, project, service, horizon
+  and evidence, so a new analysis snapshot cannot duplicate the same verification.
+- Confluence creates a model-only report under the configured parent and verifies
+  its space, parent, title, current status and fingerprint. The page ID is displayed
+  without constructing a site-specific URL.
+- Assets reads the configured concrete object type and schema through bounded AQL.
+  Ambiguous workspace, incomplete inventory, unexpected object type or malformed
+  identifiers fail closed; matching uses exact synthetic resource labels and only
+  counts/status for the relevant resources are shown. No Assets records are changed.
+  This is inventory presence verification, not proof of physical diversity or safety.
+- Each JSM and Confluence destination additionally requires environment-specific
+  exact allowlisting: `CW_SANDBOX_JSM_DESK_ID`, `CW_SANDBOX_JSM_REQUEST_TYPE_ID`,
+  `CW_SANDBOX_CONFLUENCE_SPACE_ID`, `CW_SANDBOX_CONFLUENCE_PARENT_ID`.
+  The earlier development-only cloud/project gate still applies. The read-only
+  Assets check does not require write enablement.
+- No scopes changed, no trial flags set, and no deployment or live product writes
+  were made. Tests exercise the real engine and mocked authenticated product routes.
+  Jira/Confluence/JSM writes remain nontransactional; same-snapshot replay guards
+  do not constitute a production idempotency or recovery guarantee.
+
 ## Follow-up acceptance gates
 
 1. Validate the draft service with real Forge KVS and permission APIs in a separate sandbox; no production deployment until confirmed. Add retention/migration and activation authorization before using drafts in live flows.
@@ -85,4 +111,4 @@ Run the new unit tests from forge-app:
 node --test tests/site-config*.test.mjs
 ```
 
-Example binding data is in the unit test and inactive UI draft; IDs are deliberately fictitious. 61 isolated tests passed locally (including mocked Forge adapter, denied admin access, immutable revision conflicts and invalid binding diagnostics, product metadata and read-only API route checks, configured analysis with the actual engine, and gated Jira action trials). Full Forge deployment and live regression are pending.
+Example binding data is in the unit test and inactive UI draft; IDs are deliberately fictitious. 74 isolated tests passed locally (including mocked Forge adapter, denied admin access, immutable revision conflicts and invalid binding diagnostics, product metadata and read-only API route checks, configured analysis with the actual engine, and gated Jira action trials). Full Forge deployment and live regression are pending.
