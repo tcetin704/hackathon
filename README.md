@@ -27,4 +27,5 @@ The preserved final integration baseline has passed automated and live demo chec
 
 ## Limitations
 
-Use synthetic/sanitized data in an authorized sandbox. The current release has fixed site-specific bindings and requires independent installation validation. The NetBox lab tests a real REST endpoint using synthetic records; the app currently imports a local JSON export, not automatic live synchronization. SAFE_IN_MODEL is not live network assurance or maintenance approval. The site-portability branch begins a validated binding schema; production resolvers are not migrated yet.
+Use synthetic/sanitized data in an authorized sandbox. The current release has fixed site-specific bindings and requires independent installation validation. The NetBox lab tests a real REST endpoint using synthetic records; the app currently imports a local JSON export, not automatic live synchronization. SAFE_IN_MODEL is not live network assurance or maintenance approval. The site-portability branch implements a validated saved binding draft, configured previews, restricted sandbox action trials, history, risk audit and Graph/Rovo/MCP routing. Legacy integrations are limited to the original unconfigured demo host. The branch has not been deployed or validated in an independent live installation.
+
