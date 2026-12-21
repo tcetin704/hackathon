@@ -1,4 +1,4 @@
-import {usePanelTranslation} from './PanelLanguage';
+import {usePanelTranslation,PanelLanguageContext} from './PanelLanguage';
 import PlanningLab from './PlanningLab';
 import React, { useState } from 'react';
 import { invoke } from '@forge/bridge';
@@ -117,6 +117,7 @@ function Results({ r }) {
   </>;
 }
 export default function AdvancedAnalysis({ disabled = false, view = 'all' }) {
+  const tr=React.useContext(PanelLanguageContext)==='tr';
   const panelT=usePanelTranslation();
   const [mode,setMode]=useState('unified'),[nodeCount,setNodeCount]=useState(5),[demand,setDemand]=useState('7000');
   const [busy,setBusy]=useState(false),[result,setResult]=useState(null),[error,setError]=useState('');
@@ -134,7 +135,7 @@ export default function AdvancedAnalysis({ disabled = false, view = 'all' }) {
   return <>
     {panelT(view!=='technical'&&<PlanningLab disabled={disabled} Topology={Topology}/>)}
     {panelT(view!=='planner'&&<section className="panel cw-advanced">
-    <h2>{panelT("Advanced network analysis · V5–V8")}</h2>
+    <h2>{panelT("Advanced network analysis · V5–V8")}</h2><div className="pu-presets">{[['unified',tr?'Birleşik bakım riski':'Unified maintenance risk',tr?'Envanter, kapsam, kapasite ve takvim':'Inventory, scope, capacity and scheduling'],['capacity',tr?'Yedek rota darboğazı':'Backup route bottleneck',tr?'Bağlantı var ama kapasite yetersiz':'Connected but capacity-constrained'],['stale',tr?'Eski fiziksel kanıt':'Stale physical evidence',tr?'Eksik veya güncel olmayan bilgi':'Missing or stale evidence']].map(([id,name,desc])=><button key={id} type="button" aria-pressed={mode===id} disabled={busy||disabled} onClick={()=>{setMode(id);clear()}}><b>{name}</b><small>{desc}</small></button>)}</div>
     <p className="notice">{panelT("Read-only synthetic scenarios. Inventory and telemetry are provided fixtures, not live NetBox or network measurements. No maintenance approval or Jira update.")}</p>
     <fieldset disabled={busy||disabled}>
       <div className="cw-controls">

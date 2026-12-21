@@ -30,13 +30,13 @@ export default function QuickJiraActions({siteMode,onAction,revisionSignal}){
     }catch(e){setError(e.message+' Check destination before retrying.')}finally{onAction?.();setBusy(false)}
   }
   if(siteMode!=='CONFIGURED')return null;
-  return <section className="panel cw-advanced"><h2>{panelT("Review and execute Jira actions")}</h2><p>{panelT("Prepare a fresh plan from saved Jira records. These are sandbox-only actions; schedule changes use the server's connectivity proposal, not the capacity simulation.")}</p>
+  return <section className="panel cw-advanced"><div className="pu-heading"><h2>{panelT("Review and execute Jira actions")}</h2><span className="pu-kicker" style={{color:"#17677d"}}>{panelT("Development sandbox only.")}</span></div><p>{panelT("Prepare a fresh plan from saved Jira records. These are sandbox-only actions; schedule changes use the server's connectivity proposal, not the capacity simulation.")}</p>
     <button type="button" disabled={busy} onClick={prepare}>{panelT(busy?'Working…':'Prepare current actions')}</button>
     {panelT(plan&&<div><p><b>{panelT(plan.issueKey)} · {panelT(plan.status)}</b>{panelT(" · Revision ")}{panelT(plan.revision)}</p><p>{panelT(plan.writesEnabled?'Development sandbox only.':'Writes disabled; read-only checks only.')}</p>
-      {panelT(plan.actions.map(a=><label key={a.id} style={{display:'block',border:'1px solid #dce2e8',padding:12,borderRadius:8,margin:'8px 0'}}><input type="radio" name="quick-configured-action" checked={selected===a.id} disabled={busy||!a.enabled} onChange={()=>{setSelected(a.id);setConfirmed(false)}}/> <b>{panelT(names[a.kind]||a.kind)}</b> · {panelT(a.target)}<small style={{display:"block",marginTop:4}}>{panelT(descriptions[a.kind]??"")}</small>{panelT(!a.enabled?' (disabled)':'')}{panelT(a.kind==='SHIFT'&&<span style={{display:'block',fontSize:12}}>{panelT(a.oldStart)} – {panelT(a.oldEnd)} → {panelT(a.newStart)} – {panelT(a.newEnd)}</span>)}</label>))}
+      {panelT(plan.actions.map(a=><label key={a.id} className={"pu-action-card "+(selected===a.id?"selected ":"")+(!a.enabled?"disabled":"")}><input type="radio" name="quick-configured-action" checked={selected===a.id} disabled={busy||!a.enabled} onChange={()=>{setSelected(a.id);setConfirmed(false)}}/> <div><b>{panelT(names[a.kind]||a.kind)}</b> · {panelT(a.target)}<small style={{display:"block",marginTop:4}}>{panelT(descriptions[a.kind]??"")}</small>{panelT(!a.enabled?' (disabled)':'')}{panelT(a.kind==='SHIFT'&&<span style={{display:'block',fontSize:12}}>{panelT(a.oldStart)} – {panelT(a.oldEnd)} → {panelT(a.newStart)} – {panelT(a.newEnd)}</span>)}</div></label>))}
       <label style={{display:'block',margin:'12px 0'}}><input type="checkbox" checked={confirmed} disabled={!action?.enabled||busy} onChange={e=>setConfirmed(e.target.checked)}/>{panelT(" I confirm this specific sandbox action.")}</label>
       <button type="button" disabled={!action?.enabled||!confirmed||busy} onClick={execute}>{panelT("Execute confirmed action")}</button></div>)}
-    {panelT(message&&<p role="status">{panelT(message)}</p>)}{panelT(error&&<p role="alert" className="warning">{panelT(error)}</p>)}
+    {panelT(message&&<p role="status" className="pu-result good">{panelT(message)}</p>)}{panelT(error&&<p role="alert" className="warning">{panelT(error)}</p>)}
   </section>
 }
 

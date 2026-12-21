@@ -1,3 +1,5 @@
+import CustomPlanner from './CustomPlanner';
+import './ProductUpgrade.css';
 import {PanelLanguageContext,translatePanelText} from './PanelLanguage';
 import QuickJiraActions from './QuickJiraActions';
 import BenchmarkSummary from './BenchmarkSummary';
@@ -24,6 +26,10 @@ import './App.css';
 
 function App() {
   const [tab,setTab]=useState('overview');
+  const [plannerMode,setPlannerMode]=useState('custom');
+  const [plannerLaunch,setPlannerLaunch]=useState({kind:'overlap',revision:0});
+  const [technicalMode,setTechnicalMode]=useState('');
+  const t=(en,tr)=>lang==='tr'?tr:en;
   const [lang,setLang]=useState('en');
   const panelT=value=>translatePanelText(value,lang);
   const [workspaceRevision,setWorkspaceRevision]=useState(0);
@@ -57,6 +63,7 @@ function App() {
     setModeReload(n=>n+1);
   }
   async function runAnalysis(mode) {
+    setTechnicalMode(mode);
     setLoading(true);
     setError('');
     setResponse(null);
@@ -115,13 +122,17 @@ function App() {
         ].map(([id,title])=><button key={id} type="button" aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}>{panelT(title)}</button>))}
       </nav>
       <div hidden={tab!=='overview'}>
-        <DemoWorkspace siteMode={siteMode} lang={lang} revisionSignal={workspaceRevision} onNavigateActions={()=>setTab('actions')} onNavigateValidation={()=>setTab('validation')}
+        <DemoWorkspace siteMode={siteMode} lang={lang} revisionSignal={workspaceRevision} onNavigateActions={()=>setTab('actions')} onNavigateValidation={()=>setTab('validation')} onNavigatePlanner={kind=>{setPlannerLaunch(prev=>({kind,revision:prev.revision+1}));setPlannerMode('custom');setTab('planner')}}
           disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}/>
       </div>
       <div hidden={tab!=='planner'}>
-        <AdvancedAnalysis view="planner" disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}/>
+        <div className="pu-tab pu-switch"><button type="button" aria-pressed={plannerMode==='custom'} onClick={()=>setPlannerMode('custom')}>{t('Build your network','Kendi ağını oluştur')}</button><button type="button" aria-pressed={plannerMode==='import'} onClick={()=>setPlannerMode('import')}>{t('NetBox & SLA comparison','NetBox ve SLA karşılaştırması')}</button></div>
+        <div hidden={plannerMode!=='custom'}><CustomPlanner key={plannerLaunch.revision} initialPreset={plannerLaunch.kind} lang={lang}/></div>
+        <div hidden={plannerMode!=='import'}><AdvancedAnalysis view="planner" disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}/></div>
       </div>
       <div hidden={tab!=='actions'}>
+        <section className="pu-hero"><div><h2>{t('From model to team action','Modelden ekip aksiyonuna')}</h2><p>{t('Analyze saved Jira records, review a specific action, then confirm it in the sandbox.','Kayıtlı Jira bakımlarını analiz edin, işlemi inceleyin ve deneme ortamında onaylayın.')}</p></div></section>
+        <section className="pu-panel"><div className="pu-flow"><span>Jira · {t('Maintenance','Bakım')}</span> → <span>CutWitness · {t('Risk','Risk')}</span> → <span>JSM · {t('Evidence','Kanıt')}</span> → <span>Confluence · {t('Report','Rapor')}</span></div><p>{t('Rovo/MCP reads risk and evidence; it does not approve maintenance. Teamwork Graph checks linked work identities.','Rovo/MCP risk ve kanıtı okur, bakım onaylamaz. Teamwork Graph bağlı iş kimliklerini kontrol eder.')}</p><button type="button" className="rw-secondary" onClick={()=>setTab('overview')}>{t('Review risk first','Önce riski incele')}</button></section>
         <QuickJiraActions siteMode={siteMode} onAction={invalidateWorkspace} revisionSignal={workspaceRevision}/>
         <JiraIssueDetails />
         <SiteConfigDraft onSaved={refreshSiteMode} onAction={invalidateWorkspace} siteMode={siteMode} />
@@ -130,23 +141,21 @@ function App() {
       <div hidden={tab!=='validation'}><BenchmarkSummary lang={lang}/></div>
       <div hidden={tab!=='technical'}>
       <p className="notice">{panelT("Jira analysis uses demo issues and synthetic topology. The planner uses sample data or a manual NetBox JSON import without automatic sync. SAFE_IN_MODEL does not guarantee live network safety or approve maintenance.")}</p>
+      <section className="pu-hero"><div><h2>{t('Analysis engine','Analiz motoru')}</h2><p>{t('Inspect how the model explains risk, evidence and scheduling.','Modelin risk, kanıt ve planlama kararını nasıl açıkladığını inceleyin.')}</p></div></section>
+      <div className="pu-tech-grid">
+        {[
+          ['v1','V1',t('Route analysis','Rota analizi'),t('Detect when all routes fail and identify the minimum maintenance cause.','Tüm rotaların ne zaman kesildiğini ve en küçük bakım nedenini bul.'),t('Connectivity','Bağlantı')],
+          ['v2','V2',t('Graph analysis','Graf analizi'),t('Model devices, links and shared physical dependencies.','Cihazları, bağlantıları ve ortak fiziksel bağımlılıkları modelle.'),t('Topology','Topoloji')],
+          ['v3','V3',t('Evidence decision','Kanıt kararı'),t('Compare evidence verification cost with modeled delay cost.','Kanıt doğrulama maliyetini örnek erteleme maliyetiyle karşılaştır.'),t('Decision support','Karar desteği')],
+          ['v4','V4',t('Schedule optimization','Takvim optimizasyonu'),t('Search feasible maintenance shifts within allowed windows.','İzin verilen pencerelerde uygulanabilir bakım kaydırmalarını ara.'),t('Scheduling','Planlama')]
+        ].map(([mode,version,name,desc,tag])=><article className="pu-tech-card" key={mode}><small>{version} · {tag}</small><b>{name}</b><p>{desc}</p><button type="button" onClick={()=>runAnalysis(mode)} disabled={loading||scheduleSaving||linkSaving||verificationSaving||reportSaving}>{loading&&technicalMode===mode?t('Analyzing…','Analiz ediliyor…'):t('Run analysis','Analizi çalıştır')}</button></article>)}
+      </div>
       <div className="analysis-actions">
-        <button onClick={() => runAnalysis('v1')} disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}>{panelT("V1 — Route analysis")}</button>
-
-        <button onClick={() => runAnalysis('v2')} disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}>{panelT("V2 — Graph analysis")}</button>
-
-        <button onClick={() => runAnalysis('v3')} disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}>{panelT("V3 — Verification decision")}</button>
-
-        <button
-          onClick={() => runAnalysis('v4')}
-          disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}
-        >{panelT("V4 — Schedule optimization")}</button>
-
         {panelT(siteMode==='LEGACY_DEMO' && <button
           onClick={() => runAnalysis('jira')}
           disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}
         >{panelT("Analyze Jira maintenance")}</button>)}
-        {panelT(siteMode==='CONFIGURED' && <p className="notice">{panelT("Use Site setup for configured analysis and confirmed trial actions.")}</p>)}
+        {panelT(siteMode==='CONFIGURED' && <div className="pu-panel"><p>{panelT("Use Site setup for configured analysis and confirmed trial actions.")}</p><button type="button" onClick={()=>setTab('actions')}>{t('Open Jira actions','Jira işlemlerini aç')}</button></div>)}
         {panelT(siteMode==='SETUP_REQUIRED' && <p className="notice">{panelT("Configure this demo site's bindings before using Jira maintenance analysis.")}</p>)}
         {panelT(siteMode==='UNAVAILABLE' && <p className="warning">{panelT("Site identity unavailable. Site-specific integrations cannot be selected. ")}<button onClick={refreshSiteMode}>{panelT("Retry")}</button></p>)}
       </div>
@@ -394,6 +403,7 @@ function App() {
           />
         ))}
       {panelT(siteMode==='LEGACY_DEMO' && <AnalysisHistory analysis={response} />)}
+      <section className="pu-panel"><h3>{t('Data flow and permissions','Veri akışı ve yetkiler')}</h3><div className="pu-flow"><span>{t('Custom network / NetBox file','Özel ağ / NetBox dosyası')}</span> → <span>{t('Browser memory','Tarayıcı belleği')}</span> → <span>{t('Local analysis','Yerel analiz')}</span></div><div className="pu-flow"><span>Jira panel</span> → <span>Forge bridge</span> → <span>{t('Configured resolver','Yapılandırılmış resolver')}</span> → <span>Jira / JSM / Confluence / Assets</span></div><p>{t('Local simulations do not send topology to Forge. Configured operations use authorized Atlassian APIs; writes require a fresh action plan and confirmation. Teamwork Graph and Rovo/MCP are read-only in this workflow.','Yerel simülasyonlar topolojiyi Forge’a göndermez. Yapılandırılmış işlemler yetkili Atlassian API’lerini kullanır; yazma işlemleri güncel plan ve onay gerektirir. Teamwork Graph ve Rovo/MCP bu akışta salt okunurdur.')}</p></section>
       <AdvancedAnalysis view="technical" disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving} />
       </div>
     </main></PanelLanguageContext.Provider>

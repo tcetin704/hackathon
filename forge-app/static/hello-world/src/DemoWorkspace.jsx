@@ -11,7 +11,7 @@ export default function DemoWorkspace(props){
   const tr=props.lang==='tr',t=(en,tt)=>tr?tt:en;
   return <>
     {mode==='quick'&&!detailed&&props.siteMode==='CONFIGURED'&&<button type="button" className="rw-secondary" onClick={()=>setDetailed(true)}>{t("Open current Jira issue analysis","Mevcut Jira bileti analizini aç")}</button>}
-    {mode==='quick'&&!detailed&&<JuryDemo lang={props.lang} onExplore={()=>setDetailed(true)} onActions={props.onNavigateActions} onValidation={props.onNavigateValidation} onHistorical={setMode}/>}
+    {mode==='quick'&&!detailed&&<JuryDemo lang={props.lang} onExplore={()=>setDetailed(true)} onActions={props.onNavigateActions} onValidation={props.onNavigateValidation} onHistorical={setMode} onPlanner={props.onNavigatePlanner}/>}
     {mode==='quick'&&detailed&&<button type="button" className="rw-secondary" onClick={()=>setDetailed(false)}>{t('← Back to guided Quick Demo','← Rehberli Hızlı Demo')}</button>}
     <div hidden={mode!=='quick'||!detailed}><RiskWorkspace {...props}/></div>
     <section className="hd-source-picker" aria-label={t('Demo data source','Demo veri kaynağı')}>

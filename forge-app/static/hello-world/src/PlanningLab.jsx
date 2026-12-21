@@ -1,5 +1,6 @@
-import {usePanelTranslation} from './PanelLanguage';
-import React, { useState, useEffect } from 'react';
+import {usePanelTranslation,PanelLanguageContext} from './PanelLanguage';
+import React, { useState, useEffect,useContext } from 'react';
+import {maintenanceLabel} from './demo-labels.mjs';
 import fixture from '../../../src/engine/fixtures/netbox-inventory-demo.json';
 import { comparePlans, optimizePlanner, defaults, demoModel, importedModel, readExport } from '../../../src/engine/planning.mjs';
 import './PlanningLab.css';
@@ -103,6 +104,7 @@ function Replay({ result, Topology }) {
 }
 
 export default function PlanningLab({ disabled, Topology }) {
+  const lang=useContext(PanelLanguageContext);
   const panelT=usePanelTranslation();
   // React 16 does not batch asynchronous file reads. Publish both fields atomically.
   const [source, setSource] = useState(null);
@@ -176,8 +178,8 @@ export default function PlanningLab({ disabled, Topology }) {
         {panelT(snapshot ? <Pick title={panelT('J10' + (i+1) + ' · starts +' + [0,30,45][i] + ' min')} options={choices}
           empty={i ? 'Unused' : undefined} value={selection.resources[i]}
           change={v => choose('resources', selection.resources.map((r,j) => i === j ? v : r))}/> :
-          <strong>{panelT(fixture.plan.jobs[i].id)} · {panelT(fixture.plan.jobs[i].affectedResourceIds[0])}<small>{panelT("Starts +")}{panelT([0,30,45][i])}{panelT(" min")}</small></strong>)}
-        {panelT(['planA','planB'].map((k,j) => <Pick key={k} title={panelT('Delay ' + (j ? 'B' : 'A'))} value={settings[k][i]}
+          <strong>{maintenanceLabel(fixture.plan.jobs[i],lang)}<small>{panelT("Starts +")}{panelT([0,30,45][i])}{panelT(" min")}</small></strong>)}
+        {panelT(['planA','planB'].map((k,j) => <Pick key={k} title={lang==='tr'?(j?'Alternatif B · erteleme':'Alternatif A · erteleme'):(j?'Plan B · delay':'Plan A · delay')} value={settings[k][i]}
           options={[0,15,30,45,60,75,90].map(n => [n,'+' + n + ' min'])}
           change={v => update(k, settings[k].map((d,idx) => idx === i ? Number(v) : d))}/>))}
       </div>))}
