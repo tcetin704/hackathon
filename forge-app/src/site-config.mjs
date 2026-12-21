@@ -1,3 +1,4 @@
+import {DEMO_PROPERTY_FIELDS} from './site-demo-property.mjs';
 // Site-specific binding schema; this module does not grant permissions or access Jira.
 // Until resolver migration and independent installation tests pass, the live demo is unchanged.
 export const SITE_CONFIG_VERSION = 1;
@@ -53,12 +54,12 @@ function optional(value, keys, path, parse) {
  */
 export function validateSiteConfig(raw) {
   const input = record(raw, ['version','jira','jsm','confluence','assets'], 'config');
-  if (input.version !== SITE_CONFIG_VERSION) fail('config.version', 'unsupported version');
+  if (![SITE_CONFIG_VERSION,2].includes(input.version)) fail('config.version', 'unsupported version');
   const jira = record(input.jira, ['projectKey','fields','tasks'], 'jira');
   const projectKey = pattern(jira.projectKey, /^[A-Z][A-Z0-9_]{1,29}$/, 'jira.projectKey');
   const fields = record(jira.fields, MAINTENANCE_FIELDS, 'jira.fields');
   const fieldMap = Object.fromEntries(MAINTENANCE_FIELDS.map(key =>
-    [key, pattern(fields[key], /^customfield_[1-9][0-9]{0,19}$/, 'jira.fields.' + key)]
+    [key, input.version===2 ? (fields[key]===DEMO_PROPERTY_FIELDS[key] ? fields[key] : fail('jira.fields.'+key,'invalid demo property binding')) : pattern(fields[key], /^customfield_[1-9][0-9]{0,19}$/, 'jira.fields.' + key)]
   ));
   distinct(Object.values(fieldMap), 'jira.fields');
 
@@ -72,7 +73,7 @@ export function validateSiteConfig(raw) {
   distinct(Object.values(taskMap), 'jira.tasks');
 
   return {
-    version: SITE_CONFIG_VERSION,
+    version: input.version,
     jira: { projectKey, fields: fieldMap, tasks: taskMap },
     jsm: optional(input.jsm, ['serviceDeskId','requestTypeId'], 'jsm', v => ({
       serviceDeskId: id(v.serviceDeskId, 'jsm.serviceDeskId'),
