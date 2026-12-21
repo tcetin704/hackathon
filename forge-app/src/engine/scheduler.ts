@@ -33,7 +33,8 @@ export type SearchStatus =
   | 'FEASIBLE_PLAN'
   | 'NO_FEASIBLE_PLAN_WITHIN_BOUNDS'
   | 'SEARCH_LIMIT_REACHED'
-  | 'INSUFFICIENT_MODEL';
+  | 'INSUFFICIENT_MODEL'
+  | 'BASELINE_INFEASIBLE';
 
 export interface ScheduleOptimizationResult {
   reportVersion: '1';
@@ -51,6 +52,8 @@ export interface ScheduleOptimizationResult {
   warnings: string[];
 }
 type Analyze = (input: AnalyzeInput) => AnalyzeResult;
+type ScheduleInput = Pick<AnalyzeInput,'serviceId'|'currency'|'horizonMin'|'stepMin'|'jobs'|'coverageComplete'> & {scenarios: {id:string}[]};
+type Feasibility<T extends ScheduleInput> = (input:T)=>boolean;
 type ShiftCandidate = { job: MaintenanceJob; delayMin: number }[];
 type JobWindow = { job: MaintenanceJob; cap: number };
 
@@ -75,7 +78,7 @@ function optionsOf(options?: ScheduleOptions): Required<ScheduleOptions> {
   }
   return result;
 }
-function delayWindows(input: AnalyzeInput): JobWindow[] {
+function delayWindows(input: ScheduleInput): JobWindow[] {
   return [...input.jobs].sort((a,b)=>cmp(a.id,b.id)).map(job=>({
     job,
     cap: Math.floor(Math.min(job.maxDelayMin,input.horizonMin-job.startMin-job.durationMin)/input.stepMin),
@@ -83,7 +86,7 @@ function delayWindows(input: AnalyzeInput): JobWindow[] {
 }
 
 /** Enumerate candidates sorted by the declared exact objective and deterministic tie-break. */
-function* candidates(input: AnalyzeInput, opts: Required<ScheduleOptions>): Generator<ShiftCandidate> {
+function* candidates(input: ScheduleInput, opts: Required<ScheduleOptions>): Generator<ShiftCandidate> {
   const windows = delayWindows(input);
   const highestCaps = windows.map(w=>w.cap).sort((a,b)=>b-a);
   const limit = highestCaps.slice(0,opts.maxMovedJobs).reduce((a,b)=>a+b,0);
@@ -115,16 +118,10 @@ function* candidates(input: AnalyzeInput, opts: Required<ScheduleOptions>): Gene
   }
 }
 
-/** Evaluate exactly the proposed times. Disallow further shift searches in this check. */
-function verifyCandidate(input: AnalyzeInput, candidate: ShiftCandidate, analyze: Analyze): AnalyzeResult {
-  const moves = new Map(candidate.map(m=>[m.job.id,m.delayMin]));
-  const proposal: AnalyzeInput = {
-    ...input,
-    jobs:input.jobs.map(j=>({...j,startMin:j.startMin+(moves.get(j.id)??0),maxDelayMin:0})),
-    // A pure feasibility check does not need to rank verification questions.
-    evidence:input.evidence.map(e=>({...e,question:undefined})),
-  };
-  return analyze(proposal);
+/** Evaluate exactly the proposed times, without nested shift searches. */
+function shifted<T extends ScheduleInput>(input:T, candidate:ShiftCandidate):T {
+  const moves=new Map(candidate.map(m=>[m.job.id,m.delayMin]));
+  return {...input,jobs:input.jobs.map(j=>({...j,startMin:j.startMin+(moves.get(j.id)??0),maxDelayMin:0}))};
 }
 function allModeledRoutesRemainAvailable(result: AnalyzeResult,input: AnalyzeInput): boolean {
   // Engine-produced result must cover all current scenarios, none with outage.
@@ -137,7 +134,7 @@ function isConcurrentLimit(err:unknown):boolean {
   const e=err as {code?:unknown;message?:unknown};
   return e.code==='LIMIT_EXCEEDED' && typeof e.message==='string' && /concurrent jobs/i.test(e.message);
 }
-function makePlan(input: AnalyzeInput, moves: ShiftCandidate): MultiShiftPlan {
+function makePlan(input: ScheduleInput, moves: ShiftCandidate): MultiShiftPlan {
   const mapped: JobMove[]=moves.map(m=>({
     jobId:m.job.id, oldStartMin:m.job.startMin, newStartMin:m.job.startMin+m.delayMin,
     delayMin:m.delayMin,delayCost:m.job.delayCostPerMin===undefined?null:m.job.delayCostPerMin*m.delayMin,
@@ -158,8 +155,16 @@ function makePlan(input: AnalyzeInput, moves: ShiftCandidate): MultiShiftPlan {
  */
 export function optimizeMaintenanceSchedule(input:AnalyzeInput, analyze:Analyze,
   options?:ScheduleOptions):ScheduleOptimizationResult {
+  return optimizeScheduleWithFeasibility(input,proposal=>allModeledRoutesRemainAvailable(
+    analyze({...proposal,evidence:proposal.evidence.map(e=>({...e,question:undefined}))}),proposal),options);
+}
+
+/** Shared bounded search. The caller must validate and evaluate each exact schedule.
+ * A true predicate must establish feasibility in every declared scenario. */
+export function optimizeScheduleWithFeasibility<T extends ScheduleInput>(input:T,feasible:Feasibility<T>,
+  options?:ScheduleOptions, blocked?:'BASELINE_INFEASIBLE'|'INSUFFICIENT_MODEL'):ScheduleOptimizationResult {
   const opts=optionsOf(options);
-  const initial=analyze(input); // validates original input, including actual windows
+  const initial=blocked?false:feasible(input);
   const warnings=[
     'Model-only optimization: no live network safety guarantee or automatic maintenance approval.',
     'Search is limited to positive delays on the existing time grid and at most the specified number of jobs.',
@@ -171,12 +176,13 @@ export function optimizeMaintenanceSchedule(input:AnalyzeInput, analyze:Analyze,
     candidatesChecked:0,concurrencyRejectedCandidates:0,optimalWithinModeledSearchSpace:false,
     coverageComplete:input.coverageComplete,plan:null,warnings,
   };
+  if(blocked){report.searchStatus=blocked;warnings.push('Baseline capacity or evidence must be resolved before scheduling.');return report;}
   if(!input.coverageComplete) warnings.push('Topology coverage is incomplete; any found plan is conditional on the modeled scenarios.');
   if(input.scenarios.length===0) {
     report.searchStatus='INSUFFICIENT_MODEL';
     return report;
   }
-  if(allModeledRoutesRemainAvailable(initial,input)) {
+  if(initial) {
     report.plan=makePlan(input,[]);
     report.searchStatus=input.coverageComplete?'NO_CHANGE_NEEDED':'INSUFFICIENT_MODEL';
     report.optimalWithinModeledSearchSpace=true;
@@ -189,14 +195,14 @@ export function optimizeMaintenanceSchedule(input:AnalyzeInput, analyze:Analyze,
       return report;
     }
     report.candidatesChecked++;
-    let tested:AnalyzeResult;
-    try { tested=verifyCandidate(input,candidate,analyze); }
+    let tested:boolean;
+    try { tested=feasible(shifted(input,candidate)); }
     catch(e) {
       // The original input was valid; shifting can violate its concurrency cap.
       if(isConcurrentLimit(e)) {report.concurrencyRejectedCandidates++;continue;}
       throw e;
     }
-    if(!allModeledRoutesRemainAvailable(tested,input)) continue;
+    if(!tested) continue;
     report.plan=makePlan(input,candidate);
     report.searchStatus=input.coverageComplete?'FEASIBLE_PLAN':'INSUFFICIENT_MODEL';
     report.optimalWithinModeledSearchSpace=true;
