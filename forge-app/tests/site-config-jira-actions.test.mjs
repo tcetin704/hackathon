@@ -48,7 +48,7 @@ test('sandbox gate requires matching cloud and project and development; legacy p
 });
 test('real engine prepares link, comment, and verified shift on mapped issue without writes',async()=>{
   const s=fixture(), r=await s.prepare();
-  assert.equal(r.ok,true);assert.equal(r.actionPlan.status,'CONFIRMED_OUTAGE');
+  assert.equal(r.ok,true);assert.equal(r.actionPlan.status,'CONFIRMED_OUTAGE');assert.equal(r.actionPlan.currency,'USD');assert.equal(r.actionPlan.riskSummary.worstOutageMin,60);assert.equal(r.actionPlan.riskSummary.shift.delayMin,75);
   assert.ok(r.actionPlan.actions.some(a=>a.kind==='SHIFT'&&a.target==='LAB-8'&&a.delayMin===75));
   assert.ok(r.actionPlan.actions.some(a=>a.kind==='LINK'));
   assert.equal(s.writes.length,0);

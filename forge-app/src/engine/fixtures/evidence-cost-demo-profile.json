@@ -1,7 +1,7 @@
 {
   "serviceId": "SVC-001",
   "planVersion": "synthetic-plan-1",
-  "currency": "TRY",
+  "currency": "USD",
   "minorUnitsPerMajor": 100,
   "methods": [
     {

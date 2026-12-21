@@ -14,7 +14,7 @@ const profile=(input=original)=>({serviceId:input.serviceId,planVersion:version,
  windows:[{evidenceId:'E-001',availableBeforeDecisionMin:240}],
  jobDelayRates:input.jobs.map(j=>({jobId:j.id,coordinationPerMinMinor:400,standbyPerMinMinor:600,contractualDelayPerMinMinor:0}))});
 const calc=(p=profile(),i=structuredClone(original),v=version)=>evaluateEvidenceCosts(i,p,v,analyzeMaintenance,evaluateVerificationDecision,validateInput);
-test('component calculation matches exact reference 250 TRY and V3 economics',()=>{
+test('component calculation matches exact reference 250 USD and V3 economics',()=>{
  const r=calc();
  const remote=r.methods.find(m=>m.methodId==='remote');
  assert.equal(remote.laborMinor,15000);assert.equal(remote.totalMinor,25000);
@@ -88,7 +88,7 @@ test('no question yields no verification selection in decision',()=>{
 test('scope, version, currency, duplicate, negative and fractional inputs rejected',()=>{
  const p=profile();
  const bad=[
-  p=>p.currency='USD',p=>p.serviceId='else',p=>p.minorUnitsPerMajor=7,
+  p=>p.currency='EUR',p=>p.serviceId='else',p=>p.minorUnitsPerMajor=7,
   p=>p.methods.push(p.methods[0]),p=>p.methods[0].evidenceId='unknown',p=>p.methods[0].hourlyLaborRateMinor=0.5,
   p=>p.windows.push(p.windows[0]),p=>p.jobDelayRates.push(p.jobDelayRates[0]),
   p=>p.jobDelayRates[0].coordinationPerMinMinor=-1,p=>p.methods[0].elapsedMin=-3,

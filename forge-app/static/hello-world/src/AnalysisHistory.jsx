@@ -94,7 +94,7 @@ export default function AnalysisHistory({ analysis }) {
                 <p key={scenario.scenarioId}>{panelT(scenario.scenarioId)}: {panelT(scenario.outageMin)}{panelT(" min modeled outage")}</p>
               )))}
               {panelT(entry.recommendation && (
-                <p>{panelT("Recommendation: delay ")}{panelT(entry.recommendation.jobId)}{panelT(" by ")}{panelT(entry.recommendation.delayMin)}{panelT(" min; modeled cost ")}{panelT(entry.recommendation.delayCost ?? 'Unknown')} TRY.</p>
+                <p>{panelT("Recommendation: delay ")}{panelT(entry.recommendation.jobId)}{panelT(" by ")}{panelT(entry.recommendation.delayMin)}{panelT(" min; modeled cost ")}{entry.currency==='USD'?panelT(entry.recommendation.delayCost ?? 'Unknown')+' USD':panelT('Legacy amount unavailable (currency not recorded).')}</p>
               ))}
               {panelT(entry.evidenceId && <p>{panelT("Evidence: ")}{panelT(entry.evidenceId)}</p>)}
               <details>

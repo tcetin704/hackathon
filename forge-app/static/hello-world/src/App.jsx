@@ -20,13 +20,19 @@ import JiraIssueDetails from './JiraIssueDetails';
 import ScheduleOptimization from './ScheduleOptimization';
 import VerificationDecision from './VerificationDecision';
 import GraphTopology from './GraphTopology';
-import { invoke } from '@forge/bridge';
+import * as forgeBridge from '@forge/bridge';
+const {invoke}=forgeBridge;
 import demoInput from '../../../src/shared/fixtures/demo-input.json';
 import './App.css';
 
 function App() {
   const [tab,setTab]=useState('overview');
   const [plannerMode,setPlannerMode]=useState('custom');
+  const [wideError,setWideError]=useState('');
+  async function openWidePlanner(){
+    try{setWideError('');await new forgeBridge.Modal({resource:'main',size:'max',context:{cutWitnessWidePlanner:true,lang,preset:plannerLaunch.kind}}).open();}
+    catch{setWideError(t('Could not open the expanded planner. Continue here.','Geniş planlayıcı açılamadı. Burada devam edebilirsiniz.'));}
+  }
   const [plannerLaunch,setPlannerLaunch]=useState({kind:'overlap',revision:0});
   const [technicalMode,setTechnicalMode]=useState('');
   const t=(en,tr)=>lang==='tr'?tr:en;
@@ -127,16 +133,16 @@ function App() {
       </div>
       <div hidden={tab!=='planner'}>
         <div className="pu-tab pu-switch"><button type="button" aria-pressed={plannerMode==='custom'} onClick={()=>setPlannerMode('custom')}>{t('Build your network','Kendi ağını oluştur')}</button><button type="button" aria-pressed={plannerMode==='import'} onClick={()=>setPlannerMode('import')}>{t('NetBox & SLA comparison','NetBox ve SLA karşılaştırması')}</button></div>
-        <div hidden={plannerMode!=='custom'}><CustomPlanner key={plannerLaunch.revision} initialPreset={plannerLaunch.kind} lang={lang}/></div>
+        <div className="pu-wide-launch"><button type="button" className="rw-secondary" onClick={openWidePlanner}>{t('Open expanded planner ↗','Geniş planlayıcıyı aç ↗')}</button><small>{t('Starts a separate local session from a sample. Your current work stays here.','Örnekten ayrı bir yerel oturum başlatır. Mevcut çalışmanız burada kalır.')}</small>{wideError&&<p role="alert">{wideError}</p>}</div><div hidden={plannerMode!=='custom'}><CustomPlanner key={plannerLaunch.revision} initialPreset={plannerLaunch.kind} lang={lang}/></div>
         <div hidden={plannerMode!=='import'}><AdvancedAnalysis view="planner" disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}/></div>
       </div>
       <div hidden={tab!=='actions'}>
         <section className="pu-hero"><div><h2>{t('From model to team action','Modelden ekip aksiyonuna')}</h2><p>{t('Analyze saved Jira records, review a specific action, then confirm it in the sandbox.','Kayıtlı Jira bakımlarını analiz edin, işlemi inceleyin ve deneme ortamında onaylayın.')}</p></div></section>
-        <section className="pu-panel"><div className="pu-flow"><span>Jira · {t('Maintenance','Bakım')}</span> → <span>CutWitness · {t('Risk','Risk')}</span> → <span>JSM · {t('Evidence','Kanıt')}</span> → <span>Confluence · {t('Report','Rapor')}</span></div><p>{t('Rovo/MCP reads risk and evidence; it does not approve maintenance. Teamwork Graph checks linked work identities.','Rovo/MCP risk ve kanıtı okur, bakım onaylamaz. Teamwork Graph bağlı iş kimliklerini kontrol eder.')}</p><button type="button" className="rw-secondary" onClick={()=>setTab('overview')}>{t('Review risk first','Önce riski incele')}</button></section>
+        <section className="pu-panel"><div className="pu-flow"><span>Jira · {t('Maintenance','Bakım')}</span> → <span>CutWitness · {t('Risk','Risk')}</span> → <span>JSM · {t('Evidence','Kanıt')}</span> → <span>Confluence · {t('Report','Rapor')}</span></div><p>{t('Rovo/MCP reads risk and evidence; it does not approve maintenance. Teamwork Graph checks linked work identities.','Rovo/MCP risk ve kanıtı okur, bakım onaylamaz. Teamwork Graph bağlı iş kimliklerini kontrol eder.')}</p><button type="button" className="rw-secondary" onClick={()=>setTab('overview')}>{t('Review risk first','Önce riski incele')}</button> <button className="rw-secondary" type="button" onClick={()=>document.getElementById('cw-teamwork-check')?.scrollIntoView({block:'start'})}>{t('Check teamwork links','Ekip bağlantılarını kontrol et')}</button></section>
         <QuickJiraActions siteMode={siteMode} onAction={invalidateWorkspace} revisionSignal={workspaceRevision}/>
         <JiraIssueDetails />
         <SiteConfigDraft onSaved={refreshSiteMode} onAction={invalidateWorkspace} siteMode={siteMode} />
-        <TeamworkGraphContext />
+        <div id="cw-teamwork-check"><TeamworkGraphContext /></div>
       </div>
       <div hidden={tab!=='validation'}><BenchmarkSummary lang={lang}/></div>
       <div hidden={tab!=='technical'}>
@@ -253,7 +259,7 @@ function App() {
               <p>{panelT("Start: ")}{panelT(result.shift.oldStartMin)} → {panelT(result.shift.newStartMin)}
               </p>
               <p>{panelT("Delay: ")}{panelT(result.shift.delayMin)}{panelT(" minutes")}</p>
-              <p>{panelT("Modeled cost: ")}{panelT(result.shift.delayCost ?? 'Unknown')}</p>
+              <p>{panelT("Modeled cost: ")}{panelT(result.shift.delayCost ?? 'Unknown')} USD</p>
             </section>
           ))}
 
@@ -261,7 +267,7 @@ function App() {
             <section className="panel">
               <h2>{panelT("Evidence: ")}{panelT(result.question.evidenceId)}</h2>
               <p>{panelT(result.question.question)}</p>
-              <p>{panelT("Verification cost: ")}{panelT(result.question.verificationCost ?? 'Unknown')}</p>
+              <p>{panelT("Verification cost: ")}{panelT(result.question.verificationCost ?? 'Unknown')} USD</p>
             </section>
           ))}
 

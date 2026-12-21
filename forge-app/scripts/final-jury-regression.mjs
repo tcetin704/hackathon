@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {analyzeMaintenance} from '../src/engine/index.ts';
+import {buildGuidedDemo} from '../src/guided-demo.mjs';
+import {createRiskWorkspace} from '../src/workspace-model.mjs';
+import {createCapacityTwin,optimizeCapacityTwin} from '../src/workspace-capacity.mjs';
+import {worstCaseEconomicImpact} from '../src/economic-impact.mjs';
+import {preset,evaluate,optimize,economicImpact} from '../src/custom-planner.mjs';
+import {translatePanelText} from '../static/hello-world/src/panel-localization.mjs';
+import {formatMoney} from '../static/hello-world/src/demo-labels.mjs';
+const load=path=>JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
+const base=load('../src/shared/fixtures/demo-input.json');
+const f=load('../src/engine/fixtures/netbox-inventory-demo.json');
+const input=buildGuidedDemo(base);
+assert.equal(input.currency,'USD');
+assert.equal(f.plan.currency,'USD');
+for(const path of ['graph-demo-input.json','evidence-cost-demo-profile.json','capacity-demo-input.json']){
+ const x=load('../src/engine/fixtures/'+path);
+ assert.equal((x.graph??x).currency,'USD');
+}
+const twin=createCapacityTwin(createRiskWorkspace(input,analyzeMaintenance(input),analyzeMaintenance),f);
+const result=optimizeCapacityTwin(twin);
+const money=worstCaseEconomicImpact(twin.current.report,result.optimized.report,result.search.plan,5000);
+assert.deepEqual(money,{current:300000,after:0,delay:750,net:299250});
+assert.equal(worstCaseEconomicImpact(twin.current.report,null,null,5000).net,null);
+assert.equal(worstCaseEconomicImpact(twin.current.report,result.optimized.report,result.search.plan,-1),null);
+assert.equal(worstCaseEconomicImpact(twin.current.report,result.optimized.report,result.search.plan,0).net,-750);
+const c=evaluate(preset());const o=optimize(c);
+assert.equal(economicImpact(c,o,5000).net,149850);
+assert.equal(o.search.plan.modelVerified,true);
+assert.equal(translatePanelText('Fault','tr'),'Arıza');
+assert.equal(translatePanelText('Within capacity','tr'),'Kapasite sınırları içinde');
+assert.equal(translatePanelText('No route','tr'),'Rota yok');
+assert.match(formatMoney(750,'en'),/\$/);
+assert.match(formatMoney(750,'tr'),/\$/);
+console.log('PASS USD fixtures, guided worst-case financial impact, no-claim without verification, distinct planner scenario, localized replay');

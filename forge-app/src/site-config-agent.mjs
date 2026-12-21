@@ -117,7 +117,7 @@ export function createSiteAgentService({store,checkAdmin,diagnose,io,demoInput,a
       if((await diagnose(config)).jiraReady!==true)return unknown();
       const p=await buildConfiguredActionPlan({...draft,config},issueKey,{readIssue:io.readIssue,demoInput,analyze});
       const common={ok:true,source:'CONFIGURED_AGENT_PREVIEW',readOnly:true,revision:p.revision,issueKey,
-        analyzedAt:now().toISOString(),status:p.result.status,warnings:p.result.warnings,disclaimer:DISCLAIMER};
+        analyzedAt:now().toISOString(),currency:demoInput.currency,status:p.result.status,warnings:p.result.warnings,disclaimer:DISCLAIMER};
       let result;
       if(kind==='risk'){
         result={...common,horizonStart:p.horizonStart,

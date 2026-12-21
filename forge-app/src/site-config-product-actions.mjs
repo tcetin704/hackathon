@@ -40,8 +40,8 @@ export function createConfiguredProductOperations(io){
           summary:'CutWitness - Verify network evidence '+q.evidenceId,
           description:['Synthetic demonstration only. No maintenance approval or network safety guarantee.',
             'Source: '+p.issueKey,'Evidence: '+q.evidenceId,q.question,
-            'Verification cost (TRY): '+(q.verificationCost??'Unknown'),
-            'Alternative delay cost (TRY): '+(q.alternativeDelayCost??'Unknown'),
+            'Verification cost (USD): '+(q.verificationCost??'Unknown'),
+            'Alternative delay cost (USD): '+(q.alternativeDelayCost??'Unknown'),
             'Horizon: '+p.horizonStart,'Analysis fingerprint: '+p.fingerprint].join('\n')
         }
       });
@@ -76,6 +76,8 @@ export function createConfiguredProductOperations(io){
         '<h2>Scenario analysis</h2><ul>'+result.scenarioResults.map(s=>'<li>'+escape(s.scenarioId)+': '+escape(s.outageMin)+' modeled outage minutes</li>').join('')+'</ul>'+
         '<h2>Evidence and recommendation</h2><p>'+escape(result.question?.question??'No verification question')+'</p>'+
         '<p>'+escape(result.shift?'Delay '+result.shift.jobId+' by '+result.shift.delayMin+' minutes':'No schedule change proposed')+'</p>'+
+        '<p>Illustrative verification cost (USD): '+escape(result.question?.verificationCost??'Unknown')+'</p>'+
+        '<p>Illustrative delay cost (USD): '+escape(result.shift?.delayCost??'Unknown')+'</p>'+
         '<h2>Warnings</h2><ul>'+result.warnings.map(w=>'<li>'+escape(w)+'</li>').join('')+'</ul>'+
         '<p>Analysis fingerprint: '+escape(p.fingerprint)+'</p>';
       const created=await io.createPage({spaceId:b.spaceId,parentId:b.parentPageId,status:'current',title,

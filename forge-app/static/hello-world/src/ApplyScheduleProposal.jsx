@@ -98,7 +98,7 @@ export default function ApplyScheduleProposal({
 
         <p>{panelT("Delay: ")}{panelT(proposal.delayMin)}{panelT(" minutes")}</p>
 
-        <p>{panelT("Modeled cost: ")}{panelT(proposal.delayCost ?? 'Unknown')} TRY
+        <p>{panelT("Modeled cost: ")}{panelT(proposal.delayCost ?? 'Unknown')} USD
         </p>
       </div>
 

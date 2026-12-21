@@ -4,7 +4,7 @@
   "horizonStart": "2026-12-20T01:00:00+03:00",
   "horizonMin": 240,
   "stepMin": 15,
-  "currency": "TRY",
+  "currency": "USD",
   "coverageComplete": true,
   "scenarios": [
     {

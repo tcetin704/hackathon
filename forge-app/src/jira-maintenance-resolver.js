@@ -98,6 +98,7 @@ export async function analyzeJiraMaintenanceForIssue(currentKey) {
             issueKey: currentKey,
             analysisFingerprint,
             horizonStart: input.horizonStart,
+            currency: input.currency,
             jiraJobs: jobs,
             scheduleProposal: buildScheduleProposal(input, result),
             conflictLinkProposals: buildConflictLinkProposals(

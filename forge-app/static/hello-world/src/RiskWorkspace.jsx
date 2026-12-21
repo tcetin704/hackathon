@@ -18,7 +18,7 @@ const statusName={SAFE_IN_MODEL:'safe',CONFIRMED_OUTAGE:'risk',POTENTIAL_OUTAGE:
 const number=(n,lang)=>n==null?'—':Number(n).toLocaleString(lang==='tr'?'tr-TR':'en-US');
 const worldName=(id,t)=>id==='independent'?t.context:id==='shared-ac'?t.shared:id;
 function maxOutage(r){return Math.max(0,...r.scenarios.map(s=>s.outageMin));}
-function Money({value,currency,lang,t}){return value==null?t.unknown:number(value,lang)+' '+(lang==='tr'&&currency==='TRY'?'TL':currency);}
+function Money({value,currency,lang,t}){return value==null?t.unknown:number(value,lang)+' '+currency;}
 function Timeline({data,world,variant,minute,setMinute,t,lang}){
   const panelT=usePanelTranslation();
   const result=variant==='proposed'?data.proposal:data.current;

@@ -46,6 +46,7 @@ function commentBody(plan) {
     'Risk status: '+plan.result.status,'Draft revision: '+plan.revision,
     ...plan.jobs.map(j=>j.issueKey+' / '+j.id+': start '+j.startMin+' min, duration '+j.durationMin+' min'),
     ...plan.result.scenarioResults.map(s=>s.scenarioId+': '+s.outageMin+' modeled outage minutes'),
+    'Illustrative delay cost (USD): '+(plan.result.shift?.delayCost??'Unknown'),
     'Analysis fingerprint: '+plan.fingerprint];
   return {type:'doc',version:1,content:lines.map(text=>({type:'paragraph',content:[{type:'text',text}]}))};
 }
@@ -81,7 +82,7 @@ export function createConfiguredJiraActions({store,checkAdmin,diagnose,canWrite,
         const state=await getPlan(req);if(!state.ok)return state;
         const p=state.plan;
         return {ok:true,actionPlan:{revision:p.revision,fingerprint:p.fingerprint,issueKey:p.issueKey,
-          status:p.result.status,actions:p.actions.map(({sourceVersion,...action})=>({...action,enabled:action.readOnly===true||canWrite(req.context,p.config,action.kind)===true})),
+          status:p.result.status,currency:demoInput.currency,riskSummary:{worstOutageMin:Math.max(0,...p.result.scenarioResults.map(s=>s.outageMin)),shift:p.result.shift??null,question:p.result.question??null},actions:p.actions.map(({sourceVersion,...action})=>({...action,enabled:action.readOnly===true||canWrite(req.context,p.config,action.kind)===true})),
           writesEnabled:canWrite(req.context,p.config)===true}};
       } catch {return unavailable();}
     },

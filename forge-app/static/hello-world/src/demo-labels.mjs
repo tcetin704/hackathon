@@ -13,7 +13,7 @@ export function maintenanceLabel(job,lang='en'){
 }
 export const historicalJobLabel=(id,lang='en')=>(lang==='tr'?'Bağlantı bakımı ':'Link maintenance ')+id;
 export const formatNumber=(n,lang='en')=>n==null?'—':Number(n).toLocaleString(lang==='tr'?'tr-TR':'en-US');
-export const formatMoney=(n,lang='en')=>formatNumber(n,lang)+(lang==='tr'?' TL':' TRY');
+export const formatMoney=(n,lang='en')=>n==null?'—':new Intl.NumberFormat(lang==='tr'?'tr-TR':'en-US',{style:'currency',currency:'USD'}).format(n);
 
 // UI provenance for the synthetic capacity graph. Base resource bindings distinguish
 // directly targeted links from extra dependencies introduced by a hypothesized world.

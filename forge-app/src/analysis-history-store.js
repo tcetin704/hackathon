@@ -27,6 +27,7 @@ export function createHistoryStore(kvs, beginsWith, now = () => new Date()) {
       analysisFingerprint: analysis.analysisFingerprint,
       savedAt: now().toISOString(),
       horizonStart: analysis.horizonStart,
+      currency: analysis.currency ?? null,
       riskStatus: result.status,
       jobs: analysis.jiraJobs.map(job => ({
         jobId: job.id,

@@ -75,11 +75,11 @@ export default function CreateVerificationRequest({
       <p>{panelT(question.question)}</p>
 
       <p>{panelT("Verification cost:")}{panelT(' ')}
-        {panelT(question.verificationCost ?? 'Unknown')} TRY
+        {panelT(question.verificationCost ?? 'Unknown')} USD
       </p>
 
       <p>{panelT("Alternative delay cost:")}{panelT(' ')}
-        {panelT(question.alternativeDelayCost ?? 'Unknown')} TRY
+        {panelT(question.alternativeDelayCost ?? 'Unknown')} USD
       </p>
 
       <p className="warning">{panelT("This action creates or reuses a Jira Service Management verification request. It does not approve maintenance.")}</p>

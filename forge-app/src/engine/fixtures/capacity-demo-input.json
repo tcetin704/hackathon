@@ -2,7 +2,7 @@
   "graph": {
     "contractVersion": "1",
     "serviceId": "SVC-CAPACITY-01",
-    "currency": "TRY",
+    "currency": "USD",
     "horizonStart": "2026-12-20T01:00:00Z",
     "horizonMin": 120,
     "stepMin": 15,

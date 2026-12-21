@@ -34,11 +34,11 @@ test('capacity risk disappears when fixture demand fits',()=>{
   const r=run({mode:'capacity',demandMbps:6000});
   assert.equal(r.capacity.status,'FEASIBLE_IN_ALL_MODELED_WORLDS');
 });
-test('increased demand blocks recommendation even when scheduler finds connectivity plan',()=>{
+test('increased demand blocks capacity-verified recommendation despite connectivity-only proposal',()=>{
   const r=run({demandMbps:15000});
-  assert.equal(r.schedule.searchStatus,'FEASIBLE_PLAN');
-  assert.equal(r.proposal.connectivity.status,'SAFE_IN_MODEL');
-  assert.equal(r.proposal.modelFeasible,false);
+  assert.equal(r.connectivity.shift.modelVerified,true);
+  assert.equal(r.schedule.searchStatus,'NO_FEASIBLE_PLAN_WITHIN_BOUNDS');
+  assert.equal(r.proposal,null);
 });
 test('stale evidence propagates across inventory, capacity and cost',()=>{
   const r=run({mode:'stale'});

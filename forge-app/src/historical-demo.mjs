@@ -17,7 +17,7 @@ export function analyzeHistoricalDemo(dataset,settings){
   if(settings.starts.length!==2||!settings.starts.every(grid))throw Error('Choose valid maintenance start times.');
   // Fixed simulation clock; not a claim of current inventory verification.
   const clock=dataset.year+'-01-01T00:00:00Z',version='sndlib-'+dataset.id+'-demo';
-  const graph={contractVersion:'1',serviceId:demand.id,horizonStart:clock,horizonMin:HORIZON,stepMin:STEP,currency:'TRY',
+  const graph={contractVersion:'1',serviceId:demand.id,horizonStart:clock,horizonMin:HORIZON,stepMin:STEP,currency:'USD',
     hypothesisCoverageComplete:true,sourceNodeId:demand.from,targetNodeId:demand.to,
     nodes:dataset.nodes.map(({id,name})=>({id,name})),links:dataset.links.map(({capacityMbps,...l})=>({...l})),
     hypotheses:[],evidence:[],jobs:settings.links.map((id,i)=>({id:'J'+(i+1),issueKey:'DEMO-'+(i+1),startMin:settings.starts[i],durationMin:DURATION,

@@ -34,7 +34,7 @@ export interface JobDelayRate {
 }
 export interface CostProfile {
   serviceId:string; planVersion:string; currency:string;
-  /** 1, 10, 100 or 1000 according to the configured currency. TRY = 100. */
+  /** 1, 10, 100 or 1000 according to the configured currency. USD = 100. */
   minorUnitsPerMajor:1|10|100|1000;
   methods:VerificationMethod[];
   windows:EvidenceWindow[];

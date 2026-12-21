@@ -54,6 +54,7 @@ export async function analyzeRisk(payload) {
   return {
     ok: true,
     source: analysis.source,
+    currency: analysis.currency,
     issueKey: analysis.issueKey,
     analyzedAt: new Date().toISOString(),
     analysisFingerprint: analysis.analysisFingerprint,
@@ -95,6 +96,7 @@ export async function evaluateEvidence(payload) {
   return {
     ok: true,
     source: analysis.source,
+    currency: analysis.currency,
     issueKey: analysis.issueKey,
     analyzedAt: new Date().toISOString(),
     analysisFingerprint: analysis.analysisFingerprint,

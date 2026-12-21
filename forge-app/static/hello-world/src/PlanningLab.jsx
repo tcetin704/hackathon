@@ -11,7 +11,7 @@ const labels = {
   CAPACITY_SHORTFALL_IN_MODEL: 'Overloaded', INSUFFICIENT_EVIDENCE: 'Unknown'
 };
 const show = v => v == null ? 'Unknown' : v.toLocaleString('en-US');
-const money = v => v == null ? 'Unknown' : '₺' + show(v);
+const money = v => v == null ? 'Unknown' : '$' + show(v);
 const worldLabel = id => id === 'base' ? 'Imported routes' :
   id.endsWith('=yes') ? 'A and C share a duct' : 'Independent routes';
 function NumberField({ title, value, change, min = 0, max }) {
@@ -50,7 +50,7 @@ function Replay({ result, Topology }) {
     .flatMap(p => p.resourceIds));
   return <div className="cw-section">
     <h3>{panelT("Plan comparison")}</h3>
-    <p>{panelT("Each column shows its highest value across the modeled topologies. Credits are illustrative, in TRY.")}</p>
+    <p>{panelT("Each column shows its highest value across the modeled topologies. Credits are illustrative, in USD.")}</p>
     <div className="cw-table-wrap"><table><thead><tr>
       <th>{panelT("Schedule")}</th><th>{panelT("No route (min)")}</th><th>{panelT("Overload (min)")}</th><th>{panelT("Service credit")}</th>
     </tr></thead><tbody>{panelT(plans.map((p, i) => <tr key={p.title} className={i === planIndex ? 'rg-selected' : ''}>
@@ -68,9 +68,9 @@ function Replay({ result, Topology }) {
     {panelT(plans.map((plan, i) => <div className="rg-track" key={plan.title}>
       <strong>{panelT(plan.title)}</strong><div className="rg-line">
         {panelT(plan.worlds[worldIndex].intervals.map(x => {
-          const description = plan.title + ' · ' + x.startMin + '–' + x.endMin + ' min · ' + labels[x.status];
-          return <button type="button" key={x.startMin} className={x.status} aria-label={panelT(description)}
-            title={panelT(description)} style={{width: (x.endMin - x.startMin) / 2.4 + '%'}}
+          const description = panelT(plan.title) + ' · ' + x.startMin + '–' + x.endMin + panelT(' min') + ' · ' + panelT(labels[x.status]);
+          return <button type="button" key={x.startMin} className={x.status} aria-label={description}
+            title={description} style={{width: (x.endMin - x.startMin) / 2.4 + '%'}}
             onClick={() => {setPlan(i);setMinute(x.startMin);setRunning(false);}}/>;
         }))}
         <span style={{left: minute / 2.4 + '%'}}/>
@@ -84,7 +84,7 @@ function Replay({ result, Topology }) {
       <strong>+{panelT(minute)}{panelT(" min")}</strong>
     </div>
     <p className="cw-status">{panelT(labels[interval.status])} · {panelT(show(interval.maxDeliverableMbps))}{panelT(" Mbps modeled")}{panelT(' / ')}{panelT(show(interval.demandMbps))}{panelT(" Mbps requested")}</p>
-    <p>{panelT("Active work or fault · ")}{panelT(interval.activeJobIds.join(', ') || 'None')} · {panelT(interval.survivingPathIds.length)}{panelT(" of ")}{panelT(paths.length)}{panelT(" routes available")}</p>
+    <p>{panelT("Active work or fault · ")}{(interval.activeJobIds.length?interval.activeJobIds.map(id=>panelT(id)).join(', '):panelT('None'))} · {panelT(interval.survivingPathIds.length)}{panelT(" of ")}{panelT(paths.length)}{panelT(" routes available")}</p>
     {panelT(graph.nodes.length <= 6 && graph.links.length <= 10 &&
       <Topology key={planIndex + ':' + worldIndex} graph={{...graph, scenarios}} scenario={world} interval={interval}/>)}
     <details open={graph.nodes.length > 6 || graph.links.length > 10}>
@@ -201,9 +201,9 @@ export default function PlanningLab({ disabled, Topology }) {
         {panelT(settings.failure && <>{panelT(field('failureStart','From minute',239))}
           {panelT(field('failureDuration','Duration (min)',240 - settings.failureStart,1))}</>)}
       </div>
-      </details><details><summary>{t('Optional: service agreement (SLA) compensation','İsteğe bağlı: hizmet sözleşmesi (SLA) tazminatı')}</summary><p>{t('SLA is a service-level agreement. These illustrative TRY fields only estimate contractual credits for downtime beyond the allowed minutes, not total incident cost. The customer number is used for customer-minutes; it does not multiply the credit.','SLA, hizmet seviyesi sözleşmesidir. Bu örnek TL alanları izin verilen süreyi aşan kesintiler için sözleşmesel tazminatı tahmin eder; toplam kesinti maliyeti değildir. Müşteri sayısı müşteri-dakika hesabında kullanılır, tazminatı çarpmaz.')}</p>
+      </details><details><summary>{t('Optional: service agreement (SLA) compensation','İsteğe bağlı: hizmet sözleşmesi (SLA) tazminatı')}</summary><p>{t('SLA is a service-level agreement. These illustrative USD fields only estimate contractual credits for downtime beyond the allowed minutes, not total incident cost. The customer number is used for customer-minutes; it does not multiply the credit.','SLA, hizmet seviyesi sözleşmesidir. Bu örnek USD alanları izin verilen süreyi aşan kesintiler için sözleşmesel tazminatı tahmin eder; toplam kesinti maliyeti değildir. Müşteri sayısı müşteri-dakika hesabında kullanılır, tazminatı çarpmaz.')}</p>
         <div className="cw-controls">{panelT(field('allowance','Remaining allowance (min)',100000))}
-          {panelT(field('rate','TRY per excess minute',10000000))}{panelT(field('cap','Remaining credit cap (TRY)',1000000000))}
+          {panelT(field('rate','USD per excess minute',10000000))}{panelT(field('cap','Remaining credit cap (USD)',1000000000))}
           {panelT(field('customers','Service customers',10000000,1))}</div>
         <label className="rg-check"><input type="checkbox" checked={settings.countDegraded}
           onChange={e => update('countDegraded',e.target.checked)}/>{panelT(" Count overloaded minutes toward the service credit")}</label>

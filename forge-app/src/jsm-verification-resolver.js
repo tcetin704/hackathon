@@ -183,8 +183,8 @@ export async function createEvidenceVerificationRequest(req) {
           `Horizon: ${analysis.horizonStart}`,
           '',
           `Verification question: ${question.question}`,
-          `Verification cost: ${question.verificationCost ?? 'Unknown'} TRY`,
-          `Alternative delay cost: ${question.alternativeDelayCost ?? 'Unknown'} TRY`,
+          `Verification cost: ${question.verificationCost ?? 'Unknown'} USD`,
+          `Alternative delay cost: ${question.alternativeDelayCost ?? 'Unknown'} USD`,
           '',
           ...analysis.result.scenarioResults.map(
             (scenario) =>

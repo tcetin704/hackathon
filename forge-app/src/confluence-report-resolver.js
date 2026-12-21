@@ -74,15 +74,15 @@ function buildReport(analysis) {
     <p>Old start: ${escapeHtml(shift.oldStartMin)} min</p>
     <p>New start: ${escapeHtml(shift.newStartMin)} min</p>
     <p>Delay: ${escapeHtml(shift.delayMin)} minutes</p>
-    <p>Modeled cost: ${escapeHtml(shift.delayCost)} TRY</p>
+    <p>Modeled cost: ${escapeHtml(shift.delayCost)} USD</p>
     <p>Model verified: ${shift.modelVerified ? 'Yes' : 'No'}</p>
   ` : '<p>No schedule change proposed.</p>';
 
   const evidence = question ? `
     <p>Evidence ID: ${escapeHtml(question.evidenceId)}</p>
     <p>${escapeHtml(question.question)}</p>
-    <p>Verification cost: ${escapeHtml(question.verificationCost)} TRY</p>
-    <p>Alternative delay cost: ${escapeHtml(question.alternativeDelayCost)} TRY</p>
+    <p>Verification cost: ${escapeHtml(question.verificationCost)} USD</p>
+    <p>Alternative delay cost: ${escapeHtml(question.alternativeDelayCost)} USD</p>
   ` : '<p>No verification question generated.</p>';
 
   const warnings = result.warnings.map(

@@ -74,7 +74,7 @@ export async function saveJiraMaintenanceAnalysis(req) {
     lines.push(
       `Recommendation: delay ${result.shift.jobId} ` +
       `by ${result.shift.delayMin} minutes.`,
-      `Modeled delay cost: ${result.shift.delayCost ?? 'Unknown'} TRY.`,
+      `Modeled delay cost: ${result.shift.delayCost ?? 'Unknown'} USD.`,
       `Model verified: ${result.shift.modelVerified ? 'Yes' : 'No'}.`
     );
   }

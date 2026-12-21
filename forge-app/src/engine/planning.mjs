@@ -54,7 +54,7 @@ export function importedModel(snapshot, selection, now = new Date().toISOString(
   return {
     snapshot: { ...s, coverageAttested: attested === true },
     plan: { contractVersion: '1', serviceId: s.scopeId, inventorySnapshotId: s.snapshotId,
-      sourceNodeId: from, targetNodeId: to, horizonStart: now, horizonMin: 240, stepMin: 15, currency: 'TRY',
+      sourceNodeId: from, targetNodeId: to, horizonStart: now, horizonMin: 240, stepMin: 15, currency: 'USD',
       hypotheses: [], evidence: [], hypothesisCoverageComplete: true, jobs },
     policy: { asOf: now, maxSnapshotAgeMin: 60, maxPhysicalAgeMin: 1440 }, synthetic: false
   };
