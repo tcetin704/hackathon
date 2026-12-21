@@ -6,7 +6,7 @@ export function createRiskWorkspace(input, result, analyze) {
       witnessJobIds:[...o.witnessJobIds],failedPathIds:[...o.failedPathIds],survivingPathIds:[...o.survivingPathIds]
     }))
   }))});
-  const jobView=j=>({id:j.id,issueKey:j.issueKey,startMin:j.startMin,durationMin:j.durationMin,affectedResourceIds:[...j.affectedResourceIds]});
+  const jobView=j=>({id:j.id,issueKey:j.issueKey,startMin:j.startMin,durationMin:j.durationMin,maxDelayMin:j.maxDelayMin,delayCostPerMin:j.delayCostPerMin,sourceVersion:j.sourceVersion,affectedResourceIds:[...j.affectedResourceIds]});
   let proposal=null;
   if(result.shift?.modelVerified===true && input.coverageComplete===true){
     const move=result.shift;
@@ -19,7 +19,7 @@ export function createRiskWorkspace(input, result, analyze) {
     if(verified)proposal={jobId:move.jobId,oldStartMin:move.oldStartMin,newStartMin:move.newStartMin,
       delayMin:move.delayMin,delayCost:move.delayCost,jobs:jobs.map(jobView),...compact(after)};
   }
-  return {horizonStart:input.horizonStart,horizonMin:input.horizonMin,currency:input.currency,
+  return {horizonStart:input.horizonStart,horizonMin:input.horizonMin,stepMin:input.stepMin,currency:input.currency,
     coverageComplete:input.coverageComplete,jobs:input.jobs.map(jobView),
     topology:input.scenarios.map(s=>({id:s.id,name:s.name,paths:s.paths.map(p=>({id:p.id,name:p.name,resourceIds:[...p.resourceIds]}))})),
     current:compact(result),proposal,question:result.question??null,
