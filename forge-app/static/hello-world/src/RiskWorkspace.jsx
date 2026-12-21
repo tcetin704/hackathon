@@ -1,5 +1,6 @@
 import {usePanelTranslation} from './PanelLanguage';
 import DigitalTwin from './DigitalTwin';
+import {maintenanceLabel} from './demo-labels.mjs';
 import React, {useEffect,useState,useRef} from 'react';
 import {invoke} from '@forge/bridge';
 import demoInput from '../../../src/shared/fixtures/demo-input.json';
@@ -17,8 +18,8 @@ const statusName={SAFE_IN_MODEL:'safe',CONFIRMED_OUTAGE:'risk',POTENTIAL_OUTAGE:
 const number=(n,lang)=>n==null?'—':Number(n).toLocaleString(lang==='tr'?'tr-TR':'en-US');
 const worldName=(id,t)=>id==='independent'?t.context:id==='shared-ac'?t.shared:id;
 function maxOutage(r){return Math.max(0,...r.scenarios.map(s=>s.outageMin));}
-function Money({value,currency,lang,t}){return value==null?t.unknown:number(value,lang)+' '+currency;}
-function Timeline({data,world,variant,minute,setMinute,t}){
+function Money({value,currency,lang,t}){return value==null?t.unknown:number(value,lang)+' '+(lang==='tr'&&currency==='TRY'?'TL':currency);}
+function Timeline({data,world,variant,minute,setMinute,t,lang}){
   const panelT=usePanelTranslation();
   const result=variant==='proposed'?data.proposal:data.current;
   const jobs=variant==='proposed'?data.proposal.jobs:data.jobs;
@@ -29,7 +30,7 @@ function Timeline({data,world,variant,minute,setMinute,t}){
     <div className="rw-chart-head"><strong>{panelT(t.timeline)}</strong><span>{panelT(t.sourceClock)}: {panelT(data.horizonStart)}</span></div>
     <div className="rw-time-axis"><span/> <div>{panelT([0,0.25,0.5,0.75,1].map(n=><span key={n}>{panelT(Math.round(n*h))}</span>))}</div></div>
     {panelT(jobs.map(job=><div className="rw-track" key={job.id}>
-      <div className="rw-track-label"><b>{panelT(job.id)}</b><small>{panelT(job.issueKey)}</small></div>
+      <div className="rw-track-label"><b>{maintenanceLabel(job,lang)}</b><small>{panelT(job.issueKey)}</small></div>
       <div className="rw-track-line"><div className={'rw-job '+(variant==='proposed'&&data.proposal.jobId===job.id?'rw-moved':'')} style={{left:percent(job.startMin),width:percent(job.durationMin)}} title={panelT(job.id+' '+job.startMin+'–'+(job.startMin+job.durationMin)+' '+t.min)}>{panelT(job.startMin)}–{panelT(job.startMin+job.durationMin)}</div><i className="rw-cursor" style={{left:percent(minute)}}/></div>
     </div>))}
     <div className="rw-track"><div className="rw-track-label"><b>{panelT(t.outage)}</b></div><div className="rw-track-line rw-risk-line">
@@ -54,6 +55,7 @@ function Overview({data,source,revision,lang,t,onNavigateActions}){
   const outage=scenario.outages.find(o=>o.startMin<=minute&&minute<o.endMin);
   const proposal=data.proposal;
   const shiftJob=data.jobs.find(j=>j.id===proposal?.jobId);
+  const jobName=id=>maintenanceLabel(data.jobs.find(j=>j.id===id)??id,lang);
   const before=maxOutage(data.current), after=proposal?maxOutage(proposal):null;
   const status=data.current.status;
   const span=Math.max(1,before,after??0);
@@ -61,7 +63,7 @@ function Overview({data,source,revision,lang,t,onNavigateActions}){
   function changeWorld(id){setWorld(id);const s=displayed.scenarios.find(w=>w.scenarioId===id);setMinute(s.outages[0]?.startMin??0)}
   return <div className="rw-results">
     <div className="rw-source"><span>{panelT(t.source)}: <b>{panelT(source==='jira'?t.jira:t.demo)}</b>{panelT(revision!=null?' · '+t.revision+' '+revision:'')}</span><span>{panelT(t.modelOnly)}</span></div>
-    <div className={'rw-state '+(!data.coverageComplete?'caution':statusTone[status]||'caution')}><span className="rw-state-icon" aria-hidden="true">{panelT(status==='SAFE_IN_MODEL'?'✓':'!')}</span><div><small>{panelT(t.status)}</small><strong>{panelT(!data.coverageComplete?'Incomplete topology coverage · risk not fully known':t[statusName[status]]||status)}</strong></div></div>
+    <div className={'rw-state '+(!data.coverageComplete?'caution':statusTone[status]||'caution')}><span className="rw-state-icon" aria-hidden="true">{panelT(status==='SAFE_IN_MODEL'?'✓':'!')}</span><div><small>{panelT(lang==='tr'?'Mevcut takvimin analiz durumu':'Current schedule analysis status')}</small><strong>{panelT(!data.coverageComplete?'Incomplete topology coverage · risk not fully known':t[statusName[status]]||status)}</strong></div></div>
     <div className="rw-kpis">
       <div><small>{panelT("Worst outage in evaluated scenarios")}</small><strong className={before?'rw-red':'rw-green'}>{panelT(number(before,lang))} <em>{panelT(t.min)}</em></strong></div>
       <div><small>{panelT("After connectivity proposal")}</small><strong className={proposal?'rw-green':''}>{panelT(after==null?'—':number(after,lang))} {panelT(after!=null&&<em>{panelT(t.min)}</em>)}</strong></div>
@@ -69,7 +71,7 @@ function Overview({data,source,revision,lang,t,onNavigateActions}){
     </div>
     <section className="rw-card rw-decision-path">
       <h3>{panelT("What should I do next?")}</h3>
-      <p>{panelT(!data.coverageComplete||status==='INSUFFICIENT_EVIDENCE'?'Topology coverage is incomplete. Collect missing evidence before making a decision; a verified change is not available.':status==='SAFE_IN_MODEL'?'No connectivity outage in these simulated scenarios. Check available bandwidth and evidence before proceeding.':proposal?'Overlapping maintenance can disconnect the service. The connectivity model suggests moving '+proposal.jobId+' by '+proposal.delayMin+' minutes.':'Overlapping maintenance can disconnect the service; no verified connectivity shift was found.')}</p>
+      <p>{panelT(!data.coverageComplete||status==='INSUFFICIENT_EVIDENCE'?'Topology coverage is incomplete. Collect missing evidence before making a decision; a verified change is not available.':status==='SAFE_IN_MODEL'?'No connectivity outage in these simulated scenarios. Check available bandwidth and evidence before proceeding.':proposal?'Overlapping maintenance can disconnect the service. The connectivity model suggests moving '+jobName(proposal.jobId)+' by '+proposal.delayMin+' minutes.':'Overlapping maintenance can disconnect the service; no verified connectivity shift was found.')}</p>
       {panelT(data.question&&<small>{panelT("Evidence to verify: ")}{panelT(data.question.question)}</small>)}
       <div className="rw-next-actions"><button type="button" onClick={()=>twinRef.current?.scrollIntoView({block:'start'})}>{panelT("Check capacity & maintenance window")}</button>{panelT(source==='jira'&&<button className="rw-secondary" type="button" onClick={onNavigateActions}>{panelT("Review Jira actions")}</button>)}</div>
       {panelT(source==='sample'&&<small>{panelT("Practice mode: sample records only. No Jira updates or approvals.")}</small>)}
@@ -80,20 +82,20 @@ function Overview({data,source,revision,lang,t,onNavigateActions}){
         <div className="rw-bar-row"><span>{panelT(t.original)}</span><div className="rw-bar"><i style={{width:100*s.outageMin/span+'%',background:s.outageMin?'#c74445':'#14957b'}}/></div><b>{panelT(s.outageMin)} {panelT(t.min)}</b></div>
         {panelT(corrected&&<div className="rw-bar-row"><span>{panelT(t.proposed)}</span><div className="rw-bar"><i style={{width:100*corrected.outageMin/span+'%',background:'#14957b'}}/></div><b>{panelT(corrected.outageMin)} {panelT(t.min)}</b></div>)}
       </div>}))}</section>
-    <div ref={twinRef}><DigitalTwin data={data} guided={source==='sample'} /></div>
+    <div ref={twinRef}><DigitalTwin data={data} guided={source==='sample'} lang={lang}/></div>
     <section className="rw-card">
       <div className="rw-controls"><label>{panelT(t.world)}<select value={world} onChange={e=>changeWorld(e.target.value)}>{panelT(data.topology.map(s=><option value={s.id} key={s.id}>{panelT(worldName(s.id,t))}</option>))}</select></label>
       <div className="rw-toggle" role="group" aria-label={panelT(t.timeline)}><button type="button" aria-pressed={variant==='original'} onClick={()=>setVariant('original')}>{panelT(t.original)}</button><button type="button" disabled={!proposal} aria-pressed={variant==='proposed'} onClick={()=>setVariant('proposed')}>{panelT(t.proposed)}</button></div></div>
-      <Timeline data={data} world={world} variant={variant} minute={minute} setMinute={setMinute} t={t}/>
-      <div className={'rw-explain '+(outage?'danger':'ok')}><h3>{panelT(t.why)}</h3><p>{panelT(t.active)}: <b>{panelT(active.map(j=>j.id).join(', ')||t.none)}</b></p>
-        {panelT(outage?<><p>{panelT(t.cause)}: <strong>{panelT(outage.witnessJobIds.join(' + ')||t.unknown)}</strong></p><p>{panelT(t.outage)}: +{panelT(outage.startMin)}–{panelT(outage.endMin)} {panelT(t.min)}</p></>:<p>{panelT(t.noOutage)}</p>)}
+      <Timeline data={data} world={world} variant={variant} minute={minute} setMinute={setMinute} t={t} lang={lang}/>
+      <div className={'rw-explain '+(outage?'danger':'ok')}><h3>{panelT(t.why)}</h3><p>{panelT(t.active)}: <b>{panelT(active.map(j=>maintenanceLabel(j,lang)).join(', ')||t.none)}</b></p>
+        {panelT(outage?<><p>{panelT(t.cause)}: <strong>{panelT(outage.witnessJobIds.map(jobName).join(' + ')||t.unknown)}</strong></p><p>{panelT(t.outage)}: +{panelT(outage.startMin)}–{panelT(outage.endMin)} {panelT(t.min)}</p></>:<p>{panelT(t.noOutage)}</p>)}
       </div>
       <h3>{panelT(t.routes)}</h3><div className="rw-routes">{panelT(topology.paths.map(p=>{const affected=p.resourceIds.filter(r=>failureResources.has(r));return <div key={p.id} className={affected.length?'rw-route bad':'rw-route good'}>
         <span className="rw-route-mark">{panelT(affected.length?'×':'✓')}</span><div><b>{panelT(p.name)}</b><small>{panelT(t.reason)}: {panelT(p.resourceIds.join(', '))}</small></div><strong>{panelT(affected.length?t.failed:t.healthy)}</strong>
       </div>}))}</div>
     </section>
     <section className="rw-card"><h3>{panelT(t.insight)}</h3>
-      {panelT(proposal?<div className="rw-recommend"><div><strong>{panelT(proposal.jobId)} · {panelT(shiftJob?.issueKey)}</strong><p>{panelT(t.oldStart)}: +{panelT(proposal.oldStartMin)} {panelT(t.min)} → {panelT(t.newStart)}: +{panelT(proposal.newStartMin)} {panelT(t.min)}</p></div><div><small>{panelT(t.cost)}</small><b><Money value={proposal.delayCost} currency={data.currency} lang={lang} t={t}/></b></div></div>:<p>{panelT(status==='SAFE_IN_MODEL'?t.noChange:t.noPlan)}</p>)}
+      {panelT(proposal?<div className="rw-recommend"><div><strong>{jobName(proposal.jobId)} · {panelT(shiftJob?.issueKey)}</strong><p>{panelT(t.oldStart)}: +{panelT(proposal.oldStartMin)} {panelT(t.min)} → {panelT(t.newStart)}: +{panelT(proposal.newStartMin)} {panelT(t.min)}</p></div><div><small>{panelT(t.cost)}</small><b><Money value={proposal.delayCost} currency={data.currency} lang={lang} t={t}/></b></div></div>:<p>{panelT(status==='SAFE_IN_MODEL'?t.noChange:t.noPlan)}</p>)}
       {panelT(data.question?<div className="rw-evidence"><h4>{panelT(t.question)}</h4><p>{panelT(lang==='tr'&&data.question.evidenceId==='E-001'?'A ve C rotaları etkilenen fiziksel segmentleri paylaşıyor mu?':data.question.question)}</p><b>{panelT(t.verifyCost)}: <Money value={data.question.verificationCost} currency={data.currency} lang={lang} t={t}/></b></div>:<p>{panelT(t.evidenceNone)}</p>)}
     </section>
     <details className="rw-card rw-assumptions"><summary>{panelT(t.assumptions)}</summary><ul>{panelT(data.evidence.map(e=><li key={e.id}>{panelT(e.title)}: {panelT(lang==='tr'&&e.status==='STALE'?t.stale:e.status)} · {panelT(e.observedAt??t.unknown)}</li>))}{panelT(data.warnings.map((w,i)=><li key={i}>{panelT(w)}</li>))}</ul></details>

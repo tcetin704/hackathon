@@ -4,3 +4,4 @@
 .dt-presets{background:#f2f7fb;border:1px solid #dce5ee;border-radius:8px;padding:10px;display:grid;gap:7px;margin:12px 0;font-size:12px}
 .dt-presets>div{display:flex;gap:6px;flex-wrap:wrap}.dt-presets button[aria-pressed=true]{background:#1765c1;color:#fff}.dt-presets small,.dt-window small{font-size:11px;color:#596b80;line-height:1.5}
 .dt-window{display:grid;gap:6px;padding:12px;margin:9px 0;border:1px solid #dce5ee;border-radius:8px;font-size:12px}.dt-window label{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:600}.dt-window input{width:100px;padding:7px;border:1px solid #b8c9d9;border-radius:6px}.dt-window span{color:#172b4d}
+.dt-advanced summary{font-weight:600;color:#1765c1;cursor:pointer;font-size:12px;padding:8px 0}

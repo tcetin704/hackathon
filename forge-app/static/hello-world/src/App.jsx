@@ -115,7 +115,7 @@ function App() {
         ].map(([id,title])=><button key={id} type="button" aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}>{panelT(title)}</button>))}
       </nav>
       <div hidden={tab!=='overview'}>
-        <DemoWorkspace siteMode={siteMode} lang={lang} revisionSignal={workspaceRevision} onNavigateActions={()=>setTab('actions')}
+        <DemoWorkspace siteMode={siteMode} lang={lang} revisionSignal={workspaceRevision} onNavigateActions={()=>setTab('actions')} onNavigateValidation={()=>setTab('validation')}
           disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}/>
       </div>
       <div hidden={tab!=='planner'}>

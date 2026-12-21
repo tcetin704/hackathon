@@ -704,5 +704,16 @@ export default {
   "Scenario analysis": "Senaryo analizi",
   "Route A": "Rota A",
   "Route B": "Rota B",
-  "Route C": "Rota C"
+  "Route C": "Rota C",
+  "Service edge": "Hizmet giriş cihazı",
+  "Core gateway": "Çekirdek ağ geçidi",
+  "Aggregation A": "A toplama cihazı",
+  "Aggregation B": "B toplama cihazı",
+  "Aggregation C": "C toplama cihazı",
+  "Save the analysis on the current Jira issue.": "Analizi mevcut Jira biletine yorum olarak ekle.",
+  "Preview the old and new maintenance times before applying.": "Uygulamadan önce eski ve yeni bakım saatlerini incele.",
+  "Connect the related maintenance ticket to this issue.": "İlgili bakım biletini bu bilete bağla.",
+  "Create a verification request for missing physical-route evidence.": "Eksik fiziksel rota kanıtı için doğrulama talebi oluştur.",
+  "Publish a risk report under the configured Confluence report page.": "Risk raporunu yapılandırılan Confluence rapor sayfasının altında yayımla.",
+  "Read the configured inventory schema and object type.": "Yapılandırılan envanter şemasını ve nesne türünü oku."
 };
