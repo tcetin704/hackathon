@@ -1,3 +1,4 @@
+import {createBoundIssueReader} from './site-demo-property-reader.js';
 import {isOriginalDemoSite,isSupportedCloudSite} from './site-integration-mode.mjs';
 import api, { route } from '@forge/api';
 import { kvs } from '@forge/kvs';
@@ -16,6 +17,7 @@ async function getJson(url, product = 'jira') {
   if (!res.ok) throw new Error('Product read failed.');
   return res.json();
 }
+const readBoundIssue=createBoundIssueReader(getJson);
 async function checkAdmin() {
   const result = await getJson(route`/rest/api/3/mypermissions?permissions=ADMINISTER`);
   return result?.permissions?.ADMINISTER?.havePermission === true;
@@ -29,13 +31,12 @@ const handlers = createSiteConfigHandlers({
   },
   preview: (config,issueKey) => previewConfiguredMaintenance(config,issueKey,{
     demoInput, analyze:analyzeMaintenance,
-    readIssue:(key,fieldIds) => getJson(route`/rest/api/3/issue/${key}?fields=${fieldIds.join(',')}`)
+    readIssue:readBoundIssue
   }),
   diagnose: config => diagnoseSiteBindings(config, {
     readFields: () => getJson(route`/rest/api/3/field`),
     readIssue: (key, fieldIds) => {
-      const fields = ['project', 'labels', ...fieldIds].join(',');
-      return getJson(route`/rest/api/3/issue/${key}?fields=${fields}`);
+      return readBoundIssue(key,['project','labels',...fieldIds]);
     },
     readRequestType: b => getJson(route`/rest/servicedeskapi/servicedesk/${b.serviceDeskId}/requesttype/${b.requestTypeId}`),
     readRequestFields: b => getJson(route`/rest/servicedeskapi/servicedesk/${b.serviceDeskId}/requesttype/${b.requestTypeId}/field`),
