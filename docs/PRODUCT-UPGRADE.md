@@ -23,3 +23,16 @@ CutWitness is preventive maintenance decision support: it detects physical-risk 
 `node forge-app/scripts/custom-planner-regression.mjs`
 `node forge-app/scripts/judge-experience-regression.mjs`
 `node forge-app/scripts/digital-twin-regression.mjs`
+
+## Illustrative cost (custom planner only)
+USD default: 4 staff × USD 75/hour assumed loaded labor cost = USD 5/min of incremental paid waiting. 30-minute shift = USD 150. The rate is editable per job, including zero. U.S. BLS May 2025 median network/system administrator wage is USD 47.66/hour; general private-industry compensation figures for September 2026 are USD 47.39 total per USD 33.17 wage (not occupation-specific). The USD 75/hour rate is a rounded illustrative planning input, not a published occupation-specific loaded rate, real customer contract, downtime cost, or observed saving. 
+- https://www.bls.gov/ooh/computer-and-information-technology/network-and-computer-systems-administrators.htm
+- https://www.bls.gov/charts/employer-costs-for-employee-compensation/costs-per-hour.htm
+Existing Jira/Quick Demo TRY costs remain separate synthetic model inputs; no currency conversion of saved Jira data.
+
+## Modeled economic exposure (custom planner)
+The editable outage rate defaults to USD 5,000/min as a hypothetical critical-service example, not an industry average or an estimate for a named operator. Current and proposed full-outage minutes are multiplied by that rate; gross difference minus additional delay cost is the potential net modeled benefit. The 30 → 0-minute example shows USD 150,000 current exposure, USD 0 proposed exposure, USD 150 extra waiting cost, USD 149,850 modeled net benefit. No benefit is displayed without a verified plan; a negative benefit is possible. Capacity shortfalls, outage probabilities, recovery effects, actual contractual penalties and actual ROI are not monetized here.
+Industry context: Uptime Institute Global Data Center Survey 2025, Fig. 11 (n=94), 37% USD 100k–1m, 20% over USD 1m; reported total incident costs, not a per-minute rate. https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/2025.Annual.Survey.Report.pdf?version=0#page=19
+
+## Readability
+Network replay uses a left-to-right layered graph with explicit source/destination and shared physical group tags. Dense arbitrary graphs may still contain crossing links; the graph scrolls instead of shrinking labels indefinitely. Timeline labels wrap and show a time scale; device/link/job editors are collapsible and adding an item opens its section. The NetBox/SLA screen uses friendly resource labels and three one-click comparison cases (overlap, high demand, unexpected cable fault), with optional file import and contract-credit details. Existing SLA credit calculator remains an illustrative TRY model, separate from USD outage exposure.

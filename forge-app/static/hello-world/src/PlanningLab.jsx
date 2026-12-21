@@ -105,6 +105,7 @@ function Replay({ result, Topology }) {
 
 export default function PlanningLab({ disabled, Topology }) {
   const lang=useContext(PanelLanguageContext);
+  const tr=lang==='tr',t=(en,tt)=>tr?tt:en;
   const panelT=usePanelTranslation();
   // React 16 does not batch asynchronous file reads. Publish both fields atomically.
   const [source, setSource] = useState(null);
@@ -117,13 +118,20 @@ export default function PlanningLab({ disabled, Topology }) {
   const [optimization,setOptimization]=useState(null);
   const [reading, setReading] = useState(false);
   const inventory = snapshot || demo.snapshot;
-  const nodes = inventory.nodes.map(n => [n.id, n.name]);
-  const choices = [...inventory.links.map(l => ['link:' + l.id, l.id + ' · ' + l.from + ' ↔ ' + l.to]),
-    ...[...new Set(inventory.links.flatMap(l => l.resourceIds))].map(r => [r, 'Shared risk · ' + r])];
+  const demoNames={'nb-device-1':'Hizmet giriş noktası','nb-device-2':'A rotası yönlendiricisi','nb-device-3':'B rotası yönlendiricisi','nb-device-4':'C rotası yönlendiricisi','nb-device-5':'Merkez ağ geçidi'};
+  const name=id=>!snapshot&&tr&&demoNames[id]?demoNames[id]:inventory.nodes.find(n=>n.id===id)?.name??id;
+  const nodes = inventory.nodes.map(n => [n.id, name(n.id)]);
+  const choices = [...inventory.links.map((l,i) => ['link:' + l.id, t('Connection ','Bağlantı ')+(i+1)+' · '+name(l.from)+' ↔ '+name(l.to)]),
+    ...[...new Set(inventory.links.flatMap(l => l.resourceIds))].map(r => [r,!snapshot&&/^R-[ABC]$/.test(r)?t('Route '+r.slice(2)+' physical resource',r.slice(2)+' rotasının fiziksel kaynağı'):t('Shared physical resource · ','Ortak fiziksel kaynak · ')+r])];
   function clear() {setResult(null);setError('');setOptimization(null);}
   function update(key, value) {clear();setSettings({...settings, [key]: value});}
   function choose(key, value) {clear();setSelection({...selection, [key]: value, attested: false});}
   function reset() {clear();setSource(null);setSettings(defaults);}
+  function loadCase(kind){
+    const next={...defaults,...(kind==='capacity'?{demand:15000}:kind==='fault'?{failure:'link:nb-cable-4',failureStart:45,failureDuration:30}:{})};
+    clear();setSource(null);setSettings(next);
+    try {setResult(comparePlans(demo,next));} catch(err){setError(err.message||'Unable to compare plans.');}
+  }
   async function loadFile(e) {
     const file = e.target.files[0];
     e.target.value = '';
@@ -155,14 +163,18 @@ export default function PlanningLab({ disabled, Topology }) {
   const field = (key, title, max, min = 0) => <NumberField title={panelT(title)} value={settings[key]} min={min} max={max}
     change={v => update(key, v)}/>;
   return <section className="panel cw-advanced rg-lab">
-    <h2>{panelT("Maintenance planner")}</h2>
+    <section className="pu-hero"><div><h2>{t('Compare maintenance alternatives','Bakım alternatiflerini karşılaştır')}</h2><p>{t('Try a ready example or optionally load your own inventory.','Hazır bir vakayı deneyin veya isterseniz kendi envanterinizi yükleyin.')}</p></div></section>
     <p>{panelT("Compare three schedules over four hours. Times are minutes from the start of the simulation.")}</p>
     <form onSubmit={run}><fieldset disabled={disabled || reading}>
+      <h3>{t('Choose a ready case','Hazır bir vaka seçin')}</h3><div className="pu-presets">{[['overlap',t('Overlapping maintenance','Çakışan bakımlar'),t('Compare original and delayed work','Mevcut plan ve ertelemeleri karşılaştır')],['capacity',t('High traffic','Yüksek trafik'),t('15,000 Mbps demand','15.000 Mbps trafik talebi')],['fault',t('Unexpected cable fault','Beklenmedik kablo arızası'),t('An extra failure during maintenance','Bakım sırasında ek bağlantı arızası')]].map(([id,title,desc])=><button key={id} type="button" onClick={()=>loadCase(id)}><b>{title}</b><small>{desc}</small><small>{t('Load and compare','Yükle ve karşılaştır')}</small></button>)}</div>
+      <p>{t('No file or setup is required. Selecting a ready case replaces any currently loaded local inventory.','Dosya veya kurulum gerekmez. Hazır vaka seçmek mevcut yerel envanterin yerine örneği yükler.')}</p>
       <div className="rg-source">
         <strong>{panelT(snapshot ? 'NetBox export' : 'Synthetic demo')} · {panelT(inventory.nodes.length)}{panelT(" devices · ")}{panelT(inventory.links.length)}{panelT(" cables")}</strong>
         {panelT(snapshot && <p>{panelT("Captured ")}{panelT(snapshot.capturedAt)} · {panelT(snapshot.sourceComplete ? 'All records supported' : 'Some records unsupported')}</p>)}
+        <details><summary>{t('Optional: load your own NetBox inventory','İsteğe bağlı: kendi NetBox envanterini yükle')}</summary>
+        <p>{t('NetBox is a network inventory system. If you have no inventory file, use the ready cases above.','NetBox ağ cihazlarının ve bağlantılarının kayıtlı olduğu bir envanter sistemidir. Dosyanız yoksa yukarıdaki hazır vakaları kullanın.')}</p>
         <label>{panelT("Open local NetBox export")}<input type="file" accept=".json" onChange={loadFile}/></label>
-        <p>{panelT("Run netbox-export.mjs locally. Files stay in this browser. Never enter an API token here.")}</p>
+        <p>{panelT("Run netbox-export.mjs locally. Files stay in this browser. Never enter an API token here.")}</p></details>
       </div>
       {panelT(snapshot && <>
         <div className="cw-controls">{panelT(['from','to'].map(k => <Pick key={k} title={panelT(k === 'from' ? 'Source' : 'Destination')}
@@ -170,9 +182,10 @@ export default function PlanningLab({ disabled, Topology }) {
         <label className="rg-check"><input type="checkbox" checked={selection.attested}
           onChange={e => {clear();setSelection({...selection,attested:e.target.checked});}}/>{panelT("I have reviewed coverage of all routes and shared risks for this service.")}</label>
       </>)}
+      <h3>{t('Traffic and link bandwidth','Trafik ve bağlantı kapasitesi')}</h3><p>{t('Demand is the amount of traffic that must reach the destination. Link capacity sets the assumed maximum for each cable.','Talep, hedefe ulaşması gereken trafik miktarıdır. Bağlantı kapasitesi, her kablonun varsayılan taşıma sınırıdır.')}</p>
       <div className="cw-controls">{panelT(field('demand','Demand (Mbps)',1000000,1))}
         {panelT(field('perLink','Assumed Mbps per cable',1000000,1))}</div>
-      <h3>{panelT("What-if schedules")}</h3>
+      <h3>{panelT("What-if schedules")}</h3><div className="pu-flow"><span>{t('Original: current times','Mevcut: başlangıç saatleri')}</span><span>{t('Plan A: your first alternative','Plan A: ilk alternatif')}</span><span>{t('Plan B: your second alternative or optimized plan','Plan B: ikinci alternatif veya optimizasyon')}</span></div>
       <p>{panelT("Each job lasts 60 minutes. Choose how long to postpone it in each plan.")}</p>
       {panelT([0,1,2].map(i => <div className="cw-controls rg-job" key={i}>
         {panelT(snapshot ? <Pick title={panelT('J10' + (i+1) + ' · starts +' + [0,30,45][i] + ' min')} options={choices}
@@ -183,12 +196,12 @@ export default function PlanningLab({ disabled, Topology }) {
           options={[0,15,30,45,60,75,90].map(n => [n,'+' + n + ' min'])}
           change={v => update(k, settings[k].map((d,idx) => idx === i ? Number(v) : d))}/>))}
       </div>))}
-      <div className="cw-controls"><Pick title={panelT("Additional fault across all plans")} value={settings.failure}
+      <details><summary>{t('Optional: simulate an extra connection failure','İsteğe bağlı: ek bağlantı arızasını simüle et')}</summary><p>{t('Choose a cable or physical resource that fails unexpectedly. The same extra fault is used for all three plans.','Beklenmedik şekilde devre dışı kalacak bağlantıyı veya fiziksel kaynağı seçin. Bu ek arıza üç plana da aynı şekilde uygulanır.')}</p><div className="cw-controls"><Pick title={panelT("Additional fault across all plans")} value={settings.failure}
         empty="No additional fault" options={choices} change={v => update('failure', v)}/>
         {panelT(settings.failure && <>{panelT(field('failureStart','From minute',239))}
           {panelT(field('failureDuration','Duration (min)',240 - settings.failureStart,1))}</>)}
       </div>
-      <details><summary>{panelT("SLA assumptions · illustrative TRY values")}</summary>
+      </details><details><summary>{t('Optional: service agreement (SLA) compensation','İsteğe bağlı: hizmet sözleşmesi (SLA) tazminatı')}</summary><p>{t('SLA is a service-level agreement. These illustrative TRY fields only estimate contractual credits for downtime beyond the allowed minutes, not total incident cost. The customer number is used for customer-minutes; it does not multiply the credit.','SLA, hizmet seviyesi sözleşmesidir. Bu örnek TL alanları izin verilen süreyi aşan kesintiler için sözleşmesel tazminatı tahmin eder; toplam kesinti maliyeti değildir. Müşteri sayısı müşteri-dakika hesabında kullanılır, tazminatı çarpmaz.')}</p>
         <div className="cw-controls">{panelT(field('allowance','Remaining allowance (min)',100000))}
           {panelT(field('rate','TRY per excess minute',10000000))}{panelT(field('cap','Remaining credit cap (TRY)',1000000000))}
           {panelT(field('customers','Service customers',10000000,1))}</div>
