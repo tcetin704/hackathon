@@ -70,3 +70,13 @@ test('unconfirmed older request remains visible without retry',async()=>{
   assert.equal((await f.svc.status(scope,rows)).status,'UNCONFIRMED');
   await f.svc.start(scope,rows);assert.equal(f.events.length,1);
 });
+
+test('stored audit summary tolerates object key reordering but rejects value changes',async()=>{
+  const f=fixture();await f.svc.start(scope,rows);await f.svc.consume(f.events[0]);
+  const k=[...f.data.keys()].find(k=>k.endsWith(':outcome'));
+  const reorder=v=>Array.isArray(v)?v.map(reorder):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).reverse().map(([k,x])=>[k,reorder(x)])):v;
+  f.data.set(k,reorder(f.data.get(k)));
+  assert.equal((await f.svc.status(scope,rows)).status,'COMPLETED');
+  f.data.get(k).summary.scenarios[0].latestMin=999;
+  await assert.rejects(f.svc.status(scope,rows));
+});
