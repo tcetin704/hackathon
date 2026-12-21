@@ -1,3 +1,4 @@
+import {createBoundIssueReader} from './site-demo-property-reader.js';
 import api,{route,getAppContext} from '@forge/api';
 import {requireLegacyDemo} from './site-integration-mode-resolver.js';
 import {createVerificationLinkStore} from './site-config-verification-links.mjs';
@@ -15,7 +16,7 @@ async function get(path){
   if(!res.ok)throw Error('Jira access unavailable');
   return res.json();
 }
-const readIssue=(key,fields)=>get(route`/rest/api/3/issue/${key}?fields=${fields.join(',')}`);
+const readIssue=createBoundIssueReader(get);
 const run=createSiteAgentService({
   store:createSiteConfigStore(kvs),
   checkAdmin:async()=> (await get(route`/rest/api/3/mypermissions?permissions=ADMINISTER`))
