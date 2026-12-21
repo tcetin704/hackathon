@@ -1,7 +1,9 @@
+import {usePanelTranslation} from './PanelLanguage';
 import React, { useRef, useState } from 'react';
 import { invoke } from '@forge/bridge';
 
 export default function SaveAnalysisComment({ analysis }) {
+  const panelT=usePanelTranslation();
   const [confirmed, setConfirmed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(null);
@@ -44,20 +46,17 @@ export default function SaveAnalysisComment({ analysis }) {
 
   return (
     <section className="panel">
-      <h2>Save analysis report</h2>
+      <h2>{panelT("Save analysis report")}</h2>
 
       <p>
-        <strong>Target issue:</strong> {analysis.issueKey}
+        <strong>{panelT("Target issue:")}</strong> {panelT(analysis.issueKey)}
       </p>
 
       <p>
-        <strong>Risk status:</strong> {analysis.result.status}
+        <strong>{panelT("Risk status:")}</strong> {panelT(analysis.result.status)}
       </p>
 
-      <p className="notice">
-        The report will be added as a Jira comment.
-        This does not approve maintenance.
-      </p>
+      <p className="notice">{panelT("The report will be added as a Jira comment. This does not approve maintenance.")}</p>
 
       <label>
         <input
@@ -68,31 +67,28 @@ export default function SaveAnalysisComment({ analysis }) {
             setConfirmed(event.target.checked)
           }
         />
-        {' '}
-        I confirm saving this analysis to Jira.
-      </label>
+        {panelT(' ')}{panelT("I confirm saving this analysis to Jira.")}</label>
 
       <div className="analysis-actions">
         <button
           onClick={saveReport}
           disabled={!confirmed || saving || !!saved || !!error}
         >
-          {saving ? 'Saving...' : 'Save analysis to Jira'}
+          {panelT(saving ? 'Saving...' : 'Save analysis to Jira')}
         </button>
       </div>
 
-      {saved && (
-        <p className="schedule-success" role="status">
-          Analysis saved to {saved.issueKey}.
-          {saved.commentId && ` Comment ID: ${saved.commentId}`}
+      {panelT(saved && (
+        <p className="schedule-success" role="status">{panelT("Analysis saved to ")}{panelT(saved.issueKey)}.
+          {panelT(saved.commentId && ` Comment ID: ${saved.commentId}`)}
         </p>
-      )}
+      ))}
 
-      {error && (
+      {panelT(error && (
         <p className="warning" role="alert">
-          {error}
+          {panelT(error)}
         </p>
-      )}
+      ))}
     </section>
   );
 }

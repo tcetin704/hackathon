@@ -1,3 +1,4 @@
+import {usePanelTranslation} from './PanelLanguage';
 import React, { useRef, useState } from 'react';
 import { invoke } from '@forge/bridge';
 
@@ -7,6 +8,7 @@ export default function CreateConflictLink({
   onBusyChange,
   disabled
 }) {
+  const panelT=usePanelTranslation();
   const proposals = analysis.conflictLinkProposals ?? [];
 
   const [selectedKey, setSelectedKey] = useState('');
@@ -66,26 +68,18 @@ export default function CreateConflictLink({
 
   return (
     <section className="panel">
-      <h2>Related maintenance conflicts</h2>
+      <h2>{panelT("Related maintenance conflicts")}</h2>
 
-      <p>
-        Current issue: <strong>{analysis.issueKey}</strong>
+      <p>{panelT("Current issue: ")}<strong>{panelT(analysis.issueKey)}</strong>
       </p>
 
-      {proposals.length === 0 ? (
-        <p>
-          No related outage witnesses in the current model.
-        </p>
+      {panelT(proposals.length === 0 ? (
+        <p>{panelT("No related outage witnesses in the current model.")}</p>
       ) : (
         <>
-          <p>
-            Select a maintenance issue that appears in an
-            outage witness together with this issue.
-          </p>
+          <p>{panelT("Select a maintenance issue that appears in an outage witness together with this issue.")}</p>
 
-          <label>
-            Related issue
-            <select
+          <label>{panelT("Related issue")}<select
               value={selectedKey}
               disabled={disabled || saving || !!error}
               onChange={event => {
@@ -93,50 +87,42 @@ export default function CreateConflictLink({
                 setConfirmed(false);
               }}
             >
-              <option value="">
-                Select maintenance issue
-              </option>
+              <option value="">{panelT("Select maintenance issue")}</option>
 
-              {proposals.map(item => (
+              {panelT(proposals.map(item => (
                 <option
                   key={item.targetIssueKey}
                   value={item.targetIssueKey}
                 >
-                  {item.targetIssueKey} / {item.targetJobId}
+                  {panelT(item.targetIssueKey)} / {panelT(item.targetJobId)}
                 </option>
-              ))}
+              )))}
             </select>
           </label>
 
-          {selected && (
+          {panelT(selected && (
             <div className="panel">
-              <h3>Outage witness evidence</h3>
+              <h3>{panelT("Outage witness evidence")}</h3>
 
-              {selected.witnesses.map((witness, index) => (
+              {panelT(selected.witnesses.map((witness, index) => (
                 <div key={index}>
                   <p>
-                    <strong>Scenario:</strong>{' '}
-                    {witness.scenarioId}
+                    <strong>{panelT("Scenario:")}</strong>{panelT(' ')}
+                    {panelT(witness.scenarioId)}
                   </p>
 
-                  <p>
-                    Minute {witness.startMin}–
-                    {witness.endMin}
+                  <p>{panelT("Minute ")}{panelT(witness.startMin)}–
+                    {panelT(witness.endMin)}
                   </p>
 
-                  <p>
-                    Witness: {witness.witnessJobIds.join(', ')}
+                  <p>{panelT("Witness: ")}{panelT(witness.witnessJobIds.join(', '))}
                   </p>
                 </div>
-              ))}
+              )))}
             </div>
-          )}
+          ))}
 
-          <p className="notice">
-            This creates a Jira "relates to" link.
-            It does not prove that two jobs alone cause
-            an outage or approve maintenance.
-          </p>
+          <p className="notice">{panelT("This creates a Jira \"relates to\" link. It does not prove that two jobs alone cause an outage or approve maintenance.")}</p>
 
           <label>
             <input
@@ -149,8 +135,7 @@ export default function CreateConflictLink({
                 setConfirmed(event.target.checked)
               }
             />
-            {' '}I confirm creating this Jira issue link.
-          </label>
+            {panelT(' ')}{panelT("I confirm creating this Jira issue link.")}</label>
 
           <div className="analysis-actions">
             <button
@@ -163,19 +148,19 @@ export default function CreateConflictLink({
                 !!error
               }
             >
-              {saving
+              {panelT(saving
                 ? 'Creating Jira link...'
-                : 'Link maintenance issues'}
+                : 'Link maintenance issues')}
             </button>
           </div>
         </>
-      )}
+      ))}
 
-      {error && (
+      {panelT(error && (
         <p className="warning" role="alert">
-          {error}
+          {panelT(error)}
         </p>
-      )}
+      ))}
     </section>
   );
 }

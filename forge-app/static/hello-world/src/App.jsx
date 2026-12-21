@@ -1,3 +1,4 @@
+import {PanelLanguageContext,translatePanelText} from './PanelLanguage';
 import QuickJiraActions from './QuickJiraActions';
 import BenchmarkSummary from './BenchmarkSummary';
 import RiskWorkspace from './RiskWorkspace';
@@ -24,6 +25,7 @@ import './App.css';
 function App() {
   const [tab,setTab]=useState('overview');
   const [lang,setLang]=useState('en');
+  const panelT=value=>translatePanelText(value,lang);
   const [workspaceRevision,setWorkspaceRevision]=useState(0);
   const invalidateWorkspace=()=>setWorkspaceRevision(n=>n+1);
   const [siteMode,setSiteMode]=useState('LOADING');
@@ -98,19 +100,19 @@ function App() {
   const result = response?.ok ? response.result : null;
 
   return (
-    <main className="dashboard">
+    <PanelLanguageContext.Provider value={lang}><main className="dashboard">
       <header className="rw-header">
-        <div className="rw-brand"><span className="rw-logo" aria-hidden="true"><i/><i/><i/></span><div><h1>CutWitness <span>+ RouteGuard</span></h1><p>{lang==='tr'?'Ağ bakım planlama':'Network maintenance planning'}</p></div></div>
-        <div className="rw-language" role="group" aria-label="Language"><button type="button" aria-pressed={lang==='en'} onClick={()=>setLang('en')}>EN</button><button type="button" aria-pressed={lang==='tr'} onClick={()=>setLang('tr')}>TR</button></div>
+        <div className="rw-brand"><span className="rw-logo" aria-hidden="true"><i/><i/><i/></span><div><h1>CutWitness <span>+ RouteGuard</span></h1><p>{panelT(lang==='tr'?'Ağ bakım planlama':'Network maintenance planning')}</p></div></div>
+        <div className="rw-language" role="group" aria-label={panelT("Language")}><button type="button" aria-pressed={lang==='en'} onClick={()=>setLang('en')}>EN</button><button type="button" aria-pressed={lang==='tr'} onClick={()=>setLang('tr')}>TR</button></div>
       </header>
-      <nav className="rw-nav" aria-label={lang==='tr'?'Çalışma alanı':'Workspace'}>
-        {[
+      <nav className="rw-nav" aria-label={panelT(lang==='tr'?'Çalışma alanı':'Workspace')}>
+        {panelT([
           ['overview',lang==='tr'?'Risk özeti':'Risk overview'],
           ['planner',lang==='tr'?'Planlayıcı':'Planner'],
           ['actions',lang==='tr'?'Jira işlemleri':'Jira actions'],
           ['technical',lang==='tr'?'Teknik detaylar':'Technical details'],
           ['validation',lang==='tr'?'Test sonuçları':'Validation']
-        ].map(([id,title])=><button key={id} type="button" aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}>{title}</button>)}
+        ].map(([id,title])=><button key={id} type="button" aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}>{panelT(title)}</button>))}
       </nav>
       <div hidden={tab!=='overview'}>
         <RiskWorkspace siteMode={siteMode} lang={lang} revisionSignal={workspaceRevision} onNavigateActions={()=>setTab('actions')}
@@ -127,159 +129,139 @@ function App() {
       </div>
       <div hidden={tab!=='validation'}><BenchmarkSummary lang={lang}/></div>
       <div hidden={tab!=='technical'}>
-      <p className="notice">
-        Jira analysis uses demo issues and synthetic topology. The planner uses sample data
-        or a manual NetBox JSON import without automatic sync. SAFE_IN_MODEL does
-        not guarantee live network safety or approve maintenance.
-      </p>
+      <p className="notice">{panelT("Jira analysis uses demo issues and synthetic topology. The planner uses sample data or a manual NetBox JSON import without automatic sync. SAFE_IN_MODEL does not guarantee live network safety or approve maintenance.")}</p>
       <div className="analysis-actions">
-        <button onClick={() => runAnalysis('v1')} disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}>
-          V1 — Route analysis
-        </button>
+        <button onClick={() => runAnalysis('v1')} disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}>{panelT("V1 — Route analysis")}</button>
 
-        <button onClick={() => runAnalysis('v2')} disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}>
-          V2 — Graph analysis
-        </button>
+        <button onClick={() => runAnalysis('v2')} disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}>{panelT("V2 — Graph analysis")}</button>
 
-        <button onClick={() => runAnalysis('v3')} disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}>
-          V3 — Verification decision
-        </button>
+        <button onClick={() => runAnalysis('v3')} disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}>{panelT("V3 — Verification decision")}</button>
 
         <button
           onClick={() => runAnalysis('v4')}
           disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}
-        >
-          V4 — Schedule optimization
-        </button>
+        >{panelT("V4 — Schedule optimization")}</button>
 
-        {siteMode==='LEGACY_DEMO' && <button
+        {panelT(siteMode==='LEGACY_DEMO' && <button
           onClick={() => runAnalysis('jira')}
           disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}
-        >
-          Analyze Jira maintenance
-        </button>}
-        {siteMode==='CONFIGURED' && <p className="notice">Use Site setup for configured analysis and confirmed trial actions.</p>}
-        {siteMode==='SETUP_REQUIRED' && <p className="notice">Configure this demo site's bindings before using Jira maintenance analysis.</p>}
-        {siteMode==='UNAVAILABLE' && <p className="warning">Site identity unavailable. Site-specific integrations cannot be selected. <button onClick={refreshSiteMode}>Retry</button></p>}
+        >{panelT("Analyze Jira maintenance")}</button>)}
+        {panelT(siteMode==='CONFIGURED' && <p className="notice">{panelT("Use Site setup for configured analysis and confirmed trial actions.")}</p>)}
+        {panelT(siteMode==='SETUP_REQUIRED' && <p className="notice">{panelT("Configure this demo site's bindings before using Jira maintenance analysis.")}</p>)}
+        {panelT(siteMode==='UNAVAILABLE' && <p className="warning">{panelT("Site identity unavailable. Site-specific integrations cannot be selected. ")}<button onClick={refreshSiteMode}>{panelT("Retry")}</button></p>)}
       </div>
 
-{loading && <p>Analyzing...</p>}
+{panelT(loading && <p>{panelT("Analyzing...")}</p>)}
 
-      {error && <p className="warning" role="alert">{error}</p>}
+      {panelT(error && <p className="warning" role="alert">{panelT(error)}</p>)}
 
-      {response?.ok === false && (
+      {panelT(response?.ok === false && (
         <p className="warning" role="alert">
-          {response.error.code}: {response.error.message}
+          {panelT(response.error.code)}: {panelT(response.error.message)}
         </p>
-      )}
-      {response?.ok && response.result && response.input && (
+      ))}
+      {panelT(response?.ok && response.result && response.input && (
         <GraphTopology
           graph={graphDemoInput}
           input={response.input}
         />
-      )}
-      {response?.ok && response.report && (
+      ))}
+      {panelT(response?.ok && response.report && (
         <VerificationDecision report={response.report} />
-      )}
-      {response?.ok && response.optimized && (
+      ))}
+      {panelT(response?.ok && response.optimized && (
         <ScheduleOptimization
           initial={response.initial}
           optimized={response.optimized}
         />
-      )}
-      {siteMode==='LEGACY_DEMO' && response?.ok && response.source === 'JIRA_DEMO' && (
+      ))}
+      {panelT(siteMode==='LEGACY_DEMO' && response?.ok && response.source === 'JIRA_DEMO' && (
         <section className="panel">
-          <h2>Jira maintenance analysis</h2>
+          <h2>{panelT("Jira maintenance analysis")}</h2>
 
           <p className="schedule-success">
-            <strong>Live Jira maintenance data</strong>
+            <strong>{panelT("Live Jira maintenance data")}</strong>
           </p>
 
-          <p>Horizon: {response.horizonStart}</p>
+          <p>{panelT("Horizon: ")}{panelT(response.horizonStart)}</p>
 
           <div className="decision-table-wrap">
             <table className="decision-table">
               <thead>
                 <tr>
-                  <th>Jira issue</th>
-                  <th>Job</th>
-                  <th>Start</th>
-                  <th>Duration</th>
-                  <th>Resources</th>
+                  <th>{panelT("Jira issue")}</th>
+                  <th>{panelT("Job")}</th>
+                  <th>{panelT("Start")}</th>
+                  <th>{panelT("Duration")}</th>
+                  <th>{panelT("Resources")}</th>
                 </tr>
               </thead>
 
               <tbody>
-                {response.jiraJobs.map((job) => (
+                {panelT(response.jiraJobs.map((job) => (
                   <tr key={job.id}>
-                    <td>{job.issueKey}</td>
-                    <td>{job.id}</td>
-                    <td>{job.startMin} min</td>
-                    <td>{job.durationMin} min</td>
-                    <td>{job.affectedResourceIds.join(', ')}</td>
+                    <td>{panelT(job.issueKey)}</td>
+                    <td>{panelT(job.id)}</td>
+                    <td>{panelT(job.startMin)}{panelT(" min")}</td>
+                    <td>{panelT(job.durationMin)}{panelT(" min")}</td>
+                    <td>{panelT(job.affectedResourceIds.join(', '))}</td>
                   </tr>
-                ))}
+                )))}
               </tbody>
             </table>
           </div>
 
-          <p className="notice">
-            Maintenance records are read from Jira.
-            Network topology and evidence are synthetic.
-            No production safety guarantee.
-          </p>
+          <p className="notice">{panelT("Maintenance records are read from Jira. Network topology and evidence are synthetic. No production safety guarantee.")}</p>
         </section>
-      )}
-      {result && (
+      ))}
+      {panelT(result && (
         <>
           <section className="panel">
-            <h2>Analysis result</h2>
-            <strong>{result.status}</strong>
+            <h2>{panelT("Analysis result")}</h2>
+            <strong>{panelT(result.status)}</strong>
           </section>
 
-          {result.scenarioResults.map((scenario) => (
+          {panelT(result.scenarioResults.map((scenario) => (
             <section className="panel" key={scenario.scenarioId}>
-              <h2>{scenario.scenarioId}</h2>
-              <p className="metric">{scenario.outageMin} min outage</p>
+              <h2>{panelT(scenario.scenarioId)}</h2>
+              <p className="metric">{panelT(scenario.outageMin)}{panelT(" min outage")}</p>
 
-              {scenario.outages.map((outage, index) => (
+              {panelT(scenario.outages.map((outage, index) => (
                 <div className="outage" key={index}>
-                  <strong>
-                    Minute {outage.startMin} – {outage.endMin}
+                  <strong>{panelT("Minute ")}{panelT(outage.startMin)} – {panelT(outage.endMin)}
                   </strong>
-                  <p>Minimum witness: {outage.witnessJobIds.join(', ')}</p>
-                  <p>Failed paths: {outage.failedPathIds.join(', ')}</p>
+                  <p>{panelT("Minimum witness: ")}{panelT(outage.witnessJobIds.join(', '))}</p>
+                  <p>{panelT("Failed paths: ")}{panelT(outage.failedPathIds.join(', '))}</p>
                 </div>
-              ))}
+              )))}
             </section>
-          ))}
+          )))}
 
-          {result.shift && (
+          {panelT(result.shift && (
             <section className="panel">
-              <h2>Recommended maintenance change</h2>
-              <p>Job: {result.shift.jobId}</p>
-              <p>
-                Start: {result.shift.oldStartMin} → {result.shift.newStartMin}
+              <h2>{panelT("Recommended maintenance change")}</h2>
+              <p>{panelT("Job: ")}{panelT(result.shift.jobId)}</p>
+              <p>{panelT("Start: ")}{panelT(result.shift.oldStartMin)} → {panelT(result.shift.newStartMin)}
               </p>
-              <p>Delay: {result.shift.delayMin} minutes</p>
-              <p>Modeled cost: {result.shift.delayCost ?? 'Unknown'}</p>
+              <p>{panelT("Delay: ")}{panelT(result.shift.delayMin)}{panelT(" minutes")}</p>
+              <p>{panelT("Modeled cost: ")}{panelT(result.shift.delayCost ?? 'Unknown')}</p>
             </section>
-          )}
-
-          {result.question && (
-            <section className="panel">
-              <h2>Evidence: {result.question.evidenceId}</h2>
-              <p>{result.question.question}</p>
-              <p>Verification cost: {result.question.verificationCost ?? 'Unknown'}</p>
-            </section>
-          )}
-
-          {result.warnings.map((warning, index) => (
-            <p className="warning" key={index}>{warning}</p>
           ))}
+
+          {panelT(result.question && (
+            <section className="panel">
+              <h2>{panelT("Evidence: ")}{panelT(result.question.evidenceId)}</h2>
+              <p>{panelT(result.question.question)}</p>
+              <p>{panelT("Verification cost: ")}{panelT(result.question.verificationCost ?? 'Unknown')}</p>
+            </section>
+          ))}
+
+          {panelT(result.warnings.map((warning, index) => (
+            <p className="warning" key={index}>{panelT(warning)}</p>
+          )))}
         </>
-      )}
-      {response?.ok &&
+      ))}
+      {panelT(response?.ok &&
         siteMode==='LEGACY_DEMO' && response.source === 'JIRA_DEMO' &&
         response.scheduleProposal && (
           <ApplyScheduleProposal
@@ -293,30 +275,26 @@ function App() {
               invalidateWorkspace();
             }}
           />
-      )}
-      {response?.ok &&
+      ))}
+      {panelT(response?.ok &&
         siteMode==='LEGACY_DEMO' && response.source === 'JIRA_DEMO' &&
         response.analysisFingerprint && (
           <SaveAnalysisComment
             key={'comment-' + response.analysisFingerprint}
             analysis={response}
           />
-      )}
-      {scheduleUpdate && (
+      ))}
+      {panelT(scheduleUpdate && (
         <section className="panel">
-          <h2>Maintenance schedule updated</h2>
+          <h2>{panelT("Maintenance schedule updated")}</h2>
 
-          <p className="schedule-success" role="status">
-            Maintenance dates updated successfully in
-            {' '}{scheduleUpdate.issueKey}.
+          <p className="schedule-success" role="status">{panelT("Maintenance dates updated successfully in")}{panelT(' ')}{panelT(scheduleUpdate.issueKey)}.
           </p>
 
-          <p>
-            Run the analysis again to evaluate the new schedule.
-          </p>
+          <p>{panelT("Run the analysis again to evaluate the new schedule.")}</p>
         </section>
-      )}
-      {response?.ok &&
+      ))}
+      {panelT(response?.ok &&
         siteMode==='LEGACY_DEMO' && response.source === 'JIRA_DEMO' &&
         response.analysisFingerprint && (
           <CreateConflictLink
@@ -329,31 +307,29 @@ function App() {
               setLinkUpdate(data);
             }}
           />
-      )}
+      ))}
 
-      {linkUpdate && (
+      {panelT(linkUpdate && (
         <section className="panel">
-          <h2>Maintenance issues linked</h2>
+          <h2>{panelT("Maintenance issues linked")}</h2>
 
           <p className="schedule-success" role="status">
-            {linkUpdate.alreadyLinked
+            {panelT(linkUpdate.alreadyLinked
               ? 'These issues are already linked.'
-              : 'Jira issue link created successfully.'}
+              : 'Jira issue link created successfully.')}
           </p>
 
           <p>
-            {linkUpdate.issueKey} relates to{' '}
-            {linkUpdate.targetIssueKey}
+            {panelT(linkUpdate.issueKey)}{panelT(" relates to")}{panelT(' ')}
+            {panelT(linkUpdate.targetIssueKey)}
           </p>
 
-          <p>Link ID: {linkUpdate.linkId}</p>
+          <p>{panelT("Link ID: ")}{panelT(linkUpdate.linkId)}</p>
 
-          <p>
-            Run the analysis again before creating another link.
-          </p>
+          <p>{panelT("Run the analysis again before creating another link.")}</p>
         </section>
-      )}
-      {response?.ok &&
+      ))}
+      {panelT(response?.ok &&
         siteMode==='LEGACY_DEMO' && response.source === 'JIRA_DEMO' &&
         response.analysisFingerprint && (
           <CreateVerificationRequest
@@ -366,48 +342,40 @@ function App() {
               setVerificationUpdate(data);
             }}
           />
-      )}
+      ))}
 
-      {verificationUpdate && (
+      {panelT(verificationUpdate && (
         <section className="panel">
-          <h2>Evidence verification request</h2>
+          <h2>{panelT("Evidence verification request")}</h2>
 
           <p className="schedule-success" role="status">
-            {verificationUpdate.alreadyExists
+            {panelT(verificationUpdate.alreadyExists
               ? 'Existing verification request reused.'
-              : 'Verification request created successfully.'}
+              : 'Verification request created successfully.')}
           </p>
 
-          <p>
-            Request: {verificationUpdate.requestKey}
+          <p>{panelT("Request: ")}{panelT(verificationUpdate.requestKey)}
           </p>
 
-          <p>
-            Evidence: {verificationUpdate.evidenceId}
+          <p>{panelT("Evidence: ")}{panelT(verificationUpdate.evidenceId)}
           </p>
 
-          <p>
-            Source issue: {verificationUpdate.issueKey}
+          <p>{panelT("Source issue: ")}{panelT(verificationUpdate.issueKey)}
           </p>
 
-          <p>
-            Jira link: {verificationUpdate.linked
+          <p>{panelT("Jira link: ")}{panelT(verificationUpdate.linked
               ? 'Verified'
-              : 'Not verified'}
+              : 'Not verified')}
           </p>
 
-          {!verificationUpdate.linked && (
-            <p className="warning">
-              The request exists, but its Jira link could
-              not be verified. Run analysis again to retry
-              linking the existing request.
-            </p>
-          )}
+          {panelT(!verificationUpdate.linked && (
+            <p className="warning">{panelT("The request exists, but its Jira link could not be verified. Run analysis again to retry linking the existing request.")}</p>
+          ))}
 
-          <p>Run the analysis again to continue.</p>
+          <p>{panelT("Run the analysis again to continue.")}</p>
         </section>
-      )}
-      {response?.ok &&
+      ))}
+      {panelT(response?.ok &&
         siteMode==='LEGACY_DEMO' && response.source === 'JIRA_DEMO' &&
         response.analysisFingerprint && (
           <PublishConfluenceReport
@@ -416,21 +384,22 @@ function App() {
             disabled={scheduleSaving || linkSaving || verificationSaving}
             onBusyChange={setReportSaving}
           />
-      )}
-      {response?.ok &&
+      ))}
+      {panelT(response?.ok &&
         siteMode==='LEGACY_DEMO' && response.source === 'JIRA_DEMO' &&
         response.analysisFingerprint && (
           <CheckAssetsInventory
             key={response.analysisFingerprint}
             analysis={response}
           />
-        )}
-      {siteMode==='LEGACY_DEMO' && <AnalysisHistory analysis={response} />}
+        ))}
+      {panelT(siteMode==='LEGACY_DEMO' && <AnalysisHistory analysis={response} />)}
       <AdvancedAnalysis view="technical" disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving} />
       </div>
-    </main>
+    </main></PanelLanguageContext.Provider>
   );
 }
 
 export default App;
+
 

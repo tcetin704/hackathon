@@ -1,3 +1,4 @@
+import {usePanelTranslation} from './PanelLanguage';
 
 import React, { useRef, useState } from 'react';
 import { invoke, router } from '@forge/bridge';
@@ -7,6 +8,7 @@ export default function PublishConfluenceReport({
   disabled = false,
   onBusyChange
 }) {
+  const panelT=usePanelTranslation();
   const [confirmed, setConfirmed] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState('');
@@ -63,27 +65,19 @@ export default function PublishConfluenceReport({
 
   return (
     <section className="panel">
-      <h2>Publish risk report to Confluence</h2>
+      <h2>{panelT("Publish risk report to Confluence")}</h2>
 
-      <p>
-        Source issue: {analysis.issueKey}
+      <p>{panelT("Source issue: ")}{panelT(analysis.issueKey)}
       </p>
 
-      <p>
-        Risk status: {analysis.result.status}
+      <p>{panelT("Risk status: ")}{panelT(analysis.result.status)}
       </p>
 
-      <p>
-        Destination: CutWitness Risk Reports (CWRISK)
-      </p>
+      <p>{panelT("Destination: CutWitness Risk Reports (CWRISK)")}</p>
 
-      {!report && (
+      {panelT(!report && (
         <>
-          <p className="notice">
-            A risk report will be generated automatically
-            from the current analysis. Publication does not
-            approve maintenance.
-          </p>
+          <p className="notice">{panelT("A risk report will be generated automatically from the current analysis. Publication does not approve maintenance.")}</p>
 
           <label>
             <input
@@ -94,8 +88,7 @@ export default function PublishConfluenceReport({
                 setConfirmed(event.target.checked)
               }
             />
-            {' '}I confirm publishing this report to Confluence.
-          </label>
+            {panelT(' ')}{panelT("I confirm publishing this report to Confluence.")}</label>
 
           <p>
             <button
@@ -103,42 +96,39 @@ export default function PublishConfluenceReport({
               disabled={!confirmed || publishing || disabled}
               onClick={publishReport}
             >
-              {publishing
+              {panelT(publishing
                 ? 'Publishing report...'
-                : 'Publish Confluence report'}
+                : 'Publish Confluence report')}
             </button>
           </p>
         </>
-      )}
+      ))}
 
-      {report && (
+      {panelT(report && (
         <>
           <p className="schedule-success" role="status">
-            {report.alreadyExists
+            {panelT(report.alreadyExists
               ? 'Existing Confluence report reused.'
-              : 'Confluence report published successfully.'}
+              : 'Confluence report published successfully.')}
           </p>
 
-          <p>Page ID: {report.pageId}</p>
+          <p>{panelT("Page ID: ")}{panelT(report.pageId)}</p>
 
           <button
             type="button"
             onClick={openReport}
-          >
-            Open Confluence report
-          </button>
+          >{panelT("Open Confluence report")}</button>
 
-          <p>
-            Run analysis again to publish another snapshot.
-          </p>
+          <p>{panelT("Run analysis again to publish another snapshot.")}</p>
         </>
-      )}
+      ))}
 
-      {error && (
+      {panelT(error && (
         <p className="warning" role="alert">
-          {error}
+          {panelT(error)}
         </p>
-      )}
+      ))}
     </section>
   );
 }
+

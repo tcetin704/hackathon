@@ -1,7 +1,9 @@
+import {usePanelTranslation} from './PanelLanguage';
 import React, { useEffect, useState } from 'react';
 import { invoke } from '@forge/bridge';
 
 export default function JiraIssueDetails() {
+  const panelT=usePanelTranslation();
   const [issue, setIssue] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -48,54 +50,48 @@ export default function JiraIssueDetails() {
 
   return (
     <section className="panel">
-      <h2>Jira issue details</h2>
+      <h2>{panelT("Jira issue details")}</h2>
 
-      {loading && <p>Loading Jira issue...</p>}
+      {panelT(loading && <p>{panelT("Loading Jira issue...")}</p>)}
 
-      {error && (
+      {panelT(error && (
         <p className="warning" role="alert">
-          {error}
+          {panelT(error)}
         </p>
-      )}
+      ))}
 
-      {issue && (
+      {panelT(issue && (
         <>
           <p className="schedule-success">
-            <strong>Connected to Jira</strong>
+            <strong>{panelT("Connected to Jira")}</strong>
           </p>
 
-          <p><strong>Issue:</strong> {issue.key}</p>
-          <p><strong>Summary:</strong> {issue.summary ?? 'Unknown'}</p>
-          <p><strong>Project:</strong> {issue.projectName ?? 'Unknown'}</p>
-          <p><strong>Type:</strong> {issue.issueType ?? 'Unknown'}</p>
-          <p><strong>Status:</strong> {issue.status ?? 'Unknown'}</p>
+          <p><strong>{panelT("Issue:")}</strong> {issue.key}</p>
+          <p><strong>{panelT("Summary:")}</strong> {issue.summary ?? panelT("Unknown")}</p>
+          <p><strong>{panelT("Project:")}</strong> {issue.projectName ?? panelT("Unknown")}</p>
+          <p><strong>{panelT("Type:")}</strong> {issue.issueType ?? panelT("Unknown")}</p>
+          <p><strong>{panelT("Status:")}</strong> {issue.status ?? panelT("Unknown")}</p>
 
           <p>
-            <strong>Labels:</strong>{' '}
+            <strong>{panelT("Labels:")}</strong>{panelT(' ')}
             {issue.labels.length
               ? issue.labels.join(', ')
               : 'None'}
           </p>
 
           <p>
-            <strong>Jira due date:</strong>{' '}
-            {issue.dueDate ?? 'Not set'}
+            <strong>{panelT("Jira due date:")}</strong>{panelT(' ')}
+            {issue.dueDate ?? panelT("Not set")}
           </p>
 
-          <p className="notice">
-            Jira maintenance analysis uses maintenance records from the
-            configured demo project. Other analysis modes use synthetic data
-            or manually imported NetBox snapshots.
-          </p>
+          <p className="notice">{panelT("Jira maintenance analysis uses maintenance records from the configured demo project. Other analysis modes use synthetic data or manually imported NetBox snapshots.")}</p>
         </>
-      )}
+      ))}
 
       <button
         onClick={() => setReload((value) => value + 1)}
         disabled={loading}
-      >
-        Refresh issue
-      </button>
+      >{panelT("Refresh issue")}</button>
     </section>
   );
 }

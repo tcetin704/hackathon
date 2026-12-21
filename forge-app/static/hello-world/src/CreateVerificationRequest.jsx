@@ -1,3 +1,4 @@
+import {usePanelTranslation} from './PanelLanguage';
 
 import React, { useRef, useState } from 'react';
 import { invoke } from '@forge/bridge';
@@ -8,6 +9,7 @@ export default function CreateVerificationRequest({
   onBusyChange,
   onCreated
 }) {
+  const panelT=usePanelTranslation();
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -65,28 +67,22 @@ export default function CreateVerificationRequest({
 
   return (
     <section className="panel">
-      <h2>Request evidence verification</h2>
+      <h2>{panelT("Request evidence verification")}</h2>
 
-      <p>Evidence: {question.evidenceId}</p>
-      <p>Source issue: {analysis.issueKey}</p>
+      <p>{panelT("Evidence: ")}{panelT(question.evidenceId)}</p>
+      <p>{panelT("Source issue: ")}{panelT(analysis.issueKey)}</p>
 
-      <p>{question.question}</p>
+      <p>{panelT(question.question)}</p>
 
-      <p>
-        Verification cost:{' '}
-        {question.verificationCost ?? 'Unknown'} TRY
+      <p>{panelT("Verification cost:")}{panelT(' ')}
+        {panelT(question.verificationCost ?? 'Unknown')} TRY
       </p>
 
-      <p>
-        Alternative delay cost:{' '}
-        {question.alternativeDelayCost ?? 'Unknown'} TRY
+      <p>{panelT("Alternative delay cost:")}{panelT(' ')}
+        {panelT(question.alternativeDelayCost ?? 'Unknown')} TRY
       </p>
 
-      <p className="warning">
-        This action creates or reuses a Jira Service
-        Management verification request. It does not
-        approve maintenance.
-      </p>
+      <p className="warning">{panelT("This action creates or reuses a Jira Service Management verification request. It does not approve maintenance.")}</p>
 
       <label>
         <input
@@ -97,8 +93,7 @@ export default function CreateVerificationRequest({
             setConfirmed(event.target.checked)
           }
         />
-        {' '}I confirm requesting evidence verification.
-      </label>
+        {panelT(' ')}{panelT("I confirm requesting evidence verification.")}</label>
 
       <p>
         <button
@@ -106,17 +101,18 @@ export default function CreateVerificationRequest({
           disabled={!confirmed || busy || disabled}
           onClick={createRequest}
         >
-          {busy
+          {panelT(busy
             ? 'Processing request...'
-            : 'Create verification request'}
+            : 'Create verification request')}
         </button>
       </p>
 
-      {error && (
+      {panelT(error && (
         <p className="warning" role="alert">
-          {error}
+          {panelT(error)}
         </p>
-      )}
+      ))}
     </section>
   );
 }
+

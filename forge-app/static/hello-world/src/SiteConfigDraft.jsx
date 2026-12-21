@@ -1,3 +1,4 @@
+import {usePanelTranslation} from './PanelLanguage';
 import React, { useState } from 'react';
 import { invoke } from '@forge/bridge';
 
@@ -12,6 +13,7 @@ const example = {
 };
 
 export default function SiteConfigDraft({onSaved,onAction,siteMode}) {
+  const panelT=usePanelTranslation();
   const [draft, setDraft] = useState(null);
   const [text, setText] = useState('');
   const [diagnostics, setDiagnostics] = useState(null);
@@ -116,17 +118,13 @@ export default function SiteConfigDraft({onSaved,onAction,siteMode}) {
   const activeAction=actionPlan?.actions.find(a=>a.id===selectedAction);
   return (
     <details className="panel">
-      <summary>Site setup · administrator draft</summary>
-      <p className="notice">
-        Configure an independent demo site. Saving is disabled on the original demo site.
-        The saved draft enables configured previews and separate sandbox-only trial actions. Only Jira administrators may load or save drafts.
-        Never paste credentials or real network data here.
-      </p>
-      <button disabled={busy} onClick={load}>{draft ? 'Reload draft' : 'Load configuration draft'}</button>
-      {draft && (
+      <summary>{panelT("Site setup · administrator draft")}</summary>
+      <p className="notice">{panelT("Configure an independent demo site. Saving is disabled on the original demo site. The saved draft enables configured previews and separate sandbox-only trial actions. Only Jira administrators may load or save drafts. Never paste credentials or real network data here.")}</p>
+      <button disabled={busy} onClick={load}>{panelT(draft ? 'Reload draft' : 'Load configuration draft')}</button>
+      {panelT(draft && (
         <>
-          <p>Revision {draft.revision} · {draft.state}. Example identifiers must be replaced with your own demo IDs.</p>
-          <label htmlFor="site-config-json">Site binding JSON</label>
+          <p>{panelT("Revision ")}{panelT(draft.revision)} · {panelT(draft.state)}{panelT(". Example identifiers must be replaced with your own demo IDs.")}</p>
+          <label htmlFor="site-config-json">{panelT("Site binding JSON")}</label>
           <textarea
             id="site-config-json" rows={16} value={text} disabled={busy}
             style={{ display:'block', width:'100%', boxSizing:'border-box', fontFamily:'monospace' }}
@@ -148,105 +146,98 @@ export default function SiteConfigDraft({onSaved,onAction,siteMode}) {
               setError('');
             }}
           />
-          <button disabled={busy} onClick={check}>Validate configured bindings</button>
-          {diagnostics && (
-            <section aria-label="Binding diagnostics">
-              <p role="status">Binding diagnostics: {diagnostics.bindingsReady ? 'PASS' : 'FAIL'} · Activation not available</p>
-              <ul>{diagnostics.checks.map(check => <li key={check.id}>{check.id}: {check.status}</li>)}</ul>
-              <p>Optional products: {Object.entries(diagnostics.optional).map(([name,status]) => name + ': ' + status).join(' · ')}</p>
+          <button disabled={busy} onClick={check}>{panelT("Validate configured bindings")}</button>
+          {panelT(diagnostics && (
+            <section aria-label={panelT("Binding diagnostics")}>
+              <p role="status">{panelT("Binding diagnostics: ")}{panelT(diagnostics.bindingsReady ? 'PASS' : 'FAIL')}{panelT(" · Activation not available")}</p>
+              <ul>{panelT(diagnostics.checks.map(check => <li key={check.id}>{panelT(check.id)}: {panelT(check.status)}</li>))}</ul>
+              <p>{panelT("Optional products: ")}{panelT(Object.entries(diagnostics.optional).map(([name,status]) => name + ': ' + status).join(' · '))}</p>
             </section>
-          )}
+          ))}
           <label>
             <input type="checkbox" checked={confirmed} disabled={busy || diagnostics?.bindingsReady !== true}
-              onChange={event => setConfirmed(event.target.checked)} />
-            I confirm saving these demo bindings as an inactive draft.
-          </label>
-          <button disabled={busy || !confirmed || diagnostics?.bindingsReady !== true || !['SETUP_REQUIRED','CONFIGURED'].includes(siteMode)} onClick={save}>Save inactive draft</button>
-          <button disabled={busy || draft.revision < 1} onClick={runPreview}>Preview saved draft analysis</button>
-          <p>Preview reads the saved revision, not unsaved edits, from a configured maintenance issue. Synthetic model only; no changes are made to Jira.</p>
-          <section aria-label="Configured analysis history">
-            <h3>Model analysis history</h3>
-            <p>Record a fresh analysis of the saved draft in app storage. No Jira records are changed.</p>
+              onChange={event => setConfirmed(event.target.checked)} />{panelT("I confirm saving these demo bindings as an inactive draft.")}</label>
+          <button disabled={busy || !confirmed || diagnostics?.bindingsReady !== true || !['SETUP_REQUIRED','CONFIGURED'].includes(siteMode)} onClick={save}>{panelT("Save inactive draft")}</button>
+          <button disabled={busy || draft.revision < 1} onClick={runPreview}>{panelT("Preview saved draft analysis")}</button>
+          <p>{panelT("Preview reads the saved revision, not unsaved edits, from a configured maintenance issue. Synthetic model only; no changes are made to Jira.")}</p>
+          <section aria-label={panelT("Configured analysis history")}>
+            <h3>{panelT("Model analysis history")}</h3>
+            <p>{panelT("Record a fresh analysis of the saved draft in app storage. No Jira records are changed.")}</p>
             <label><input type="checkbox" checked={recordConfirmed}
-              disabled={busy || draft.revision < 1} onChange={e=>setRecordConfirmed(e.target.checked)}/>
-              I confirm storing this synthetic analysis summary.
-            </label>
+              disabled={busy || draft.revision < 1} onChange={e=>setRecordConfirmed(e.target.checked)}/>{panelT("I confirm storing this synthetic analysis summary.")}</label>
             <button disabled={busy || draft.revision < 1 || !recordConfirmed}
-              onClick={()=>run(()=>invoke('recordConfiguredAnalysis',{expectedRevision:draft.revision,confirmed:recordConfirmed}))}>Record fresh analysis</button>
+              onClick={()=>run(()=>invoke('recordConfiguredAnalysis',{expectedRevision:draft.revision,confirmed:recordConfirmed}))}>{panelT("Record fresh analysis")}</button>
             <button disabled={busy || draft.revision < 1}
-              onClick={()=>run(()=>invoke('getConfiguredAnalysisHistory',{expectedRevision:draft.revision}))}>Load analysis history</button>
-            {history && (
+              onClick={()=>run(()=>invoke('getConfiguredAnalysisHistory',{expectedRevision:draft.revision}))}>{panelT("Load analysis history")}</button>
+            {panelT(history && (
               <div>
-                <p role="status">{history.saveStatus} · {history.entries.length} / {history.limit} snapshots · Revision {history.revision}</p>
-                {history.saveStatus==='LIMIT_REACHED' && <p>History is full. Existing snapshots are retained; no new entry was saved.</p>}
-                <ul>{history.entries.map(entry=><li key={entry.slot}>
-                  {entry.recordedAt} · {entry.status} · {entry.scenarios.map(s=>s.scenarioId+': '+s.outageMin+' min').join(' · ')}
-                </li>)}</ul>
-                {history.comparison && <div>
-                  <h4>Latest two saved snapshots</h4>
-                  <p>{history.comparison.fromStatus} → {history.comparison.toStatus}</p>
-                  <ul>{history.comparison.scenarios.map(s=><li key={s.scenarioId}>
-                    {s.scenarioId}: {s.previousOutageMin} → {s.currentOutageMin} min ({s.deltaMin>0?'+':''}{s.deltaMin} min)
-                  </li>)}</ul>
-                </div>}
-                <p>{history.disclaimer}</p>
+                <p role="status">{panelT(history.saveStatus)} · {panelT(history.entries.length)} / {panelT(history.limit)}{panelT(" snapshots · Revision ")}{panelT(history.revision)}</p>
+                {panelT(history.saveStatus==='LIMIT_REACHED' && <p>{panelT("History is full. Existing snapshots are retained; no new entry was saved.")}</p>)}
+                <ul>{panelT(history.entries.map(entry=><li key={entry.slot}>
+                  {panelT(entry.recordedAt)} · {panelT(entry.status)} · {panelT(entry.scenarios.map(s=>s.scenarioId+': '+s.outageMin+' min').join(' · '))}
+                </li>))}</ul>
+                {panelT(history.comparison && <div>
+                  <h4>{panelT("Latest two saved snapshots")}</h4>
+                  <p>{panelT(history.comparison.fromStatus)} → {panelT(history.comparison.toStatus)}</p>
+                  <ul>{panelT(history.comparison.scenarios.map(s=><li key={s.scenarioId}>
+                    {panelT(s.scenarioId)}: {panelT(s.previousOutageMin)} → {panelT(s.currentOutageMin)}{panelT(" min (")}{panelT(s.deltaMin>0?'+':'')}{panelT(s.deltaMin)}{panelT(" min)")}</li>))}</ul>
+                </div>)}
+                <p>{panelT(history.disclaimer)}</p>
               </div>
-            )}
-            <h4>Background model risk audit</h4>
+            ))}
+            <h4>{panelT("Background model risk audit")}</h4>
             <label><input type="checkbox" checked={auditConfirmed} disabled={busy || draft.revision < 1}
-              onChange={e=>setAuditConfirmed(e.target.checked)}/> Submit the current saved history for background analysis.</label>
+              onChange={e=>setAuditConfirmed(e.target.checked)}/>{panelT(" Submit the current saved history for background analysis.")}</label>
             <button disabled={busy || draft.revision < 1 || !auditConfirmed} onClick={()=>run(()=>invoke('queueConfiguredRiskAudit',{
-              expectedRevision:draft.revision,confirmed:auditConfirmed}))}>Queue risk audit</button>
+              expectedRevision:draft.revision,confirmed:auditConfirmed}))}>{panelT("Queue risk audit")}</button>
             <button disabled={busy || draft.revision < 1} onClick={()=>run(()=>invoke('getConfiguredRiskAudit',{
-              expectedRevision:draft.revision}))}>Check audit status</button>
-            {riskAudit && <div>
-              <p role="status">{riskAudit.status} · Revision {riskAudit.revision}</p>
-              <p>Only the audit for the current saved history is displayed. A new snapshot requires a new audit.</p>
-              {riskAudit.summary && <>
-                <p>{riskAudit.summary.recordCount} snapshots · Latest: {riskAudit.summary.latestStatus}</p>
-                <ul>{riskAudit.summary.scenarios.map(s=><li key={s.scenarioId}>{s.scenarioId}: latest {s.latestMin} min · maximum {s.maxOutageMin} min
-                  {s.deltaMin!==null?' · latest change '+s.deltaMin+' min':''}</li>)}</ul>
-              </>}
-              <p>{riskAudit.disclaimer}</p>
-            </div>}
+              expectedRevision:draft.revision}))}>{panelT("Check audit status")}</button>
+            {panelT(riskAudit && <div>
+              <p role="status">{panelT(riskAudit.status)}{panelT(" · Revision ")}{panelT(riskAudit.revision)}</p>
+              <p>{panelT("Only the audit for the current saved history is displayed. A new snapshot requires a new audit.")}</p>
+              {panelT(riskAudit.summary && <>
+                <p>{panelT(riskAudit.summary.recordCount)}{panelT(" snapshots · Latest: ")}{panelT(riskAudit.summary.latestStatus)}</p>
+                <ul>{panelT(riskAudit.summary.scenarios.map(s=><li key={s.scenarioId}>{panelT(s.scenarioId)}{panelT(": latest ")}{panelT(s.latestMin)}{panelT(" min · maximum ")}{panelT(s.maxOutageMin)}{panelT(" min")}{panelT(s.deltaMin!==null?' · latest change '+s.deltaMin+' min':'')}</li>))}</ul>
+              </>)}
+              <p>{panelT(riskAudit.disclaimer)}</p>
+            </div>)}
           </section>
-          <button disabled={busy || draft.revision < 1} onClick={prepareActions}>Prepare configured actions</button>
-          {actionPlan && (
-            <section aria-label="Configured Jira action plan">
-              <p>Revision {actionPlan.revision} · {actionPlan.status} · {actionPlan.issueKey}</p>
-              <p>{actionPlan.writesEnabled ? 'Development sandbox trial only. No maintenance approval.' : 'Writes disabled. Read-only checks remain available.'}</p>
-              {actionPlan.actions.map(action => (
+          <button disabled={busy || draft.revision < 1} onClick={prepareActions}>{panelT("Prepare configured actions")}</button>
+          {panelT(actionPlan && (
+            <section aria-label={panelT("Configured Jira action plan")}>
+              <p>{panelT("Revision ")}{panelT(actionPlan.revision)} · {panelT(actionPlan.status)} · {panelT(actionPlan.issueKey)}</p>
+              <p>{panelT(actionPlan.writesEnabled ? 'Development sandbox trial only. No maintenance approval.' : 'Writes disabled. Read-only checks remain available.')}</p>
+              {panelT(actionPlan.actions.map(action => (
                 <label key={action.id} style={{display:'block'}}>
                   <input type="radio" name="configured-action" value={action.id} checked={selectedAction===action.id}
                     disabled={busy || !action.enabled} onChange={()=>{setSelectedAction(action.id);setActionConfirmed(false);}}/>
-                  {action.kind} · {action.target}{!action.enabled ? " (disabled)" : ""}
-                  {action.kind==='SHIFT' && <span> · {action.oldStart} – {action.oldEnd} → {action.newStart} – {action.newEnd}</span>}
+                  {panelT(action.kind)} · {panelT(action.target)}{panelT(!action.enabled ? " (disabled)" : "")}
+                  {panelT(action.kind==='SHIFT' && <span> · {panelT(action.oldStart)} – {panelT(action.oldEnd)} → {panelT(action.newStart)} – {panelT(action.newEnd)}</span>)}
                 </label>
-              ))}
+              )))}
               <label><input type="checkbox" checked={actionConfirmed}
-                disabled={busy || !selectedAction || !activeAction?.enabled} onChange={e=>setActionConfirmed(e.target.checked)}/>
-                I confirm this exact action for the configured synthetic records.
-              </label>
-              <button disabled={busy || !activeAction?.enabled || !selectedAction || !actionConfirmed} onClick={executeAction}>Execute confirmed action</button>
+                disabled={busy || !selectedAction || !activeAction?.enabled} onChange={e=>setActionConfirmed(e.target.checked)}/>{panelT("I confirm this exact action for the configured synthetic records.")}</label>
+              <button disabled={busy || !activeAction?.enabled || !selectedAction || !actionConfirmed} onClick={executeAction}>{panelT("Execute confirmed action")}</button>
             </section>
-          )}
-          {operationAudit && <p role="status">Action audit: {operationAudit}. Check the destination if the outcome is uncertain.</p>}
-          {actionMessage && <p role="status">{actionMessage}</p>}
-          {assetChecks && <ul>{assetChecks.map((c,i)=><li key={i}>{c.issueKey} · {c.resourceId}: {c.status} ({c.matchCount})</li>)}</ul>}
-          {preview && (
-            <section aria-label="Saved draft analysis preview">
-              <p role="status">Revision {preview.revision} · {preview.status} · Read-only</p>
-              <ul>{preview.scenarioResults.map(s => <li key={s.scenarioId}>{s.scenarioId}: {s.outageMin} modeled outage minutes</li>)}</ul>
-              <ul>{preview.warnings.map((warning,i) => <li key={i}>{warning}</li>)}</ul>
+          ))}
+          {panelT(operationAudit && <p role="status">{panelT("Action audit: ")}{panelT(operationAudit)}{panelT(". Check the destination if the outcome is uncertain.")}</p>)}
+          {panelT(actionMessage && <p role="status">{panelT(actionMessage)}</p>)}
+          {panelT(assetChecks && <ul>{panelT(assetChecks.map((c,i)=><li key={i}>{panelT(c.issueKey)} · {panelT(c.resourceId)}: {panelT(c.status)} ({panelT(c.matchCount)})</li>))}</ul>)}
+          {panelT(preview && (
+            <section aria-label={panelT("Saved draft analysis preview")}>
+              <p role="status">{panelT("Revision ")}{panelT(preview.revision)} · {panelT(preview.status)}{panelT(" · Read-only")}</p>
+              <ul>{panelT(preview.scenarioResults.map(s => <li key={s.scenarioId}>{panelT(s.scenarioId)}: {panelT(s.outageMin)}{panelT(" modeled outage minutes")}</li>))}</ul>
+              <ul>{panelT(preview.warnings.map((warning,i) => <li key={i}>{panelT(warning)}</li>))}</ul>
             </section>
-          )}
+          ))}
         </>
-      )}
-      {busy && <p role="status">Checking site configuration…</p>}
-      {error && <p role="alert" className="warning">{error}</p>}
+      ))}
+      {panelT(busy && <p role="status">{panelT("Checking site configuration…")}</p>)}
+      {panelT(error && <p role="alert" className="warning">{panelT(error)}</p>)}
     </details>
   );
 }
+
 
 
 

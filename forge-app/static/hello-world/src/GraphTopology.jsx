@@ -1,44 +1,44 @@
+import {usePanelTranslation} from './PanelLanguage';
 import React from 'react';
 
 export default function GraphTopology({ graph, input }) {
+  const panelT=usePanelTranslation();
   return (
     <section className="panel">
-      <h2>V2 — Graph-derived topology</h2>
+      <h2>{panelT("V2 — Graph-derived topology")}</h2>
 
       <p>
-        {graph.nodes.length} nodes · {graph.links.length} links
-      </p>
+        {panelT(graph.nodes.length)}{panelT(" nodes · ")}{panelT(graph.links.length)}{panelT(" links")}</p>
 
-      {input.scenarios.map((scenario) => (
+      {panelT(input.scenarios.map((scenario) => (
         <div className="topology-world" key={scenario.id}>
-          <h3>{scenario.name}</h3>
-          <p>{scenario.paths.length} generated routes</p>
+          <h3>{panelT(scenario.name)}</h3>
+          <p>{panelT(scenario.paths.length)}{panelT(" generated routes")}</p>
 
-          {scenario.paths.map((path) => (
+          {panelT(scenario.paths.map((path) => (
             <div className="topology-route" key={path.id}>
               <div className="route-flow">
-                {path.name.split('→').map((node, index) => (
+                {panelT(path.name.split('→').map((node, index) => (
                   <React.Fragment key={index}>
-                    {index > 0 && <span>→</span>}
+                    {panelT(index > 0 && <span>→</span>)}
                     <span className="network-node">
-                      {node.trim()}
+                      {panelT(node.trim())}
                     </span>
                   </React.Fragment>
-                ))}
+                )))}
               </div>
 
-              <p>
-                Physical resources: {
-                  path.resourceIds.filter(
+              <p>{panelT("Physical resources: ")}{
+                  panelT(path.resourceIds.filter(
                     id => !id.startsWith('node:') &&
                           !id.startsWith('link:')
-                  ).join(', ')
+                  ).join(', '))
                 }
               </p>
             </div>
-          ))}
+          )))}
         </div>
-      ))}
+      )))}
     </section>
   );
 }

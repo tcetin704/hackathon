@@ -1,7 +1,9 @@
+import {usePanelTranslation} from './PanelLanguage';
 import React, { useRef, useState } from 'react';
 import { invoke } from '@forge/bridge';
 
 export default function CheckAssetsInventory({ analysis }) {
+  const panelT=usePanelTranslation();
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -44,31 +46,28 @@ export default function CheckAssetsInventory({ analysis }) {
 
   return (
     <section className="panel">
-      <h2>Jira Assets inventory verification</h2>
+      <h2>{panelT("Jira Assets inventory verification")}</h2>
 
-      <p>
-        Verify maintenance resources against
-        the live Jira Assets inventory.
-      </p>
+      <p>{panelT("Verify maintenance resources against the live Jira Assets inventory.")}</p>
 
       <div className="analysis-actions">
         <button
           onClick={checkInventory}
           disabled={checking}
         >
-          {checking
+          {panelT(checking
             ? 'Checking Jira Assets...'
-            : 'Verify Assets inventory'}
+            : 'Verify Assets inventory')}
         </button>
       </div>
 
-      {error && (
+      {panelT(error && (
         <p className="warning" role="alert">
-          {error}
+          {panelT(error)}
         </p>
-      )}
+      ))}
 
-      {result && (
+      {panelT(result && (
         <>
           <p
             className={
@@ -78,19 +77,18 @@ export default function CheckAssetsInventory({ analysis }) {
             }
             role="status"
           >
-            {result.matchedCount} / {result.totalCount}
-            {' '}resource references matched.
-          </p>
+            {panelT(result.matchedCount)} / {panelT(result.totalCount)}
+            {panelT(' ')}{panelT("resource references matched.")}</p>
 
-          {result.checks.map((check) => (
+          {panelT(result.checks.map((check) => (
             <div
               className="panel"
               key={`${check.issueKey}-${check.resourceId}`}
             >
-              <strong>{check.issueKey}</strong>
+              <strong>{panelT(check.issueKey)}</strong>
 
-              <p>Job: {check.jobId}</p>
-              <p>Resource: {check.resourceId}</p>
+              <p>{panelT("Job: ")}{panelT(check.jobId)}</p>
+              <p>{panelT("Resource: ")}{panelT(check.resourceId)}</p>
 
               <p
                 className={
@@ -98,34 +96,27 @@ export default function CheckAssetsInventory({ analysis }) {
                     ? 'schedule-success'
                     : 'warning'
                 }
-              >
-                Status: {check.status}
+              >{panelT("Status: ")}{panelT(check.status)}
               </p>
 
-              {check.assets.map((asset) => (
-                <p key={asset.objectId}>
-                  Assets object: {asset.objectKey}
+              {panelT(check.assets.map((asset) => (
+                <p key={asset.objectId}>{panelT("Assets object: ")}{panelT(asset.objectKey)}
                 </p>
-              ))}
+              )))}
             </div>
-          ))}
+          )))}
 
-          <p>
-            Checked at:{' '}
-            {new Date(result.checkedAt).toLocaleString(
+          <p>{panelT("Checked at:")}{panelT(' ')}
+            {panelT(new Date(result.checkedAt).toLocaleString(
               'en-GB',
               { timeZone: 'Europe/Istanbul' }
-            )}
-            {' '}(Europe/Istanbul)
+            ))}
+            {panelT(' ')}(Europe/Istanbul)
           </p>
 
-          <p className="notice">
-            Inventory verification confirms resource
-            records only. It does not verify physical
-            network diversity or approve maintenance.
-          </p>
+          <p className="notice">{panelT("Inventory verification confirms resource records only. It does not verify physical network diversity or approve maintenance.")}</p>
         </>
-      )}
+      ))}
     </section>
   );
 }

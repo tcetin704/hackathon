@@ -1,3 +1,4 @@
+import {usePanelTranslation} from './PanelLanguage';
 import React, { useRef, useState } from 'react';
 import { invoke } from '@forge/bridge';
 
@@ -13,6 +14,7 @@ export default function ApplyScheduleProposal({
   onBusyChange,
   disabled = false
 }) {
+  const panelT=usePanelTranslation();
   const proposal = analysis.scheduleProposal;
 
   const [confirmed, setConfirmed] = useState(false);
@@ -67,55 +69,46 @@ export default function ApplyScheduleProposal({
 
   return (
     <section className="panel">
-      <h2>Apply recommended schedule</h2>
+      <h2>{panelT("Apply recommended schedule")}</h2>
 
       <p>
-        <strong>Target issue:</strong> {proposal.issueKey}
+        <strong>{panelT("Target issue:")}</strong> {panelT(proposal.issueKey)}
       </p>
 
       <p>
-        <strong>Maintenance job:</strong> {proposal.jobId}
+        <strong>{panelT("Maintenance job:")}</strong> {panelT(proposal.jobId)}
       </p>
 
-      <p>All times shown in Europe/Istanbul.</p>
+      <p>{panelT("All times shown in Europe/Istanbul.")}</p>
 
       <div className="panel">
-        <h3>Current schedule</h3>
-        <p>Start: {formatDate(proposal.oldStart)}</p>
-        <p>End: {formatDate(proposal.oldEnd)}</p>
+        <h3>{panelT("Current schedule")}</h3>
+        <p>{panelT("Start: ")}{panelT(formatDate(proposal.oldStart))}</p>
+        <p>{panelT("End: ")}{panelT(formatDate(proposal.oldEnd))}</p>
       </div>
 
       <div className="panel">
-        <h3>Recommended schedule</h3>
+        <h3>{panelT("Recommended schedule")}</h3>
 
-        <p className="schedule-success">
-          Start: {formatDate(proposal.newStart)}
+        <p className="schedule-success">{panelT("Start: ")}{panelT(formatDate(proposal.newStart))}
         </p>
 
-        <p className="schedule-success">
-          End: {formatDate(proposal.newEnd)}
+        <p className="schedule-success">{panelT("End: ")}{panelT(formatDate(proposal.newEnd))}
         </p>
 
-        <p>Delay: {proposal.delayMin} minutes</p>
+        <p>{panelT("Delay: ")}{panelT(proposal.delayMin)}{panelT(" minutes")}</p>
 
-        <p>
-          Modeled cost: {proposal.delayCost ?? 'Unknown'} TRY
+        <p>{panelT("Modeled cost: ")}{panelT(proposal.delayCost ?? 'Unknown')} TRY
         </p>
       </div>
 
-      <p className="notice">
-        Model-verified proposal only.
-        Updating dates does not approve maintenance.
-      </p>
+      <p className="notice">{panelT("Model-verified proposal only. Updating dates does not approve maintenance.")}</p>
 
-      {!canApply && (
-        <p className="warning">
-          Open {proposal.issueKey} and run the analysis
-          there to apply this change.
-        </p>
-      )}
+      {panelT(!canApply && (
+        <p className="warning">{panelT("Open ")}{panelT(proposal.issueKey)}{panelT(" and run the analysis there to apply this change.")}</p>
+      ))}
 
-      {canApply && (
+      {panelT(canApply && (
         <>
           <label>
             <input
@@ -126,28 +119,26 @@ export default function ApplyScheduleProposal({
                 setConfirmed(event.target.checked)
               }
             />
-            {' '}
-            I confirm updating these maintenance dates in Jira.
-          </label>
+            {panelT(' ')}{panelT("I confirm updating these maintenance dates in Jira.")}</label>
 
           <div className="analysis-actions">
             <button
               onClick={applyProposal}
               disabled={!confirmed || applying || !!error || disabled}
             >
-              {applying
+              {panelT(applying
                 ? 'Updating Jira...'
-                : 'Apply recommended schedule'}
+                : 'Apply recommended schedule')}
             </button>
           </div>
         </>
-      )}
+      ))}
 
-      {error && (
+      {panelT(error && (
         <p className="warning" role="alert">
-          {error}
+          {panelT(error)}
         </p>
-      )}
+      ))}
     </section>
   );
 }

@@ -1,9 +1,11 @@
+import {usePanelTranslation} from './PanelLanguage';
 import React from 'react';
 
 export default function ScheduleOptimization({
   initial,
   optimized
 }) {
+  const panelT=usePanelTranslation();
   const plan = optimized.plan;
   const currency = optimized.currency;
 
@@ -12,26 +14,26 @@ export default function ScheduleOptimization({
 
   return (
     <section className="panel">
-      <h2>V4 — Maintenance schedule optimization</h2>
+      <h2>{panelT("V4 — Maintenance schedule optimization")}</h2>
 
-      <p>Search status: {optimized.searchStatus}</p>
-      <p>Objective: {optimized.objective}</p>
+      <p>{panelT("Search status: ")}{panelT(optimized.searchStatus)}</p>
+      <p>{panelT("Objective: ")}{panelT(optimized.objective)}</p>
 
       <div className="schedule-metrics">
         <div className="schedule-metric">
-          <span>Candidates checked</span>
-          <strong>{optimized.candidatesChecked}</strong>
+          <span>{panelT("Candidates checked")}</span>
+          <strong>{panelT(optimized.candidatesChecked)}</strong>
         </div>
 
         <div className="schedule-metric">
-          <span>Search budget</span>
-          <strong>{optimized.candidateBudget}</strong>
+          <span>{panelT("Search budget")}</span>
+          <strong>{panelT(optimized.candidateBudget)}</strong>
         </div>
       </div>
 
-      <h3>Outage comparison</h3>
+      <h3>{panelT("Outage comparison")}</h3>
 
-      {initial.scenarioResults.map((scenario) => {
+      {panelT(initial.scenarioResults.map((scenario) => {
         const verified =
           optimized.searchStatus === 'FEASIBLE_PLAN' &&
           plan?.modelVerified &&
@@ -39,119 +41,100 @@ export default function ScheduleOptimization({
 
         return (
           <div className="panel" key={scenario.scenarioId}>
-            <h3>{scenario.scenarioId}</h3>
+            <h3>{panelT(scenario.scenarioId)}</h3>
 
             <div className="schedule-metrics">
               <div className="schedule-metric">
-                <span>Before optimization</span>
+                <span>{panelT("Before optimization")}</span>
                 <strong className="schedule-danger">
-                  {scenario.outageMin} min
-                </strong>
+                  {panelT(scenario.outageMin)}{panelT(" min")}</strong>
               </div>
 
               <div className="schedule-metric">
-                <span>After optimization</span>
+                <span>{panelT("After optimization")}</span>
                 <strong className={
                   verified ? 'schedule-success' : ''
                 }>
-                  {verified ? '0 min' : 'Not established'}
+                  {panelT(verified ? '0 min' : 'Not established')}
                 </strong>
               </div>
             </div>
 
-            {scenario.outages.map((outage, index) => (
+            {panelT(scenario.outages.map((outage, index) => (
               <div className="outage" key={index}>
-                <strong>
-                  Minute {outage.startMin} – {outage.endMin}
+                <strong>{panelT("Minute ")}{panelT(outage.startMin)} – {panelT(outage.endMin)}
                 </strong>
-                <p>
-                  Minimum witness: {outage.witnessJobIds.join(', ')}
+                <p>{panelT("Minimum witness: ")}{panelT(outage.witnessJobIds.join(', '))}
                 </p>
               </div>
-            ))}
+            )))}
           </div>
         );
-      })}
+      }))}
 
-      {!initial.shift && (
-        <p className="notice">
-          No feasible single-job delay was found.
-        </p>
-      )}
+      {panelT(!initial.shift && (
+        <p className="notice">{panelT("No feasible single-job delay was found.")}</p>
+      ))}
 
-      {plan ? (
+      {panelT(plan ? (
         <>
-          <h3>Recommended schedule changes</h3>
+          <h3>{panelT("Recommended schedule changes")}</h3>
 
           <div className="decision-table-wrap">
             <table className="decision-table">
               <thead>
                 <tr>
-                  <th>Job</th>
-                  <th>Current start</th>
-                  <th>Proposed start</th>
-                  <th>Delay</th>
-                  <th>Cost</th>
+                  <th>{panelT("Job")}</th>
+                  <th>{panelT("Current start")}</th>
+                  <th>{panelT("Proposed start")}</th>
+                  <th>{panelT("Delay")}</th>
+                  <th>{panelT("Cost")}</th>
                 </tr>
               </thead>
 
               <tbody>
-                {plan.moves.map((move) => (
+                {panelT(plan.moves.map((move) => (
                   <tr key={move.jobId}>
-                    <td>{move.jobId}</td>
-                    <td>{move.oldStartMin} min</td>
-                    <td>{move.newStartMin} min</td>
-                    <td>+{move.delayMin} min</td>
-                    <td>{formatCost(move.delayCost)}</td>
+                    <td>{panelT(move.jobId)}</td>
+                    <td>{panelT(move.oldStartMin)}{panelT(" min")}</td>
+                    <td>{panelT(move.newStartMin)}{panelT(" min")}</td>
+                    <td>+{panelT(move.delayMin)}{panelT(" min")}</td>
+                    <td>{panelT(formatCost(move.delayCost))}</td>
                   </tr>
-                ))}
+                )))}
               </tbody>
             </table>
           </div>
 
           <div className="panel">
-            <p>Moved jobs: {plan.movedJobCount}</p>
-            <p>Total delay: {plan.totalDelayMin} min</p>
-            <p>
-              Maximum individual delay:
-              {' '}{plan.maxIndividualDelayMin} min
+            <p>{panelT("Moved jobs: ")}{panelT(plan.movedJobCount)}</p>
+            <p>{panelT("Total delay: ")}{panelT(plan.totalDelayMin)}{panelT(" min")}</p>
+            <p>{panelT("Maximum individual delay:")}{panelT(' ')}{panelT(plan.maxIndividualDelayMin)}{panelT(" min")}</p>
+            <p>{panelT("Total modeled cost:")}{panelT(' ')}{panelT(formatCost(plan.totalDelayCost))}
             </p>
-            <p>
-              Total modeled cost:
-              {' '}{formatCost(plan.totalDelayCost)}
+            <p>{panelT("Model verified: ")}{panelT(plan.modelVerified ? 'Yes' : 'No')}
             </p>
-            <p>
-              Model verified: {plan.modelVerified ? 'Yes' : 'No'}
-            </p>
-            <p>
-              Verified scenarios:
-              {' '}{plan.verifiedScenarioIds.join(', ')}
+            <p>{panelT("Verified scenarios:")}{panelT(' ')}{panelT(plan.verifiedScenarioIds.join(', '))}
             </p>
           </div>
         </>
       ) : (
-        <p className="notice">
-          No feasible plan was returned by the search.
-        </p>
-      )}
-
-      <p>
-        Complete modeled coverage:
-        {' '}{optimized.coverageComplete ? 'Yes' : 'No'}
-      </p>
-
-      <p>
-        Optimal within modeled search space:
-        {' '}{optimized.optimalWithinModeledSearchSpace
-          ? 'Yes'
-          : 'Not established'}
-      </p>
-
-      {optimized.warnings.map((warning, index) => (
-        <p className="notice" key={index}>
-          {warning}
-        </p>
+        <p className="notice">{panelT("No feasible plan was returned by the search.")}</p>
       ))}
+
+      <p>{panelT("Complete modeled coverage:")}{panelT(' ')}{panelT(optimized.coverageComplete ? 'Yes' : 'No')}
+      </p>
+
+      <p>{panelT("Optimal within modeled search space:")}{panelT(' ')}{panelT(optimized.optimalWithinModeledSearchSpace
+          ? 'Yes'
+          : 'Not established')}
+      </p>
+
+      {panelT(optimized.warnings.map((warning, index) => (
+        <p className="notice" key={index}>
+          {panelT(warning)}
+        </p>
+      )))}
     </section>
   );
 }
