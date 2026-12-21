@@ -1,3 +1,4 @@
+import {createBoundIssueReader} from './site-demo-property-reader.js';
 import api,{route} from '@forge/api';
 import {Queue} from '@forge/events';
 import {createConfiguredAsyncAudit} from './site-config-async-audit.mjs';
@@ -13,7 +14,7 @@ async function get(path){
   if(!response.ok)throw Error('Jira access unavailable');
   return response.json();
 }
-const readIssue=(key,fields)=>get(route`/rest/api/3/issue/${key}?fields=${fields.join(',')}`);
+const readIssue=createBoundIssueReader(get);
 const audit=createConfiguredAsyncAudit(kvs,new Queue({key:'cw-configured-risk-audit-queue'}));
 const handlers=createConfiguredHistoryHandlers({
   audit,store:createSiteConfigStore(kvs),history:createConfiguredHistoryStore(kvs),
