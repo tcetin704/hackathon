@@ -11,7 +11,7 @@ const example = {
   jsm: null, confluence: null, assets: null
 };
 
-export default function SiteConfigDraft({onSaved,siteMode}) {
+export default function SiteConfigDraft({onSaved,onAction,siteMode}) {
   const [draft, setDraft] = useState(null);
   const [text, setText] = useState('');
   const [diagnostics, setDiagnostics] = useState(null);
@@ -91,6 +91,7 @@ export default function SiteConfigDraft({onSaved,siteMode}) {
   function executeAction() {
     const payload={expectedRevision:actionPlan.revision,fingerprint:actionPlan.fingerprint,
       actionId:selectedAction,confirmed:actionConfirmed};
+    onAction?.();
     return run(async () => {
       const result=await invoke('executeConfiguredJiraAction',payload);
       if(result?.ok){
@@ -114,7 +115,7 @@ export default function SiteConfigDraft({onSaved,siteMode}) {
 
   const activeAction=actionPlan?.actions.find(a=>a.id===selectedAction);
   return (
-    <details className="panel">
+    <details className="panel" open>
       <summary>Site setup · administrator draft</summary>
       <p className="notice">
         Configure an independent demo site. Saving is disabled on the original demo site.
@@ -246,6 +247,7 @@ export default function SiteConfigDraft({onSaved,siteMode}) {
     </details>
   );
 }
+
 
 
 
