@@ -1,3 +1,4 @@
+import {previewPortableDemoSetup,provisionPortableDemoSetup} from './site-demo-setup-resolver.js';
 import {getSiteIntegrationMode,legacyDemoOnly} from './site-integration-mode-resolver.js';
 import { analyzeAdvancedDemo } from './advanced-resolver';
 import Resolver from '@forge/resolver';
@@ -22,6 +23,8 @@ import { analyzeCurrentConfiguredIssue, loadSiteConfigDraft, diagnoseSiteConfigD
 import { recordConfiguredAnalysis, getConfiguredAnalysisHistory, queueConfiguredRiskAudit, getConfiguredRiskAudit } from './site-config-history-resolver.js';
 import { prepareConfiguredJiraAction, executeConfiguredJiraAction } from './site-config-jira-actions-resolver.js';
 const resolver = new Resolver();
+resolver.define('previewPortableDemoSetup',previewPortableDemoSetup);
+resolver.define('provisionPortableDemoSetup',provisionPortableDemoSetup);
 resolver.define('getSiteIntegrationMode', getSiteIntegrationMode);
 resolver.define('queueConfiguredRiskAudit', queueConfiguredRiskAudit);
 resolver.define('getConfiguredRiskAudit', getConfiguredRiskAudit);
