@@ -1,0 +1,982 @@
+{
+  "id": "abilene",
+  "name": "Abilene",
+  "year": 2004,
+  "source": "https://sndlib.put.poznan.pl/abilene.overview.action",
+  "capacityBasis": "PUBLISHED_PREINSTALLED",
+  "nodes": [
+    {
+      "id": "ATLAM5",
+      "name": "ATLAM5",
+      "longitude": -84.3833,
+      "latitude": 33.75
+    },
+    {
+      "id": "ATLAng",
+      "name": "ATLAng",
+      "longitude": -85.5,
+      "latitude": 34.5
+    },
+    {
+      "id": "CHINng",
+      "name": "CHINng",
+      "longitude": -87.6167,
+      "latitude": 41.8333
+    },
+    {
+      "id": "DNVRng",
+      "name": "DNVRng",
+      "longitude": -105,
+      "latitude": 40.75
+    },
+    {
+      "id": "HSTNng",
+      "name": "HSTNng",
+      "longitude": -95.517364,
+      "latitude": 29.770031
+    },
+    {
+      "id": "IPLSng",
+      "name": "IPLSng",
+      "longitude": -86.159535,
+      "latitude": 39.780622
+    },
+    {
+      "id": "KSCYng",
+      "name": "KSCYng",
+      "longitude": -96.596704,
+      "latitude": 38.961694
+    },
+    {
+      "id": "LOSAng",
+      "name": "LOSAng",
+      "longitude": -118.25,
+      "latitude": 34.05
+    },
+    {
+      "id": "NYCMng",
+      "name": "NYCMng",
+      "longitude": -73.9667,
+      "latitude": 40.7833
+    },
+    {
+      "id": "SNVAng",
+      "name": "SNVAng",
+      "longitude": -122.02553,
+      "latitude": 37.38575
+    },
+    {
+      "id": "STTLng",
+      "name": "STTLng",
+      "longitude": -122.3,
+      "latitude": 47.6
+    },
+    {
+      "id": "WASHng",
+      "name": "WASHng",
+      "longitude": -77.026842,
+      "latitude": 38.897303
+    }
+  ],
+  "links": [
+    {
+      "id": "ATLAM5_ATLAng",
+      "from": "ATLAng",
+      "to": "ATLAM5",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 9920
+    },
+    {
+      "id": "ATLAng_HSTNng",
+      "from": "HSTNng",
+      "to": "ATLAng",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 9920
+    },
+    {
+      "id": "ATLAng_IPLSng",
+      "from": "IPLSng",
+      "to": "ATLAng",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 2480
+    },
+    {
+      "id": "ATLAng_WASHng",
+      "from": "WASHng",
+      "to": "ATLAng",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 9920
+    },
+    {
+      "id": "CHINng_IPLSng",
+      "from": "IPLSng",
+      "to": "CHINng",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 9920
+    },
+    {
+      "id": "CHINng_NYCMng",
+      "from": "NYCMng",
+      "to": "CHINng",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 9920
+    },
+    {
+      "id": "DNVRng_KSCYng",
+      "from": "KSCYng",
+      "to": "DNVRng",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 9920
+    },
+    {
+      "id": "DNVRng_SNVAng",
+      "from": "SNVAng",
+      "to": "DNVRng",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 9920
+    },
+    {
+      "id": "DNVRng_STTLng",
+      "from": "STTLng",
+      "to": "DNVRng",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 9920
+    },
+    {
+      "id": "HSTNng_KSCYng",
+      "from": "KSCYng",
+      "to": "HSTNng",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 9920
+    },
+    {
+      "id": "HSTNng_LOSAng",
+      "from": "LOSAng",
+      "to": "HSTNng",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 9920
+    },
+    {
+      "id": "IPLSng_KSCYng",
+      "from": "KSCYng",
+      "to": "IPLSng",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 9920
+    },
+    {
+      "id": "LOSAng_SNVAng",
+      "from": "SNVAng",
+      "to": "LOSAng",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 9920
+    },
+    {
+      "id": "NYCMng_WASHng",
+      "from": "WASHng",
+      "to": "NYCMng",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 9920
+    },
+    {
+      "id": "SNVAng_STTLng",
+      "from": "STTLng",
+      "to": "SNVAng",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 9920
+    }
+  ],
+  "demands": [
+    {
+      "id": "IPLSng_STTLng",
+      "from": "IPLSng",
+      "to": "STTLng",
+      "demandMbps": 3580
+    },
+    {
+      "id": "CHINng_ATLAM5",
+      "from": "CHINng",
+      "to": "ATLAM5",
+      "demandMbps": 2770
+    },
+    {
+      "id": "HSTNng_STTLng",
+      "from": "HSTNng",
+      "to": "STTLng",
+      "demandMbps": 1745
+    },
+    {
+      "id": "LOSAng_KSCYng",
+      "from": "LOSAng",
+      "to": "KSCYng",
+      "demandMbps": 2766
+    },
+    {
+      "id": "LOSAng_NYCMng",
+      "from": "LOSAng",
+      "to": "NYCMng",
+      "demandMbps": 11969
+    },
+    {
+      "id": "HSTNng_LOSAng",
+      "from": "HSTNng",
+      "to": "LOSAng",
+      "demandMbps": 16437
+    },
+    {
+      "id": "IPLSng_CHINng",
+      "from": "IPLSng",
+      "to": "CHINng",
+      "demandMbps": 27187
+    },
+    {
+      "id": "LOSAng_STTLng",
+      "from": "LOSAng",
+      "to": "STTLng",
+      "demandMbps": 9684
+    },
+    {
+      "id": "LOSAng_SNVAng",
+      "from": "LOSAng",
+      "to": "SNVAng",
+      "demandMbps": 22906
+    },
+    {
+      "id": "DNVRng_ATLAM5",
+      "from": "DNVRng",
+      "to": "ATLAM5",
+      "demandMbps": 1642
+    },
+    {
+      "id": "HSTNng_ATLAM5",
+      "from": "HSTNng",
+      "to": "ATLAM5",
+      "demandMbps": 832
+    },
+    {
+      "id": "ATLAM5_KSCYng",
+      "from": "ATLAM5",
+      "to": "KSCYng",
+      "demandMbps": 630
+    },
+    {
+      "id": "CHINng_DNVRng",
+      "from": "CHINng",
+      "to": "DNVRng",
+      "demandMbps": 31363
+    },
+    {
+      "id": "KSCYng_NYCMng",
+      "from": "KSCYng",
+      "to": "NYCMng",
+      "demandMbps": 3823
+    },
+    {
+      "id": "HSTNng_IPLSng",
+      "from": "HSTNng",
+      "to": "IPLSng",
+      "demandMbps": 3337
+    },
+    {
+      "id": "DNVRng_IPLSng",
+      "from": "DNVRng",
+      "to": "IPLSng",
+      "demandMbps": 7694
+    },
+    {
+      "id": "WASHng_NYCMng",
+      "from": "WASHng",
+      "to": "NYCMng",
+      "demandMbps": 40069
+    },
+    {
+      "id": "KSCYng_WASHng",
+      "from": "KSCYng",
+      "to": "WASHng",
+      "demandMbps": 4507
+    },
+    {
+      "id": "SNVAng_NYCMng",
+      "from": "SNVAng",
+      "to": "NYCMng",
+      "demandMbps": 5447
+    },
+    {
+      "id": "WASHng_DNVRng",
+      "from": "WASHng",
+      "to": "DNVRng",
+      "demandMbps": 16062
+    },
+    {
+      "id": "KSCYng_STTLng",
+      "from": "KSCYng",
+      "to": "STTLng",
+      "demandMbps": 1946
+    },
+    {
+      "id": "DNVRng_KSCYng",
+      "from": "DNVRng",
+      "to": "KSCYng",
+      "demandMbps": 4165
+    },
+    {
+      "id": "IPLSng_NYCMng",
+      "from": "IPLSng",
+      "to": "NYCMng",
+      "demandMbps": 18695
+    },
+    {
+      "id": "ATLAM5_IPLSng",
+      "from": "ATLAM5",
+      "to": "IPLSng",
+      "demandMbps": 789
+    },
+    {
+      "id": "NYCMng_SNVAng",
+      "from": "NYCMng",
+      "to": "SNVAng",
+      "demandMbps": 5169
+    },
+    {
+      "id": "ATLAng_NYCMng",
+      "from": "ATLAng",
+      "to": "NYCMng",
+      "demandMbps": 8783
+    },
+    {
+      "id": "ATLAM5_SNVAng",
+      "from": "ATLAM5",
+      "to": "SNVAng",
+      "demandMbps": 233
+    },
+    {
+      "id": "SNVAng_DNVRng",
+      "from": "SNVAng",
+      "to": "DNVRng",
+      "demandMbps": 5128
+    },
+    {
+      "id": "WASHng_KSCYng",
+      "from": "WASHng",
+      "to": "KSCYng",
+      "demandMbps": 10130
+    },
+    {
+      "id": "ATLAng_WASHng",
+      "from": "ATLAng",
+      "to": "WASHng",
+      "demandMbps": 37150
+    },
+    {
+      "id": "KSCYng_LOSAng",
+      "from": "KSCYng",
+      "to": "LOSAng",
+      "demandMbps": 2783
+    },
+    {
+      "id": "KSCYng_HSTNng",
+      "from": "KSCYng",
+      "to": "HSTNng",
+      "demandMbps": 2893
+    },
+    {
+      "id": "NYCMng_LOSAng",
+      "from": "NYCMng",
+      "to": "LOSAng",
+      "demandMbps": 34167
+    },
+    {
+      "id": "NYCMng_CHINng",
+      "from": "NYCMng",
+      "to": "CHINng",
+      "demandMbps": 122327
+    },
+    {
+      "id": "STTLng_HSTNng",
+      "from": "STTLng",
+      "to": "HSTNng",
+      "demandMbps": 7754
+    },
+    {
+      "id": "KSCYng_DNVRng",
+      "from": "KSCYng",
+      "to": "DNVRng",
+      "demandMbps": 3962
+    },
+    {
+      "id": "IPLSng_KSCYng",
+      "from": "IPLSng",
+      "to": "KSCYng",
+      "demandMbps": 4841
+    },
+    {
+      "id": "ATLAM5_WASHng",
+      "from": "ATLAM5",
+      "to": "WASHng",
+      "demandMbps": 5538
+    },
+    {
+      "id": "CHINng_STTLng",
+      "from": "CHINng",
+      "to": "STTLng",
+      "demandMbps": 5082
+    },
+    {
+      "id": "CHINng_NYCMng",
+      "from": "CHINng",
+      "to": "NYCMng",
+      "demandMbps": 23882
+    },
+    {
+      "id": "STTLng_NYCMng",
+      "from": "STTLng",
+      "to": "NYCMng",
+      "demandMbps": 12889
+    },
+    {
+      "id": "KSCYng_SNVAng",
+      "from": "KSCYng",
+      "to": "SNVAng",
+      "demandMbps": 1213
+    },
+    {
+      "id": "NYCMng_KSCYng",
+      "from": "NYCMng",
+      "to": "KSCYng",
+      "demandMbps": 6894
+    },
+    {
+      "id": "STTLng_DNVRng",
+      "from": "STTLng",
+      "to": "DNVRng",
+      "demandMbps": 7469
+    },
+    {
+      "id": "SNVAng_CHINng",
+      "from": "SNVAng",
+      "to": "CHINng",
+      "demandMbps": 6961
+    },
+    {
+      "id": "SNVAng_ATLAM5",
+      "from": "SNVAng",
+      "to": "ATLAM5",
+      "demandMbps": 646
+    },
+    {
+      "id": "STTLng_CHINng",
+      "from": "STTLng",
+      "to": "CHINng",
+      "demandMbps": 24371
+    },
+    {
+      "id": "IPLSng_WASHng",
+      "from": "IPLSng",
+      "to": "WASHng",
+      "demandMbps": 13342
+    },
+    {
+      "id": "WASHng_LOSAng",
+      "from": "WASHng",
+      "to": "LOSAng",
+      "demandMbps": 44119
+    },
+    {
+      "id": "LOSAng_ATLAM5",
+      "from": "LOSAng",
+      "to": "ATLAM5",
+      "demandMbps": 1337
+    },
+    {
+      "id": "LOSAng_IPLSng",
+      "from": "LOSAng",
+      "to": "IPLSng",
+      "demandMbps": 11906
+    },
+    {
+      "id": "IPLSng_DNVRng",
+      "from": "IPLSng",
+      "to": "DNVRng",
+      "demandMbps": 10771
+    },
+    {
+      "id": "WASHng_IPLSng",
+      "from": "WASHng",
+      "to": "IPLSng",
+      "demandMbps": 10055
+    },
+    {
+      "id": "SNVAng_HSTNng",
+      "from": "SNVAng",
+      "to": "HSTNng",
+      "demandMbps": 2883
+    },
+    {
+      "id": "ATLAng_HSTNng",
+      "from": "ATLAng",
+      "to": "HSTNng",
+      "demandMbps": 56067
+    },
+    {
+      "id": "NYCMng_ATLAng",
+      "from": "NYCMng",
+      "to": "ATLAng",
+      "demandMbps": 17991
+    },
+    {
+      "id": "HSTNng_DNVRng",
+      "from": "HSTNng",
+      "to": "DNVRng",
+      "demandMbps": 1454
+    },
+    {
+      "id": "ATLAM5_CHINng",
+      "from": "ATLAM5",
+      "to": "CHINng",
+      "demandMbps": 3128
+    },
+    {
+      "id": "ATLAng_LOSAng",
+      "from": "ATLAng",
+      "to": "LOSAng",
+      "demandMbps": 69016
+    },
+    {
+      "id": "LOSAng_HSTNng",
+      "from": "LOSAng",
+      "to": "HSTNng",
+      "demandMbps": 161581
+    },
+    {
+      "id": "DNVRng_WASHng",
+      "from": "DNVRng",
+      "to": "WASHng",
+      "demandMbps": 10290
+    },
+    {
+      "id": "CHINng_ATLAng",
+      "from": "CHINng",
+      "to": "ATLAng",
+      "demandMbps": 36737
+    },
+    {
+      "id": "IPLSng_ATLAM5",
+      "from": "IPLSng",
+      "to": "ATLAM5",
+      "demandMbps": 1992
+    },
+    {
+      "id": "KSCYng_ATLAng",
+      "from": "KSCYng",
+      "to": "ATLAng",
+      "demandMbps": 2001
+    },
+    {
+      "id": "HSTNng_WASHng",
+      "from": "HSTNng",
+      "to": "WASHng",
+      "demandMbps": 15095
+    },
+    {
+      "id": "WASHng_STTLng",
+      "from": "WASHng",
+      "to": "STTLng",
+      "demandMbps": 7930
+    },
+    {
+      "id": "WASHng_ATLAng",
+      "from": "WASHng",
+      "to": "ATLAng",
+      "demandMbps": 25503
+    },
+    {
+      "id": "ATLAng_CHINng",
+      "from": "ATLAng",
+      "to": "CHINng",
+      "demandMbps": 6142
+    },
+    {
+      "id": "IPLSng_LOSAng",
+      "from": "IPLSng",
+      "to": "LOSAng",
+      "demandMbps": 22366
+    },
+    {
+      "id": "HSTNng_ATLAng",
+      "from": "HSTNng",
+      "to": "ATLAng",
+      "demandMbps": 26089
+    },
+    {
+      "id": "SNVAng_LOSAng",
+      "from": "SNVAng",
+      "to": "LOSAng",
+      "demandMbps": 9589
+    },
+    {
+      "id": "NYCMng_ATLAM5",
+      "from": "NYCMng",
+      "to": "ATLAM5",
+      "demandMbps": 1076
+    },
+    {
+      "id": "ATLAng_IPLSng",
+      "from": "ATLAng",
+      "to": "IPLSng",
+      "demandMbps": 9094
+    },
+    {
+      "id": "DNVRng_CHINng",
+      "from": "DNVRng",
+      "to": "CHINng",
+      "demandMbps": 14012
+    },
+    {
+      "id": "CHINng_IPLSng",
+      "from": "CHINng",
+      "to": "IPLSng",
+      "demandMbps": 14471
+    },
+    {
+      "id": "WASHng_HSTNng",
+      "from": "WASHng",
+      "to": "HSTNng",
+      "demandMbps": 26779
+    },
+    {
+      "id": "STTLng_SNVAng",
+      "from": "STTLng",
+      "to": "SNVAng",
+      "demandMbps": 26143
+    },
+    {
+      "id": "NYCMng_STTLng",
+      "from": "NYCMng",
+      "to": "STTLng",
+      "demandMbps": 8686
+    },
+    {
+      "id": "LOSAng_CHINng",
+      "from": "LOSAng",
+      "to": "CHINng",
+      "demandMbps": 424969
+    },
+    {
+      "id": "STTLng_WASHng",
+      "from": "STTLng",
+      "to": "WASHng",
+      "demandMbps": 16178
+    },
+    {
+      "id": "DNVRng_ATLAng",
+      "from": "DNVRng",
+      "to": "ATLAng",
+      "demandMbps": 3424
+    },
+    {
+      "id": "SNVAng_WASHng",
+      "from": "SNVAng",
+      "to": "WASHng",
+      "demandMbps": 3962
+    },
+    {
+      "id": "SNVAng_IPLSng",
+      "from": "SNVAng",
+      "to": "IPLSng",
+      "demandMbps": 3338
+    },
+    {
+      "id": "DNVRng_LOSAng",
+      "from": "DNVRng",
+      "to": "LOSAng",
+      "demandMbps": 7652
+    },
+    {
+      "id": "STTLng_KSCYng",
+      "from": "STTLng",
+      "to": "KSCYng",
+      "demandMbps": 13517
+    },
+    {
+      "id": "WASHng_SNVAng",
+      "from": "WASHng",
+      "to": "SNVAng",
+      "demandMbps": 6207
+    },
+    {
+      "id": "ATLAng_STTLng",
+      "from": "ATLAng",
+      "to": "STTLng",
+      "demandMbps": 2604
+    },
+    {
+      "id": "ATLAng_ATLAM5",
+      "from": "ATLAng",
+      "to": "ATLAM5",
+      "demandMbps": 2146
+    },
+    {
+      "id": "LOSAng_DNVRng",
+      "from": "LOSAng",
+      "to": "DNVRng",
+      "demandMbps": 6459
+    },
+    {
+      "id": "CHINng_KSCYng",
+      "from": "CHINng",
+      "to": "KSCYng",
+      "demandMbps": 33734
+    },
+    {
+      "id": "CHINng_HSTNng",
+      "from": "CHINng",
+      "to": "HSTNng",
+      "demandMbps": 329673
+    },
+    {
+      "id": "STTLng_ATLAng",
+      "from": "STTLng",
+      "to": "ATLAng",
+      "demandMbps": 41339
+    },
+    {
+      "id": "ATLAM5_LOSAng",
+      "from": "ATLAM5",
+      "to": "LOSAng",
+      "demandMbps": 1016
+    },
+    {
+      "id": "WASHng_ATLAM5",
+      "from": "WASHng",
+      "to": "ATLAM5",
+      "demandMbps": 1982
+    },
+    {
+      "id": "CHINng_SNVAng",
+      "from": "CHINng",
+      "to": "SNVAng",
+      "demandMbps": 3602
+    },
+    {
+      "id": "STTLng_ATLAM5",
+      "from": "STTLng",
+      "to": "ATLAM5",
+      "demandMbps": 932
+    },
+    {
+      "id": "ATLAM5_HSTNng",
+      "from": "ATLAM5",
+      "to": "HSTNng",
+      "demandMbps": 1754
+    },
+    {
+      "id": "IPLSng_ATLAng",
+      "from": "IPLSng",
+      "to": "ATLAng",
+      "demandMbps": 8016
+    },
+    {
+      "id": "ATLAng_SNVAng",
+      "from": "ATLAng",
+      "to": "SNVAng",
+      "demandMbps": 2174
+    },
+    {
+      "id": "ATLAM5_STTLng",
+      "from": "ATLAM5",
+      "to": "STTLng",
+      "demandMbps": 249
+    },
+    {
+      "id": "DNVRng_HSTNng",
+      "from": "DNVRng",
+      "to": "HSTNng",
+      "demandMbps": 7649
+    },
+    {
+      "id": "KSCYng_IPLSng",
+      "from": "KSCYng",
+      "to": "IPLSng",
+      "demandMbps": 3800
+    },
+    {
+      "id": "ATLAM5_ATLAng",
+      "from": "ATLAM5",
+      "to": "ATLAng",
+      "demandMbps": 1140
+    },
+    {
+      "id": "CHINng_WASHng",
+      "from": "CHINng",
+      "to": "WASHng",
+      "demandMbps": 21896
+    },
+    {
+      "id": "SNVAng_KSCYng",
+      "from": "SNVAng",
+      "to": "KSCYng",
+      "demandMbps": 2006
+    },
+    {
+      "id": "DNVRng_SNVAng",
+      "from": "DNVRng",
+      "to": "SNVAng",
+      "demandMbps": 22050
+    },
+    {
+      "id": "HSTNng_SNVAng",
+      "from": "HSTNng",
+      "to": "SNVAng",
+      "demandMbps": 630
+    },
+    {
+      "id": "HSTNng_NYCMng",
+      "from": "HSTNng",
+      "to": "NYCMng",
+      "demandMbps": 6840
+    },
+    {
+      "id": "HSTNng_CHINng",
+      "from": "HSTNng",
+      "to": "CHINng",
+      "demandMbps": 12913
+    },
+    {
+      "id": "IPLSng_HSTNng",
+      "from": "IPLSng",
+      "to": "HSTNng",
+      "demandMbps": 14702
+    },
+    {
+      "id": "HSTNng_KSCYng",
+      "from": "HSTNng",
+      "to": "KSCYng",
+      "demandMbps": 2026
+    },
+    {
+      "id": "LOSAng_ATLAng",
+      "from": "LOSAng",
+      "to": "ATLAng",
+      "demandMbps": 44484
+    },
+    {
+      "id": "LOSAng_WASHng",
+      "from": "LOSAng",
+      "to": "WASHng",
+      "demandMbps": 71197
+    },
+    {
+      "id": "DNVRng_STTLng",
+      "from": "DNVRng",
+      "to": "STTLng",
+      "demandMbps": 6470
+    },
+    {
+      "id": "STTLng_LOSAng",
+      "from": "STTLng",
+      "to": "LOSAng",
+      "demandMbps": 36468
+    },
+    {
+      "id": "ATLAng_DNVRng",
+      "from": "ATLAng",
+      "to": "DNVRng",
+      "demandMbps": 3360
+    },
+    {
+      "id": "ATLAng_KSCYng",
+      "from": "ATLAng",
+      "to": "KSCYng",
+      "demandMbps": 2429
+    },
+    {
+      "id": "STTLng_IPLSng",
+      "from": "STTLng",
+      "to": "IPLSng",
+      "demandMbps": 29555
+    },
+    {
+      "id": "NYCMng_WASHng",
+      "from": "NYCMng",
+      "to": "WASHng",
+      "demandMbps": 47980
+    },
+    {
+      "id": "SNVAng_ATLAng",
+      "from": "SNVAng",
+      "to": "ATLAng",
+      "demandMbps": 955
+    },
+    {
+      "id": "NYCMng_HSTNng",
+      "from": "NYCMng",
+      "to": "HSTNng",
+      "demandMbps": 32998
+    },
+    {
+      "id": "ATLAM5_NYCMng",
+      "from": "ATLAM5",
+      "to": "NYCMng",
+      "demandMbps": 1149
+    },
+    {
+      "id": "WASHng_CHINng",
+      "from": "WASHng",
+      "to": "CHINng",
+      "demandMbps": 34597
+    },
+    {
+      "id": "KSCYng_CHINng",
+      "from": "KSCYng",
+      "to": "CHINng",
+      "demandMbps": 7815
+    },
+    {
+      "id": "IPLSng_SNVAng",
+      "from": "IPLSng",
+      "to": "SNVAng",
+      "demandMbps": 2094
+    },
+    {
+      "id": "ATLAM5_DNVRng",
+      "from": "ATLAM5",
+      "to": "DNVRng",
+      "demandMbps": 415
+    },
+    {
+      "id": "CHINng_LOSAng",
+      "from": "CHINng",
+      "to": "LOSAng",
+      "demandMbps": 385991
+    },
+    {
+      "id": "NYCMng_IPLSng",
+      "from": "NYCMng",
+      "to": "IPLSng",
+      "demandMbps": 8773
+    },
+    {
+      "id": "DNVRng_NYCMng",
+      "from": "DNVRng",
+      "to": "NYCMng",
+      "demandMbps": 6177
+    },
+    {
+      "id": "KSCYng_ATLAM5",
+      "from": "KSCYng",
+      "to": "ATLAM5",
+      "demandMbps": 745
+    },
+    {
+      "id": "SNVAng_STTLng",
+      "from": "SNVAng",
+      "to": "STTLng",
+      "demandMbps": 6139
+    },
+    {
+      "id": "NYCMng_DNVRng",
+      "from": "NYCMng",
+      "to": "DNVRng",
+      "demandMbps": 11677
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import {PanelLanguageContext,translatePanelText} from './PanelLanguage';
 import QuickJiraActions from './QuickJiraActions';
 import BenchmarkSummary from './BenchmarkSummary';
-import RiskWorkspace from './RiskWorkspace';
+import DemoWorkspace from './DemoWorkspace';
 import SiteConfigDraft from './SiteConfigDraft';
 import AdvancedAnalysis from './AdvancedAnalysis';
 import React, { useEffect, useState } from 'react';
@@ -115,7 +115,7 @@ function App() {
         ].map(([id,title])=><button key={id} type="button" aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}>{panelT(title)}</button>))}
       </nav>
       <div hidden={tab!=='overview'}>
-        <RiskWorkspace siteMode={siteMode} lang={lang} revisionSignal={workspaceRevision} onNavigateActions={()=>setTab('actions')}
+        <DemoWorkspace siteMode={siteMode} lang={lang} revisionSignal={workspaceRevision} onNavigateActions={()=>setTab('actions')}
           disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}/>
       </div>
       <div hidden={tab!=='planner'}>

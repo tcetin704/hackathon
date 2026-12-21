@@ -1,0 +1,3169 @@
+{
+  "id": "geant",
+  "name": "GÉANT",
+  "year": 2005,
+  "source": "https://sndlib.put.poznan.pl/geant.overview.action",
+  "capacityBasis": "ONE_PUBLISHED_MODULE",
+  "nodes": [
+    {
+      "id": "at1.at",
+      "name": "at1.at",
+      "longitude": 16.3729,
+      "latitude": 48.2091
+    },
+    {
+      "id": "be1.be",
+      "name": "be1.be",
+      "longitude": 4.3518,
+      "latitude": 50.8469
+    },
+    {
+      "id": "ch1.ch",
+      "name": "ch1.ch",
+      "longitude": 6.1399,
+      "latitude": 46.2038
+    },
+    {
+      "id": "cz1.cz",
+      "name": "cz1.cz",
+      "longitude": 14.4423,
+      "latitude": 50.0785
+    },
+    {
+      "id": "de1.de",
+      "name": "de1.de",
+      "longitude": 8.6842,
+      "latitude": 50.1122
+    },
+    {
+      "id": "es1.es",
+      "name": "es1.es",
+      "longitude": -3.7033,
+      "latitude": 40.4167
+    },
+    {
+      "id": "fr1.fr",
+      "name": "fr1.fr",
+      "longitude": 2.351,
+      "latitude": 48.8566
+    },
+    {
+      "id": "gr1.gr",
+      "name": "gr1.gr",
+      "longitude": 23.5808,
+      "latitude": 37.9778
+    },
+    {
+      "id": "hr1.hr",
+      "name": "hr1.hr",
+      "longitude": 15.9644,
+      "latitude": 45.8071
+    },
+    {
+      "id": "hu1.hu",
+      "name": "hu1.hu",
+      "longitude": 19.0936,
+      "latitude": 47.4976
+    },
+    {
+      "id": "ie1.ie",
+      "name": "ie1.ie",
+      "longitude": -6.2573,
+      "latitude": 53.3416
+    },
+    {
+      "id": "il1.il",
+      "name": "il1.il",
+      "longitude": 34.8097,
+      "latitude": 32.0714
+    },
+    {
+      "id": "it1.it",
+      "name": "it1.it",
+      "longitude": 9.19,
+      "latitude": 45.4642
+    },
+    {
+      "id": "lu1.lu",
+      "name": "lu1.lu",
+      "longitude": 6.1296,
+      "latitude": 49.6112
+    },
+    {
+      "id": "nl1.nl",
+      "name": "nl1.nl",
+      "longitude": 4.9407,
+      "latitude": 52.3236
+    },
+    {
+      "id": "ny1.ny",
+      "name": "ny1.ny",
+      "longitude": -73.94384,
+      "latitude": 40.6698
+    },
+    {
+      "id": "pl1.pl",
+      "name": "pl1.pl",
+      "longitude": 16.8874,
+      "latitude": 52.3963
+    },
+    {
+      "id": "pt1.pt",
+      "name": "pt1.pt",
+      "longitude": -9.1363,
+      "latitude": 38.7073
+    },
+    {
+      "id": "se1.se",
+      "name": "se1.se",
+      "longitude": 17.8742,
+      "latitude": 59.3617
+    },
+    {
+      "id": "si1.si",
+      "name": "si1.si",
+      "longitude": 14.5148,
+      "latitude": 46.0574
+    },
+    {
+      "id": "sk1.sk",
+      "name": "sk1.sk",
+      "longitude": 17.1297,
+      "latitude": 48.1531
+    },
+    {
+      "id": "uk1.uk",
+      "name": "uk1.uk",
+      "longitude": -0.1264,
+      "latitude": 51.5086
+    }
+  ],
+  "links": [
+    {
+      "id": "at1.at_ch1.ch",
+      "from": "at1.at",
+      "to": "ch1.ch",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "at1.at_de1.de",
+      "from": "at1.at",
+      "to": "de1.de",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "at1.at_hu1.hu",
+      "from": "at1.at",
+      "to": "hu1.hu",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "at1.at_ny1.ny",
+      "from": "at1.at",
+      "to": "ny1.ny",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "at1.at_si1.si",
+      "from": "at1.at",
+      "to": "si1.si",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "be1.be_fr1.fr",
+      "from": "be1.be",
+      "to": "fr1.fr",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "be1.be_lu1.lu",
+      "from": "be1.be",
+      "to": "lu1.lu",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "be1.be_nl1.nl",
+      "from": "be1.be",
+      "to": "nl1.nl",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "ch1.ch_fr1.fr",
+      "from": "ch1.ch",
+      "to": "fr1.fr",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "ch1.ch_it1.it",
+      "from": "ch1.ch",
+      "to": "it1.it",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "cz1.cz_de1.de",
+      "from": "cz1.cz",
+      "to": "de1.de",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "cz1.cz_pl1.pl",
+      "from": "cz1.cz",
+      "to": "pl1.pl",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "cz1.cz_sk1.sk",
+      "from": "cz1.cz",
+      "to": "sk1.sk",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "de1.de_fr1.fr",
+      "from": "de1.de",
+      "to": "fr1.fr",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "de1.de_gr1.gr",
+      "from": "de1.de",
+      "to": "gr1.gr",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "de1.de_ie1.ie",
+      "from": "de1.de",
+      "to": "ie1.ie",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "de1.de_it1.it",
+      "from": "de1.de",
+      "to": "it1.it",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "de1.de_nl1.nl",
+      "from": "de1.de",
+      "to": "nl1.nl",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "de1.de_se1.se",
+      "from": "de1.de",
+      "to": "se1.se",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "es1.es_fr1.fr",
+      "from": "es1.es",
+      "to": "fr1.fr",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "es1.es_it1.it",
+      "from": "es1.es",
+      "to": "it1.it",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "es1.es_pt1.pt",
+      "from": "es1.es",
+      "to": "pt1.pt",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "fr1.fr_lu1.lu",
+      "from": "fr1.fr",
+      "to": "lu1.lu",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "fr1.fr_uk1.uk",
+      "from": "fr1.fr",
+      "to": "uk1.uk",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "gr1.gr_it1.it",
+      "from": "gr1.gr",
+      "to": "it1.it",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "hr1.hr_hu1.hu",
+      "from": "hr1.hr",
+      "to": "hu1.hu",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "hr1.hr_si1.si",
+      "from": "hr1.hr",
+      "to": "si1.si",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "hu1.hu_sk1.sk",
+      "from": "hu1.hu",
+      "to": "sk1.sk",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "ie1.ie_uk1.uk",
+      "from": "ie1.ie",
+      "to": "uk1.uk",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "il1.il_it1.it",
+      "from": "il1.il",
+      "to": "it1.it",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "il1.il_nl1.nl",
+      "from": "il1.il",
+      "to": "nl1.nl",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "nl1.nl_uk1.uk",
+      "from": "nl1.nl",
+      "to": "uk1.uk",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "ny1.ny_uk1.uk",
+      "from": "ny1.ny",
+      "to": "uk1.uk",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "pl1.pl_se1.se",
+      "from": "pl1.pl",
+      "to": "se1.se",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "pt1.pt_uk1.uk",
+      "from": "pt1.pt",
+      "to": "uk1.uk",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    },
+    {
+      "id": "se1.se_uk1.uk",
+      "from": "se1.se",
+      "to": "uk1.uk",
+      "direction": "BIDIRECTIONAL",
+      "capacityMbps": 40000
+    }
+  ],
+  "demands": [
+    {
+      "id": "ny1.ny_il1.il",
+      "from": "ny1.ny",
+      "to": "il1.il",
+      "demandMbps": 3003
+    },
+    {
+      "id": "de1.de_ie1.ie",
+      "from": "de1.de",
+      "to": "ie1.ie",
+      "demandMbps": 134
+    },
+    {
+      "id": "cz1.cz_ny1.ny",
+      "from": "cz1.cz",
+      "to": "ny1.ny",
+      "demandMbps": 13138
+    },
+    {
+      "id": "hr1.hr_cz1.cz",
+      "from": "hr1.hr",
+      "to": "cz1.cz",
+      "demandMbps": 135
+    },
+    {
+      "id": "lu1.lu_cz1.cz",
+      "from": "lu1.lu",
+      "to": "cz1.cz",
+      "demandMbps": 14
+    },
+    {
+      "id": "de1.de_hr1.hr",
+      "from": "de1.de",
+      "to": "hr1.hr",
+      "demandMbps": 4138
+    },
+    {
+      "id": "si1.si_ie1.ie",
+      "from": "si1.si",
+      "to": "ie1.ie",
+      "demandMbps": 38
+    },
+    {
+      "id": "de1.de_il1.il",
+      "from": "de1.de",
+      "to": "il1.il",
+      "demandMbps": 3211
+    },
+    {
+      "id": "ny1.ny_nl1.nl",
+      "from": "ny1.ny",
+      "to": "nl1.nl",
+      "demandMbps": 535
+    },
+    {
+      "id": "ny1.ny_se1.se",
+      "from": "ny1.ny",
+      "to": "se1.se",
+      "demandMbps": 5156
+    },
+    {
+      "id": "de1.de_fr1.fr",
+      "from": "de1.de",
+      "to": "fr1.fr",
+      "demandMbps": 1205
+    },
+    {
+      "id": "be1.be_at1.at",
+      "from": "be1.be",
+      "to": "at1.at",
+      "demandMbps": 46267
+    },
+    {
+      "id": "at1.at_it1.it",
+      "from": "at1.at",
+      "to": "it1.it",
+      "demandMbps": 2033
+    },
+    {
+      "id": "si1.si_pl1.pl",
+      "from": "si1.si",
+      "to": "pl1.pl",
+      "demandMbps": 269
+    },
+    {
+      "id": "ch1.ch_cz1.cz",
+      "from": "ch1.ch",
+      "to": "cz1.cz",
+      "demandMbps": 7069
+    },
+    {
+      "id": "cz1.cz_es1.es",
+      "from": "cz1.cz",
+      "to": "es1.es",
+      "demandMbps": 556
+    },
+    {
+      "id": "si1.si_uk1.uk",
+      "from": "si1.si",
+      "to": "uk1.uk",
+      "demandMbps": 1294
+    },
+    {
+      "id": "it1.it_pt1.pt",
+      "from": "it1.it",
+      "to": "pt1.pt",
+      "demandMbps": 1786
+    },
+    {
+      "id": "nl1.nl_il1.il",
+      "from": "nl1.nl",
+      "to": "il1.il",
+      "demandMbps": 578
+    },
+    {
+      "id": "gr1.gr_it1.it",
+      "from": "gr1.gr",
+      "to": "it1.it",
+      "demandMbps": 102
+    },
+    {
+      "id": "it1.it_se1.se",
+      "from": "it1.it",
+      "to": "se1.se",
+      "demandMbps": 8485
+    },
+    {
+      "id": "it1.it_cz1.cz",
+      "from": "it1.it",
+      "to": "cz1.cz",
+      "demandMbps": 160
+    },
+    {
+      "id": "at1.at_nl1.nl",
+      "from": "at1.at",
+      "to": "nl1.nl",
+      "demandMbps": 725
+    },
+    {
+      "id": "pl1.pl_be1.be",
+      "from": "pl1.pl",
+      "to": "be1.be",
+      "demandMbps": 710
+    },
+    {
+      "id": "be1.be_uk1.uk",
+      "from": "be1.be",
+      "to": "uk1.uk",
+      "demandMbps": 34415
+    },
+    {
+      "id": "fr1.fr_ny1.ny",
+      "from": "fr1.fr",
+      "to": "ny1.ny",
+      "demandMbps": 8677
+    },
+    {
+      "id": "ny1.ny_hu1.hu",
+      "from": "ny1.ny",
+      "to": "hu1.hu",
+      "demandMbps": 1753
+    },
+    {
+      "id": "se1.se_il1.il",
+      "from": "se1.se",
+      "to": "il1.il",
+      "demandMbps": 156
+    },
+    {
+      "id": "lu1.lu_nl1.nl",
+      "from": "lu1.lu",
+      "to": "nl1.nl",
+      "demandMbps": 35
+    },
+    {
+      "id": "fr1.fr_gr1.gr",
+      "from": "fr1.fr",
+      "to": "gr1.gr",
+      "demandMbps": 1179
+    },
+    {
+      "id": "il1.il_uk1.uk",
+      "from": "il1.il",
+      "to": "uk1.uk",
+      "demandMbps": 779
+    },
+    {
+      "id": "ch1.ch_si1.si",
+      "from": "ch1.ch",
+      "to": "si1.si",
+      "demandMbps": 2304
+    },
+    {
+      "id": "es1.es_hr1.hr",
+      "from": "es1.es",
+      "to": "hr1.hr",
+      "demandMbps": 822
+    },
+    {
+      "id": "lu1.lu_it1.it",
+      "from": "lu1.lu",
+      "to": "it1.it",
+      "demandMbps": 13
+    },
+    {
+      "id": "de1.de_pl1.pl",
+      "from": "de1.de",
+      "to": "pl1.pl",
+      "demandMbps": 4172
+    },
+    {
+      "id": "de1.de_ny1.ny",
+      "from": "de1.de",
+      "to": "ny1.ny",
+      "demandMbps": 3406
+    },
+    {
+      "id": "pl1.pl_es1.es",
+      "from": "pl1.pl",
+      "to": "es1.es",
+      "demandMbps": 653
+    },
+    {
+      "id": "at1.at_gr1.gr",
+      "from": "at1.at",
+      "to": "gr1.gr",
+      "demandMbps": 8167
+    },
+    {
+      "id": "it1.it_fr1.fr",
+      "from": "it1.it",
+      "to": "fr1.fr",
+      "demandMbps": 2343
+    },
+    {
+      "id": "fr1.fr_il1.il",
+      "from": "fr1.fr",
+      "to": "il1.il",
+      "demandMbps": 136
+    },
+    {
+      "id": "es1.es_fr1.fr",
+      "from": "es1.es",
+      "to": "fr1.fr",
+      "demandMbps": 856
+    },
+    {
+      "id": "nl1.nl_sk1.sk",
+      "from": "nl1.nl",
+      "to": "sk1.sk",
+      "demandMbps": 1067
+    },
+    {
+      "id": "il1.il_nl1.nl",
+      "from": "il1.il",
+      "to": "nl1.nl",
+      "demandMbps": 85
+    },
+    {
+      "id": "lu1.lu_se1.se",
+      "from": "lu1.lu",
+      "to": "se1.se",
+      "demandMbps": 538
+    },
+    {
+      "id": "il1.il_hr1.hr",
+      "from": "il1.il",
+      "to": "hr1.hr",
+      "demandMbps": 14
+    },
+    {
+      "id": "lu1.lu_ie1.ie",
+      "from": "lu1.lu",
+      "to": "ie1.ie",
+      "demandMbps": 35
+    },
+    {
+      "id": "gr1.gr_lu1.lu",
+      "from": "gr1.gr",
+      "to": "lu1.lu",
+      "demandMbps": 8
+    },
+    {
+      "id": "be1.be_pl1.pl",
+      "from": "be1.be",
+      "to": "pl1.pl",
+      "demandMbps": 10180
+    },
+    {
+      "id": "hu1.hu_de1.de",
+      "from": "hu1.hu",
+      "to": "de1.de",
+      "demandMbps": 13369
+    },
+    {
+      "id": "pt1.pt_pl1.pl",
+      "from": "pt1.pt",
+      "to": "pl1.pl",
+      "demandMbps": 42
+    },
+    {
+      "id": "si1.si_lu1.lu",
+      "from": "si1.si",
+      "to": "lu1.lu",
+      "demandMbps": 4
+    },
+    {
+      "id": "il1.il_ie1.ie",
+      "from": "il1.il",
+      "to": "ie1.ie",
+      "demandMbps": 9
+    },
+    {
+      "id": "sk1.sk_pt1.pt",
+      "from": "sk1.sk",
+      "to": "pt1.pt",
+      "demandMbps": 8500
+    },
+    {
+      "id": "nl1.nl_ny1.ny",
+      "from": "nl1.nl",
+      "to": "ny1.ny",
+      "demandMbps": 78
+    },
+    {
+      "id": "be1.be_es1.es",
+      "from": "be1.be",
+      "to": "es1.es",
+      "demandMbps": 7141
+    },
+    {
+      "id": "hu1.hu_pt1.pt",
+      "from": "hu1.hu",
+      "to": "pt1.pt",
+      "demandMbps": 70
+    },
+    {
+      "id": "it1.it_at1.at",
+      "from": "it1.it",
+      "to": "at1.at",
+      "demandMbps": 2748
+    },
+    {
+      "id": "hu1.hu_si1.si",
+      "from": "hu1.hu",
+      "to": "si1.si",
+      "demandMbps": 433
+    },
+    {
+      "id": "lu1.lu_sk1.sk",
+      "from": "lu1.lu",
+      "to": "sk1.sk",
+      "demandMbps": 6
+    },
+    {
+      "id": "lu1.lu_ny1.ny",
+      "from": "lu1.lu",
+      "to": "ny1.ny",
+      "demandMbps": 204
+    },
+    {
+      "id": "pl1.pl_il1.il",
+      "from": "pl1.pl",
+      "to": "il1.il",
+      "demandMbps": 65
+    },
+    {
+      "id": "uk1.uk_es1.es",
+      "from": "uk1.uk",
+      "to": "es1.es",
+      "demandMbps": 778
+    },
+    {
+      "id": "es1.es_uk1.uk",
+      "from": "es1.es",
+      "to": "uk1.uk",
+      "demandMbps": 4009
+    },
+    {
+      "id": "ch1.ch_ny1.ny",
+      "from": "ch1.ch",
+      "to": "ny1.ny",
+      "demandMbps": 26620
+    },
+    {
+      "id": "il1.il_ny1.ny",
+      "from": "il1.il",
+      "to": "ny1.ny",
+      "demandMbps": 194
+    },
+    {
+      "id": "hr1.hr_il1.il",
+      "from": "hr1.hr",
+      "to": "il1.il",
+      "demandMbps": 27
+    },
+    {
+      "id": "ie1.ie_il1.il",
+      "from": "ie1.ie",
+      "to": "il1.il",
+      "demandMbps": 60
+    },
+    {
+      "id": "it1.it_be1.be",
+      "from": "it1.it",
+      "to": "be1.be",
+      "demandMbps": 943
+    },
+    {
+      "id": "hu1.hu_be1.be",
+      "from": "hu1.hu",
+      "to": "be1.be",
+      "demandMbps": 124
+    },
+    {
+      "id": "ie1.ie_si1.si",
+      "from": "ie1.ie",
+      "to": "si1.si",
+      "demandMbps": 65
+    },
+    {
+      "id": "ny1.ny_pl1.pl",
+      "from": "ny1.ny",
+      "to": "pl1.pl",
+      "demandMbps": 504
+    },
+    {
+      "id": "ch1.ch_il1.il",
+      "from": "ch1.ch",
+      "to": "il1.il",
+      "demandMbps": 1937
+    },
+    {
+      "id": "ny1.ny_sk1.sk",
+      "from": "ny1.ny",
+      "to": "sk1.sk",
+      "demandMbps": 336
+    },
+    {
+      "id": "pl1.pl_fr1.fr",
+      "from": "pl1.pl",
+      "to": "fr1.fr",
+      "demandMbps": 2041
+    },
+    {
+      "id": "lu1.lu_be1.be",
+      "from": "lu1.lu",
+      "to": "be1.be",
+      "demandMbps": 27
+    },
+    {
+      "id": "ny1.ny_de1.de",
+      "from": "ny1.ny",
+      "to": "de1.de",
+      "demandMbps": 35420
+    },
+    {
+      "id": "be1.be_hu1.hu",
+      "from": "be1.be",
+      "to": "hu1.hu",
+      "demandMbps": 1781
+    },
+    {
+      "id": "uk1.uk_cz1.cz",
+      "from": "uk1.uk",
+      "to": "cz1.cz",
+      "demandMbps": 421
+    },
+    {
+      "id": "hr1.hr_at1.at",
+      "from": "hr1.hr",
+      "to": "at1.at",
+      "demandMbps": 6304
+    },
+    {
+      "id": "at1.at_ie1.ie",
+      "from": "at1.at",
+      "to": "ie1.ie",
+      "demandMbps": 66
+    },
+    {
+      "id": "pl1.pl_at1.at",
+      "from": "pl1.pl",
+      "to": "at1.at",
+      "demandMbps": 59
+    },
+    {
+      "id": "es1.es_ch1.ch",
+      "from": "es1.es",
+      "to": "ch1.ch",
+      "demandMbps": 3277
+    },
+    {
+      "id": "nl1.nl_de1.de",
+      "from": "nl1.nl",
+      "to": "de1.de",
+      "demandMbps": 21941
+    },
+    {
+      "id": "fr1.fr_ie1.ie",
+      "from": "fr1.fr",
+      "to": "ie1.ie",
+      "demandMbps": 435
+    },
+    {
+      "id": "ny1.ny_hr1.hr",
+      "from": "ny1.ny",
+      "to": "hr1.hr",
+      "demandMbps": 836
+    },
+    {
+      "id": "si1.si_pt1.pt",
+      "from": "si1.si",
+      "to": "pt1.pt",
+      "demandMbps": 52
+    },
+    {
+      "id": "de1.de_ch1.ch",
+      "from": "de1.de",
+      "to": "ch1.ch",
+      "demandMbps": 990
+    },
+    {
+      "id": "lu1.lu_gr1.gr",
+      "from": "lu1.lu",
+      "to": "gr1.gr",
+      "demandMbps": 7
+    },
+    {
+      "id": "hr1.hr_gr1.gr",
+      "from": "hr1.hr",
+      "to": "gr1.gr",
+      "demandMbps": 109
+    },
+    {
+      "id": "uk1.uk_ie1.ie",
+      "from": "uk1.uk",
+      "to": "ie1.ie",
+      "demandMbps": 10
+    },
+    {
+      "id": "at1.at_si1.si",
+      "from": "at1.at",
+      "to": "si1.si",
+      "demandMbps": 42759
+    },
+    {
+      "id": "uk1.uk_gr1.gr",
+      "from": "uk1.uk",
+      "to": "gr1.gr",
+      "demandMbps": 161
+    },
+    {
+      "id": "pl1.pl_si1.si",
+      "from": "pl1.pl",
+      "to": "si1.si",
+      "demandMbps": 1333
+    },
+    {
+      "id": "it1.it_si1.si",
+      "from": "it1.it",
+      "to": "si1.si",
+      "demandMbps": 1027
+    },
+    {
+      "id": "ch1.ch_ie1.ie",
+      "from": "ch1.ch",
+      "to": "ie1.ie",
+      "demandMbps": 273
+    },
+    {
+      "id": "lu1.lu_uk1.uk",
+      "from": "lu1.lu",
+      "to": "uk1.uk",
+      "demandMbps": 3151
+    },
+    {
+      "id": "es1.es_pl1.pl",
+      "from": "es1.es",
+      "to": "pl1.pl",
+      "demandMbps": 240
+    },
+    {
+      "id": "hr1.hr_nl1.nl",
+      "from": "hr1.hr",
+      "to": "nl1.nl",
+      "demandMbps": 292
+    },
+    {
+      "id": "ie1.ie_es1.es",
+      "from": "ie1.ie",
+      "to": "es1.es",
+      "demandMbps": 950
+    },
+    {
+      "id": "be1.be_de1.de",
+      "from": "be1.be",
+      "to": "de1.de",
+      "demandMbps": 35565
+    },
+    {
+      "id": "uk1.uk_lu1.lu",
+      "from": "uk1.uk",
+      "to": "lu1.lu",
+      "demandMbps": 2823
+    },
+    {
+      "id": "ie1.ie_ch1.ch",
+      "from": "ie1.ie",
+      "to": "ch1.ch",
+      "demandMbps": 403
+    },
+    {
+      "id": "sk1.sk_pl1.pl",
+      "from": "sk1.sk",
+      "to": "pl1.pl",
+      "demandMbps": 5
+    },
+    {
+      "id": "se1.se_sk1.sk",
+      "from": "se1.se",
+      "to": "sk1.sk",
+      "demandMbps": 270
+    },
+    {
+      "id": "lu1.lu_pt1.pt",
+      "from": "lu1.lu",
+      "to": "pt1.pt",
+      "demandMbps": 23
+    },
+    {
+      "id": "gr1.gr_ie1.ie",
+      "from": "gr1.gr",
+      "to": "ie1.ie",
+      "demandMbps": 78
+    },
+    {
+      "id": "be1.be_il1.il",
+      "from": "be1.be",
+      "to": "il1.il",
+      "demandMbps": 639
+    },
+    {
+      "id": "il1.il_it1.it",
+      "from": "il1.il",
+      "to": "it1.it",
+      "demandMbps": 902
+    },
+    {
+      "id": "ny1.ny_it1.it",
+      "from": "ny1.ny",
+      "to": "it1.it",
+      "demandMbps": 2164
+    },
+    {
+      "id": "it1.it_gr1.gr",
+      "from": "it1.it",
+      "to": "gr1.gr",
+      "demandMbps": 3046
+    },
+    {
+      "id": "ny1.ny_ie1.ie",
+      "from": "ny1.ny",
+      "to": "ie1.ie",
+      "demandMbps": 136
+    },
+    {
+      "id": "gr1.gr_sk1.sk",
+      "from": "gr1.gr",
+      "to": "sk1.sk",
+      "demandMbps": 239
+    },
+    {
+      "id": "uk1.uk_it1.it",
+      "from": "uk1.uk",
+      "to": "it1.it",
+      "demandMbps": 586
+    },
+    {
+      "id": "lu1.lu_il1.il",
+      "from": "lu1.lu",
+      "to": "il1.il",
+      "demandMbps": 13
+    },
+    {
+      "id": "fr1.fr_be1.be",
+      "from": "fr1.fr",
+      "to": "be1.be",
+      "demandMbps": 2309
+    },
+    {
+      "id": "uk1.uk_at1.at",
+      "from": "uk1.uk",
+      "to": "at1.at",
+      "demandMbps": 165
+    },
+    {
+      "id": "de1.de_si1.si",
+      "from": "de1.de",
+      "to": "si1.si",
+      "demandMbps": 15336
+    },
+    {
+      "id": "ny1.ny_uk1.uk",
+      "from": "ny1.ny",
+      "to": "uk1.uk",
+      "demandMbps": 14310
+    },
+    {
+      "id": "be1.be_ny1.ny",
+      "from": "be1.be",
+      "to": "ny1.ny",
+      "demandMbps": 117644
+    },
+    {
+      "id": "nl1.nl_hr1.hr",
+      "from": "nl1.nl",
+      "to": "hr1.hr",
+      "demandMbps": 1056
+    },
+    {
+      "id": "si1.si_hu1.hu",
+      "from": "si1.si",
+      "to": "hu1.hu",
+      "demandMbps": 4941
+    },
+    {
+      "id": "pt1.pt_si1.si",
+      "from": "pt1.pt",
+      "to": "si1.si",
+      "demandMbps": 41
+    },
+    {
+      "id": "cz1.cz_il1.il",
+      "from": "cz1.cz",
+      "to": "il1.il",
+      "demandMbps": 245
+    },
+    {
+      "id": "il1.il_sk1.sk",
+      "from": "il1.il",
+      "to": "sk1.sk",
+      "demandMbps": 24
+    },
+    {
+      "id": "gr1.gr_es1.es",
+      "from": "gr1.gr",
+      "to": "es1.es",
+      "demandMbps": 111
+    },
+    {
+      "id": "se1.se_lu1.lu",
+      "from": "se1.se",
+      "to": "lu1.lu",
+      "demandMbps": 201
+    },
+    {
+      "id": "si1.si_il1.il",
+      "from": "si1.si",
+      "to": "il1.il",
+      "demandMbps": 16
+    },
+    {
+      "id": "se1.se_it1.it",
+      "from": "se1.se",
+      "to": "it1.it",
+      "demandMbps": 449
+    },
+    {
+      "id": "hu1.hu_ch1.ch",
+      "from": "hu1.hu",
+      "to": "ch1.ch",
+      "demandMbps": 389
+    },
+    {
+      "id": "gr1.gr_pt1.pt",
+      "from": "gr1.gr",
+      "to": "pt1.pt",
+      "demandMbps": 58
+    },
+    {
+      "id": "at1.at_ny1.ny",
+      "from": "at1.at",
+      "to": "ny1.ny",
+      "demandMbps": 514
+    },
+    {
+      "id": "ie1.ie_hu1.hu",
+      "from": "ie1.ie",
+      "to": "hu1.hu",
+      "demandMbps": 689
+    },
+    {
+      "id": "de1.de_at1.at",
+      "from": "de1.de",
+      "to": "at1.at",
+      "demandMbps": 1741
+    },
+    {
+      "id": "gr1.gr_ch1.ch",
+      "from": "gr1.gr",
+      "to": "ch1.ch",
+      "demandMbps": 549
+    },
+    {
+      "id": "se1.se_ie1.ie",
+      "from": "se1.se",
+      "to": "ie1.ie",
+      "demandMbps": 231
+    },
+    {
+      "id": "de1.de_be1.be",
+      "from": "de1.de",
+      "to": "be1.be",
+      "demandMbps": 685
+    },
+    {
+      "id": "gr1.gr_be1.be",
+      "from": "gr1.gr",
+      "to": "be1.be",
+      "demandMbps": 208
+    },
+    {
+      "id": "ie1.ie_pl1.pl",
+      "from": "ie1.ie",
+      "to": "pl1.pl",
+      "demandMbps": 1801
+    },
+    {
+      "id": "gr1.gr_nl1.nl",
+      "from": "gr1.gr",
+      "to": "nl1.nl",
+      "demandMbps": 287
+    },
+    {
+      "id": "si1.si_ch1.ch",
+      "from": "si1.si",
+      "to": "ch1.ch",
+      "demandMbps": 634
+    },
+    {
+      "id": "il1.il_fr1.fr",
+      "from": "il1.il",
+      "to": "fr1.fr",
+      "demandMbps": 110
+    },
+    {
+      "id": "hr1.hr_ie1.ie",
+      "from": "hr1.hr",
+      "to": "ie1.ie",
+      "demandMbps": 83
+    },
+    {
+      "id": "hu1.hu_se1.se",
+      "from": "hu1.hu",
+      "to": "se1.se",
+      "demandMbps": 4067
+    },
+    {
+      "id": "fr1.fr_pl1.pl",
+      "from": "fr1.fr",
+      "to": "pl1.pl",
+      "demandMbps": 1298
+    },
+    {
+      "id": "gr1.gr_ny1.ny",
+      "from": "gr1.gr",
+      "to": "ny1.ny",
+      "demandMbps": 149
+    },
+    {
+      "id": "pl1.pl_hr1.hr",
+      "from": "pl1.pl",
+      "to": "hr1.hr",
+      "demandMbps": 3325
+    },
+    {
+      "id": "se1.se_hr1.hr",
+      "from": "se1.se",
+      "to": "hr1.hr",
+      "demandMbps": 568
+    },
+    {
+      "id": "ie1.ie_de1.de",
+      "from": "ie1.ie",
+      "to": "de1.de",
+      "demandMbps": 44044
+    },
+    {
+      "id": "hr1.hr_pt1.pt",
+      "from": "hr1.hr",
+      "to": "pt1.pt",
+      "demandMbps": 46
+    },
+    {
+      "id": "it1.it_lu1.lu",
+      "from": "it1.it",
+      "to": "lu1.lu",
+      "demandMbps": 29
+    },
+    {
+      "id": "nl1.nl_fr1.fr",
+      "from": "nl1.nl",
+      "to": "fr1.fr",
+      "demandMbps": 2834
+    },
+    {
+      "id": "it1.it_de1.de",
+      "from": "it1.it",
+      "to": "de1.de",
+      "demandMbps": 11963
+    },
+    {
+      "id": "gr1.gr_si1.si",
+      "from": "gr1.gr",
+      "to": "si1.si",
+      "demandMbps": 202
+    },
+    {
+      "id": "il1.il_se1.se",
+      "from": "il1.il",
+      "to": "se1.se",
+      "demandMbps": 1069
+    },
+    {
+      "id": "nl1.nl_pl1.pl",
+      "from": "nl1.nl",
+      "to": "pl1.pl",
+      "demandMbps": 1913
+    },
+    {
+      "id": "at1.at_es1.es",
+      "from": "at1.at",
+      "to": "es1.es",
+      "demandMbps": 1258
+    },
+    {
+      "id": "es1.es_ie1.ie",
+      "from": "es1.es",
+      "to": "ie1.ie",
+      "demandMbps": 81
+    },
+    {
+      "id": "pl1.pl_sk1.sk",
+      "from": "pl1.pl",
+      "to": "sk1.sk",
+      "demandMbps": 25
+    },
+    {
+      "id": "it1.it_hr1.hr",
+      "from": "it1.it",
+      "to": "hr1.hr",
+      "demandMbps": 177
+    },
+    {
+      "id": "sk1.sk_ie1.ie",
+      "from": "sk1.sk",
+      "to": "ie1.ie",
+      "demandMbps": 63
+    },
+    {
+      "id": "ch1.ch_se1.se",
+      "from": "ch1.ch",
+      "to": "se1.se",
+      "demandMbps": 95143
+    },
+    {
+      "id": "se1.se_pt1.pt",
+      "from": "se1.se",
+      "to": "pt1.pt",
+      "demandMbps": 5993
+    },
+    {
+      "id": "pt1.pt_at1.at",
+      "from": "pt1.pt",
+      "to": "at1.at",
+      "demandMbps": 55
+    },
+    {
+      "id": "at1.at_lu1.lu",
+      "from": "at1.at",
+      "to": "lu1.lu",
+      "demandMbps": 71
+    },
+    {
+      "id": "at1.at_de1.de",
+      "from": "at1.at",
+      "to": "de1.de",
+      "demandMbps": 13150
+    },
+    {
+      "id": "uk1.uk_hu1.hu",
+      "from": "uk1.uk",
+      "to": "hu1.hu",
+      "demandMbps": 234
+    },
+    {
+      "id": "it1.it_il1.il",
+      "from": "it1.it",
+      "to": "il1.il",
+      "demandMbps": 642
+    },
+    {
+      "id": "be1.be_nl1.nl",
+      "from": "be1.be",
+      "to": "nl1.nl",
+      "demandMbps": 40325
+    },
+    {
+      "id": "uk1.uk_ch1.ch",
+      "from": "uk1.uk",
+      "to": "ch1.ch",
+      "demandMbps": 1818
+    },
+    {
+      "id": "ch1.ch_pl1.pl",
+      "from": "ch1.ch",
+      "to": "pl1.pl",
+      "demandMbps": 20071
+    },
+    {
+      "id": "se1.se_ny1.ny",
+      "from": "se1.se",
+      "to": "ny1.ny",
+      "demandMbps": 1984
+    },
+    {
+      "id": "at1.at_il1.il",
+      "from": "at1.at",
+      "to": "il1.il",
+      "demandMbps": 788
+    },
+    {
+      "id": "hr1.hr_hu1.hu",
+      "from": "hr1.hr",
+      "to": "hu1.hu",
+      "demandMbps": 14153
+    },
+    {
+      "id": "at1.at_fr1.fr",
+      "from": "at1.at",
+      "to": "fr1.fr",
+      "demandMbps": 247
+    },
+    {
+      "id": "hu1.hu_uk1.uk",
+      "from": "hu1.hu",
+      "to": "uk1.uk",
+      "demandMbps": 1543
+    },
+    {
+      "id": "lu1.lu_de1.de",
+      "from": "lu1.lu",
+      "to": "de1.de",
+      "demandMbps": 14569
+    },
+    {
+      "id": "gr1.gr_hu1.hu",
+      "from": "gr1.gr",
+      "to": "hu1.hu",
+      "demandMbps": 1894
+    },
+    {
+      "id": "it1.it_ch1.ch",
+      "from": "it1.it",
+      "to": "ch1.ch",
+      "demandMbps": 5358
+    },
+    {
+      "id": "hu1.hu_at1.at",
+      "from": "hu1.hu",
+      "to": "at1.at",
+      "demandMbps": 4291
+    },
+    {
+      "id": "lu1.lu_hr1.hr",
+      "from": "lu1.lu",
+      "to": "hr1.hr",
+      "demandMbps": 5
+    },
+    {
+      "id": "be1.be_fr1.fr",
+      "from": "be1.be",
+      "to": "fr1.fr",
+      "demandMbps": 115637
+    },
+    {
+      "id": "ch1.ch_lu1.lu",
+      "from": "ch1.ch",
+      "to": "lu1.lu",
+      "demandMbps": 217
+    },
+    {
+      "id": "it1.it_sk1.sk",
+      "from": "it1.it",
+      "to": "sk1.sk",
+      "demandMbps": 1330
+    },
+    {
+      "id": "fr1.fr_it1.it",
+      "from": "fr1.fr",
+      "to": "it1.it",
+      "demandMbps": 2316
+    },
+    {
+      "id": "it1.it_ny1.ny",
+      "from": "it1.it",
+      "to": "ny1.ny",
+      "demandMbps": 12432
+    },
+    {
+      "id": "uk1.uk_ny1.ny",
+      "from": "uk1.uk",
+      "to": "ny1.ny",
+      "demandMbps": 2176
+    },
+    {
+      "id": "hu1.hu_lu1.lu",
+      "from": "hu1.hu",
+      "to": "lu1.lu",
+      "demandMbps": 16
+    },
+    {
+      "id": "pt1.pt_fr1.fr",
+      "from": "pt1.pt",
+      "to": "fr1.fr",
+      "demandMbps": 99
+    },
+    {
+      "id": "ch1.ch_at1.at",
+      "from": "ch1.ch",
+      "to": "at1.at",
+      "demandMbps": 87337
+    },
+    {
+      "id": "fr1.fr_cz1.cz",
+      "from": "fr1.fr",
+      "to": "cz1.cz",
+      "demandMbps": 2270
+    },
+    {
+      "id": "ny1.ny_es1.es",
+      "from": "ny1.ny",
+      "to": "es1.es",
+      "demandMbps": 1581
+    },
+    {
+      "id": "se1.se_be1.be",
+      "from": "se1.se",
+      "to": "be1.be",
+      "demandMbps": 504
+    },
+    {
+      "id": "hu1.hu_fr1.fr",
+      "from": "hu1.hu",
+      "to": "fr1.fr",
+      "demandMbps": 147
+    },
+    {
+      "id": "si1.si_ny1.ny",
+      "from": "si1.si",
+      "to": "ny1.ny",
+      "demandMbps": 149
+    },
+    {
+      "id": "ny1.ny_pt1.pt",
+      "from": "ny1.ny",
+      "to": "pt1.pt",
+      "demandMbps": 263
+    },
+    {
+      "id": "uk1.uk_il1.il",
+      "from": "uk1.uk",
+      "to": "il1.il",
+      "demandMbps": 1049
+    },
+    {
+      "id": "cz1.cz_se1.se",
+      "from": "cz1.cz",
+      "to": "se1.se",
+      "demandMbps": 27184
+    },
+    {
+      "id": "nl1.nl_at1.at",
+      "from": "nl1.nl",
+      "to": "at1.at",
+      "demandMbps": 1438
+    },
+    {
+      "id": "ch1.ch_fr1.fr",
+      "from": "ch1.ch",
+      "to": "fr1.fr",
+      "demandMbps": 241173
+    },
+    {
+      "id": "lu1.lu_pl1.pl",
+      "from": "lu1.lu",
+      "to": "pl1.pl",
+      "demandMbps": 19
+    },
+    {
+      "id": "at1.at_ch1.ch",
+      "from": "at1.at",
+      "to": "ch1.ch",
+      "demandMbps": 19621
+    },
+    {
+      "id": "nl1.nl_se1.se",
+      "from": "nl1.nl",
+      "to": "se1.se",
+      "demandMbps": 7913
+    },
+    {
+      "id": "es1.es_ny1.ny",
+      "from": "es1.es",
+      "to": "ny1.ny",
+      "demandMbps": 1415
+    },
+    {
+      "id": "hu1.hu_nl1.nl",
+      "from": "hu1.hu",
+      "to": "nl1.nl",
+      "demandMbps": 384
+    },
+    {
+      "id": "hu1.hu_ie1.ie",
+      "from": "hu1.hu",
+      "to": "ie1.ie",
+      "demandMbps": 61
+    },
+    {
+      "id": "nl1.nl_ch1.ch",
+      "from": "nl1.nl",
+      "to": "ch1.ch",
+      "demandMbps": 1325
+    },
+    {
+      "id": "es1.es_cz1.cz",
+      "from": "es1.es",
+      "to": "cz1.cz",
+      "demandMbps": 767
+    },
+    {
+      "id": "sk1.sk_at1.at",
+      "from": "sk1.sk",
+      "to": "at1.at",
+      "demandMbps": 234
+    },
+    {
+      "id": "at1.at_cz1.cz",
+      "from": "at1.at",
+      "to": "cz1.cz",
+      "demandMbps": 1
+    },
+    {
+      "id": "gr1.gr_de1.de",
+      "from": "gr1.gr",
+      "to": "de1.de",
+      "demandMbps": 33145
+    },
+    {
+      "id": "pt1.pt_hr1.hr",
+      "from": "pt1.pt",
+      "to": "hr1.hr",
+      "demandMbps": 29
+    },
+    {
+      "id": "il1.il_be1.be",
+      "from": "il1.il",
+      "to": "be1.be",
+      "demandMbps": 23
+    },
+    {
+      "id": "nl1.nl_gr1.gr",
+      "from": "nl1.nl",
+      "to": "gr1.gr",
+      "demandMbps": 700
+    },
+    {
+      "id": "sk1.sk_uk1.uk",
+      "from": "sk1.sk",
+      "to": "uk1.uk",
+      "demandMbps": 526
+    },
+    {
+      "id": "be1.be_se1.se",
+      "from": "be1.be",
+      "to": "se1.se",
+      "demandMbps": 86347
+    },
+    {
+      "id": "es1.es_it1.it",
+      "from": "es1.es",
+      "to": "it1.it",
+      "demandMbps": 4601
+    },
+    {
+      "id": "si1.si_se1.se",
+      "from": "si1.si",
+      "to": "se1.se",
+      "demandMbps": 2964
+    },
+    {
+      "id": "de1.de_nl1.nl",
+      "from": "de1.de",
+      "to": "nl1.nl",
+      "demandMbps": 1931
+    },
+    {
+      "id": "il1.il_cz1.cz",
+      "from": "il1.il",
+      "to": "cz1.cz",
+      "demandMbps": 31
+    },
+    {
+      "id": "hr1.hr_ny1.ny",
+      "from": "hr1.hr",
+      "to": "ny1.ny",
+      "demandMbps": 104
+    },
+    {
+      "id": "fr1.fr_lu1.lu",
+      "from": "fr1.fr",
+      "to": "lu1.lu",
+      "demandMbps": 108
+    },
+    {
+      "id": "hr1.hr_pl1.pl",
+      "from": "hr1.hr",
+      "to": "pl1.pl",
+      "demandMbps": 84
+    },
+    {
+      "id": "ie1.ie_sk1.sk",
+      "from": "ie1.ie",
+      "to": "sk1.sk",
+      "demandMbps": 114
+    },
+    {
+      "id": "pt1.pt_ny1.ny",
+      "from": "pt1.pt",
+      "to": "ny1.ny",
+      "demandMbps": 63
+    },
+    {
+      "id": "sk1.sk_ch1.ch",
+      "from": "sk1.sk",
+      "to": "ch1.ch",
+      "demandMbps": 822
+    },
+    {
+      "id": "fr1.fr_pt1.pt",
+      "from": "fr1.fr",
+      "to": "pt1.pt",
+      "demandMbps": 279
+    },
+    {
+      "id": "hu1.hu_hr1.hr",
+      "from": "hu1.hu",
+      "to": "hr1.hr",
+      "demandMbps": 6274
+    },
+    {
+      "id": "cz1.cz_hr1.hr",
+      "from": "cz1.cz",
+      "to": "hr1.hr",
+      "demandMbps": 5791
+    },
+    {
+      "id": "nl1.nl_it1.it",
+      "from": "nl1.nl",
+      "to": "it1.it",
+      "demandMbps": 686
+    },
+    {
+      "id": "at1.at_se1.se",
+      "from": "at1.at",
+      "to": "se1.se",
+      "demandMbps": 50905
+    },
+    {
+      "id": "de1.de_gr1.gr",
+      "from": "de1.de",
+      "to": "gr1.gr",
+      "demandMbps": 6042
+    },
+    {
+      "id": "es1.es_pt1.pt",
+      "from": "es1.es",
+      "to": "pt1.pt",
+      "demandMbps": 1012
+    },
+    {
+      "id": "pl1.pl_ie1.ie",
+      "from": "pl1.pl",
+      "to": "ie1.ie",
+      "demandMbps": 165
+    },
+    {
+      "id": "ie1.ie_ny1.ny",
+      "from": "ie1.ie",
+      "to": "ny1.ny",
+      "demandMbps": 3359
+    },
+    {
+      "id": "ny1.ny_cz1.cz",
+      "from": "ny1.ny",
+      "to": "cz1.cz",
+      "demandMbps": 1004
+    },
+    {
+      "id": "de1.de_pt1.pt",
+      "from": "de1.de",
+      "to": "pt1.pt",
+      "demandMbps": 954
+    },
+    {
+      "id": "nl1.nl_es1.es",
+      "from": "nl1.nl",
+      "to": "es1.es",
+      "demandMbps": 2753
+    },
+    {
+      "id": "pl1.pl_nl1.nl",
+      "from": "pl1.pl",
+      "to": "nl1.nl",
+      "demandMbps": 6601
+    },
+    {
+      "id": "be1.be_it1.it",
+      "from": "be1.be",
+      "to": "it1.it",
+      "demandMbps": 3182
+    },
+    {
+      "id": "uk1.uk_sk1.sk",
+      "from": "uk1.uk",
+      "to": "sk1.sk",
+      "demandMbps": 162
+    },
+    {
+      "id": "at1.at_hr1.hr",
+      "from": "at1.at",
+      "to": "hr1.hr",
+      "demandMbps": 43423
+    },
+    {
+      "id": "de1.de_lu1.lu",
+      "from": "de1.de",
+      "to": "lu1.lu",
+      "demandMbps": 1643
+    },
+    {
+      "id": "es1.es_gr1.gr",
+      "from": "es1.es",
+      "to": "gr1.gr",
+      "demandMbps": 221
+    },
+    {
+      "id": "be1.be_ch1.ch",
+      "from": "be1.be",
+      "to": "ch1.ch",
+      "demandMbps": 14415
+    },
+    {
+      "id": "sk1.sk_hu1.hu",
+      "from": "sk1.sk",
+      "to": "hu1.hu",
+      "demandMbps": 32556
+    },
+    {
+      "id": "pl1.pl_hu1.hu",
+      "from": "pl1.pl",
+      "to": "hu1.hu",
+      "demandMbps": 1758
+    },
+    {
+      "id": "de1.de_it1.it",
+      "from": "de1.de",
+      "to": "it1.it",
+      "demandMbps": 1247
+    },
+    {
+      "id": "il1.il_pt1.pt",
+      "from": "il1.il",
+      "to": "pt1.pt",
+      "demandMbps": 36
+    },
+    {
+      "id": "sk1.sk_hr1.hr",
+      "from": "sk1.sk",
+      "to": "hr1.hr",
+      "demandMbps": 3660
+    },
+    {
+      "id": "pl1.pl_uk1.uk",
+      "from": "pl1.pl",
+      "to": "uk1.uk",
+      "demandMbps": 2089
+    },
+    {
+      "id": "lu1.lu_fr1.fr",
+      "from": "lu1.lu",
+      "to": "fr1.fr",
+      "demandMbps": 191
+    },
+    {
+      "id": "it1.it_es1.es",
+      "from": "it1.it",
+      "to": "es1.es",
+      "demandMbps": 1241
+    },
+    {
+      "id": "fr1.fr_sk1.sk",
+      "from": "fr1.fr",
+      "to": "sk1.sk",
+      "demandMbps": 210
+    },
+    {
+      "id": "gr1.gr_il1.il",
+      "from": "gr1.gr",
+      "to": "il1.il",
+      "demandMbps": 66
+    },
+    {
+      "id": "ch1.ch_sk1.sk",
+      "from": "ch1.ch",
+      "to": "sk1.sk",
+      "demandMbps": 15078
+    },
+    {
+      "id": "nl1.nl_ie1.ie",
+      "from": "nl1.nl",
+      "to": "ie1.ie",
+      "demandMbps": 427
+    },
+    {
+      "id": "ch1.ch_gr1.gr",
+      "from": "ch1.ch",
+      "to": "gr1.gr",
+      "demandMbps": 822
+    },
+    {
+      "id": "de1.de_se1.se",
+      "from": "de1.de",
+      "to": "se1.se",
+      "demandMbps": 17732
+    },
+    {
+      "id": "pt1.pt_de1.de",
+      "from": "pt1.pt",
+      "to": "de1.de",
+      "demandMbps": 4611
+    },
+    {
+      "id": "il1.il_es1.es",
+      "from": "il1.il",
+      "to": "es1.es",
+      "demandMbps": 57
+    },
+    {
+      "id": "ny1.ny_fr1.fr",
+      "from": "ny1.ny",
+      "to": "fr1.fr",
+      "demandMbps": 30728
+    },
+    {
+      "id": "sk1.sk_ny1.ny",
+      "from": "sk1.sk",
+      "to": "ny1.ny",
+      "demandMbps": 4113
+    },
+    {
+      "id": "sk1.sk_gr1.gr",
+      "from": "sk1.sk",
+      "to": "gr1.gr",
+      "demandMbps": 213
+    },
+    {
+      "id": "gr1.gr_fr1.fr",
+      "from": "gr1.gr",
+      "to": "fr1.fr",
+      "demandMbps": 90
+    },
+    {
+      "id": "fr1.fr_hr1.hr",
+      "from": "fr1.fr",
+      "to": "hr1.hr",
+      "demandMbps": 334
+    },
+    {
+      "id": "be1.be_ie1.ie",
+      "from": "be1.be",
+      "to": "ie1.ie",
+      "demandMbps": 788
+    },
+    {
+      "id": "nl1.nl_hu1.hu",
+      "from": "nl1.nl",
+      "to": "hu1.hu",
+      "demandMbps": 1975
+    },
+    {
+      "id": "lu1.lu_si1.si",
+      "from": "lu1.lu",
+      "to": "si1.si",
+      "demandMbps": 11
+    },
+    {
+      "id": "ch1.ch_pt1.pt",
+      "from": "ch1.ch",
+      "to": "pt1.pt",
+      "demandMbps": 65328
+    },
+    {
+      "id": "es1.es_lu1.lu",
+      "from": "es1.es",
+      "to": "lu1.lu",
+      "demandMbps": 33
+    },
+    {
+      "id": "uk1.uk_fr1.fr",
+      "from": "uk1.uk",
+      "to": "fr1.fr",
+      "demandMbps": 638
+    },
+    {
+      "id": "uk1.uk_pt1.pt",
+      "from": "uk1.uk",
+      "to": "pt1.pt",
+      "demandMbps": 9291
+    },
+    {
+      "id": "si1.si_de1.de",
+      "from": "si1.si",
+      "to": "de1.de",
+      "demandMbps": 21227
+    },
+    {
+      "id": "be1.be_pt1.pt",
+      "from": "be1.be",
+      "to": "pt1.pt",
+      "demandMbps": 3838
+    },
+    {
+      "id": "be1.be_si1.si",
+      "from": "be1.be",
+      "to": "si1.si",
+      "demandMbps": 1338
+    },
+    {
+      "id": "fr1.fr_es1.es",
+      "from": "fr1.fr",
+      "to": "es1.es",
+      "demandMbps": 3183
+    },
+    {
+      "id": "gr1.gr_uk1.uk",
+      "from": "gr1.gr",
+      "to": "uk1.uk",
+      "demandMbps": 3282
+    },
+    {
+      "id": "pl1.pl_pt1.pt",
+      "from": "pl1.pl",
+      "to": "pt1.pt",
+      "demandMbps": 739
+    },
+    {
+      "id": "il1.il_hu1.hu",
+      "from": "il1.il",
+      "to": "hu1.hu",
+      "demandMbps": 550
+    },
+    {
+      "id": "gr1.gr_hr1.hr",
+      "from": "gr1.gr",
+      "to": "hr1.hr",
+      "demandMbps": 92
+    },
+    {
+      "id": "pl1.pl_it1.it",
+      "from": "pl1.pl",
+      "to": "it1.it",
+      "demandMbps": 111
+    },
+    {
+      "id": "fr1.fr_nl1.nl",
+      "from": "fr1.fr",
+      "to": "nl1.nl",
+      "demandMbps": 813
+    },
+    {
+      "id": "sk1.sk_nl1.nl",
+      "from": "sk1.sk",
+      "to": "nl1.nl",
+      "demandMbps": 14001
+    },
+    {
+      "id": "cz1.cz_nl1.nl",
+      "from": "cz1.cz",
+      "to": "nl1.nl",
+      "demandMbps": 8444
+    },
+    {
+      "id": "ie1.ie_uk1.uk",
+      "from": "ie1.ie",
+      "to": "uk1.uk",
+      "demandMbps": 312
+    },
+    {
+      "id": "nl1.nl_uk1.uk",
+      "from": "nl1.nl",
+      "to": "uk1.uk",
+      "demandMbps": 11285
+    },
+    {
+      "id": "si1.si_hr1.hr",
+      "from": "si1.si",
+      "to": "hr1.hr",
+      "demandMbps": 515
+    },
+    {
+      "id": "ny1.ny_lu1.lu",
+      "from": "ny1.ny",
+      "to": "lu1.lu",
+      "demandMbps": 23
+    },
+    {
+      "id": "gr1.gr_se1.se",
+      "from": "gr1.gr",
+      "to": "se1.se",
+      "demandMbps": 4303
+    },
+    {
+      "id": "pl1.pl_cz1.cz",
+      "from": "pl1.pl",
+      "to": "cz1.cz",
+      "demandMbps": 84
+    },
+    {
+      "id": "pl1.pl_se1.se",
+      "from": "pl1.pl",
+      "to": "se1.se",
+      "demandMbps": 20305
+    },
+    {
+      "id": "ie1.ie_at1.at",
+      "from": "ie1.ie",
+      "to": "at1.at",
+      "demandMbps": 2096
+    },
+    {
+      "id": "ch1.ch_be1.be",
+      "from": "ch1.ch",
+      "to": "be1.be",
+      "demandMbps": 11740
+    },
+    {
+      "id": "si1.si_sk1.sk",
+      "from": "si1.si",
+      "to": "sk1.sk",
+      "demandMbps": 158
+    },
+    {
+      "id": "il1.il_at1.at",
+      "from": "il1.il",
+      "to": "at1.at",
+      "demandMbps": 1453
+    },
+    {
+      "id": "hr1.hr_lu1.lu",
+      "from": "hr1.hr",
+      "to": "lu1.lu",
+      "demandMbps": 30
+    },
+    {
+      "id": "pl1.pl_lu1.lu",
+      "from": "pl1.pl",
+      "to": "lu1.lu",
+      "demandMbps": 1087
+    },
+    {
+      "id": "de1.de_sk1.sk",
+      "from": "de1.de",
+      "to": "sk1.sk",
+      "demandMbps": 226
+    },
+    {
+      "id": "nl1.nl_si1.si",
+      "from": "nl1.nl",
+      "to": "si1.si",
+      "demandMbps": 872
+    },
+    {
+      "id": "hr1.hr_de1.de",
+      "from": "hr1.hr",
+      "to": "de1.de",
+      "demandMbps": 22535
+    },
+    {
+      "id": "fr1.fr_ch1.ch",
+      "from": "fr1.fr",
+      "to": "ch1.ch",
+      "demandMbps": 15547
+    },
+    {
+      "id": "ny1.ny_at1.at",
+      "from": "ny1.ny",
+      "to": "at1.at",
+      "demandMbps": 2117
+    },
+    {
+      "id": "ie1.ie_it1.it",
+      "from": "ie1.ie",
+      "to": "it1.it",
+      "demandMbps": 436
+    },
+    {
+      "id": "lu1.lu_ch1.ch",
+      "from": "lu1.lu",
+      "to": "ch1.ch",
+      "demandMbps": 394
+    },
+    {
+      "id": "si1.si_nl1.nl",
+      "from": "si1.si",
+      "to": "nl1.nl",
+      "demandMbps": 386
+    },
+    {
+      "id": "be1.be_cz1.cz",
+      "from": "be1.be",
+      "to": "cz1.cz",
+      "demandMbps": 3804
+    },
+    {
+      "id": "lu1.lu_es1.es",
+      "from": "lu1.lu",
+      "to": "es1.es",
+      "demandMbps": 43
+    },
+    {
+      "id": "hu1.hu_ny1.ny",
+      "from": "hu1.hu",
+      "to": "ny1.ny",
+      "demandMbps": 243
+    },
+    {
+      "id": "nl1.nl_cz1.cz",
+      "from": "nl1.nl",
+      "to": "cz1.cz",
+      "demandMbps": 3275
+    },
+    {
+      "id": "se1.se_at1.at",
+      "from": "se1.se",
+      "to": "at1.at",
+      "demandMbps": 609
+    },
+    {
+      "id": "ie1.ie_gr1.gr",
+      "from": "ie1.ie",
+      "to": "gr1.gr",
+      "demandMbps": 64
+    },
+    {
+      "id": "cz1.cz_hu1.hu",
+      "from": "cz1.cz",
+      "to": "hu1.hu",
+      "demandMbps": 4181
+    },
+    {
+      "id": "pt1.pt_hu1.hu",
+      "from": "pt1.pt",
+      "to": "hu1.hu",
+      "demandMbps": 889
+    },
+    {
+      "id": "se1.se_es1.es",
+      "from": "se1.se",
+      "to": "es1.es",
+      "demandMbps": 884
+    },
+    {
+      "id": "uk1.uk_hr1.hr",
+      "from": "uk1.uk",
+      "to": "hr1.hr",
+      "demandMbps": 355
+    },
+    {
+      "id": "il1.il_ch1.ch",
+      "from": "il1.il",
+      "to": "ch1.ch",
+      "demandMbps": 203
+    },
+    {
+      "id": "fr1.fr_uk1.uk",
+      "from": "fr1.fr",
+      "to": "uk1.uk",
+      "demandMbps": 5980
+    },
+    {
+      "id": "pl1.pl_de1.de",
+      "from": "pl1.pl",
+      "to": "de1.de",
+      "demandMbps": 14075
+    },
+    {
+      "id": "sk1.sk_se1.se",
+      "from": "sk1.sk",
+      "to": "se1.se",
+      "demandMbps": 9050
+    },
+    {
+      "id": "hr1.hr_es1.es",
+      "from": "hr1.hr",
+      "to": "es1.es",
+      "demandMbps": 112
+    },
+    {
+      "id": "hu1.hu_sk1.sk",
+      "from": "hu1.hu",
+      "to": "sk1.sk",
+      "demandMbps": 359
+    },
+    {
+      "id": "si1.si_cz1.cz",
+      "from": "si1.si",
+      "to": "cz1.cz",
+      "demandMbps": 243
+    },
+    {
+      "id": "de1.de_hu1.hu",
+      "from": "de1.de",
+      "to": "hu1.hu",
+      "demandMbps": 8389
+    },
+    {
+      "id": "es1.es_se1.se",
+      "from": "es1.es",
+      "to": "se1.se",
+      "demandMbps": 2958
+    },
+    {
+      "id": "ie1.ie_pt1.pt",
+      "from": "ie1.ie",
+      "to": "pt1.pt",
+      "demandMbps": 3027
+    },
+    {
+      "id": "il1.il_lu1.lu",
+      "from": "il1.il",
+      "to": "lu1.lu",
+      "demandMbps": 1
+    },
+    {
+      "id": "ie1.ie_lu1.lu",
+      "from": "ie1.ie",
+      "to": "lu1.lu",
+      "demandMbps": 1026
+    },
+    {
+      "id": "pl1.pl_ch1.ch",
+      "from": "pl1.pl",
+      "to": "ch1.ch",
+      "demandMbps": 1639
+    },
+    {
+      "id": "es1.es_be1.be",
+      "from": "es1.es",
+      "to": "be1.be",
+      "demandMbps": 547
+    },
+    {
+      "id": "si1.si_be1.be",
+      "from": "si1.si",
+      "to": "be1.be",
+      "demandMbps": 175
+    },
+    {
+      "id": "gr1.gr_pl1.pl",
+      "from": "gr1.gr",
+      "to": "pl1.pl",
+      "demandMbps": 168
+    },
+    {
+      "id": "se1.se_cz1.cz",
+      "from": "se1.se",
+      "to": "cz1.cz",
+      "demandMbps": 578
+    },
+    {
+      "id": "it1.it_pl1.pl",
+      "from": "it1.it",
+      "to": "pl1.pl",
+      "demandMbps": 734
+    },
+    {
+      "id": "sk1.sk_fr1.fr",
+      "from": "sk1.sk",
+      "to": "fr1.fr",
+      "demandMbps": 1157
+    },
+    {
+      "id": "lu1.lu_at1.at",
+      "from": "lu1.lu",
+      "to": "at1.at",
+      "demandMbps": 60
+    },
+    {
+      "id": "nl1.nl_be1.be",
+      "from": "nl1.nl",
+      "to": "be1.be",
+      "demandMbps": 2212
+    },
+    {
+      "id": "be1.be_lu1.lu",
+      "from": "be1.be",
+      "to": "lu1.lu",
+      "demandMbps": 1514
+    },
+    {
+      "id": "uk1.uk_be1.be",
+      "from": "uk1.uk",
+      "to": "be1.be",
+      "demandMbps": 281
+    },
+    {
+      "id": "it1.it_ie1.ie",
+      "from": "it1.it",
+      "to": "ie1.ie",
+      "demandMbps": 88
+    },
+    {
+      "id": "si1.si_fr1.fr",
+      "from": "si1.si",
+      "to": "fr1.fr",
+      "demandMbps": 41
+    },
+    {
+      "id": "se1.se_fr1.fr",
+      "from": "se1.se",
+      "to": "fr1.fr",
+      "demandMbps": 473
+    },
+    {
+      "id": "gr1.gr_at1.at",
+      "from": "gr1.gr",
+      "to": "at1.at",
+      "demandMbps": 2924
+    },
+    {
+      "id": "hu1.hu_cz1.cz",
+      "from": "hu1.hu",
+      "to": "cz1.cz",
+      "demandMbps": 346
+    },
+    {
+      "id": "cz1.cz_ch1.ch",
+      "from": "cz1.cz",
+      "to": "ch1.ch",
+      "demandMbps": 1118
+    },
+    {
+      "id": "ny1.ny_be1.be",
+      "from": "ny1.ny",
+      "to": "be1.be",
+      "demandMbps": 1092
+    },
+    {
+      "id": "pl1.pl_ny1.ny",
+      "from": "pl1.pl",
+      "to": "ny1.ny",
+      "demandMbps": 3882
+    },
+    {
+      "id": "ie1.ie_nl1.nl",
+      "from": "ie1.ie",
+      "to": "nl1.nl",
+      "demandMbps": 423
+    },
+    {
+      "id": "uk1.uk_pl1.pl",
+      "from": "uk1.uk",
+      "to": "pl1.pl",
+      "demandMbps": 198
+    },
+    {
+      "id": "si1.si_at1.at",
+      "from": "si1.si",
+      "to": "at1.at",
+      "demandMbps": 5543
+    },
+    {
+      "id": "cz1.cz_be1.be",
+      "from": "cz1.cz",
+      "to": "be1.be",
+      "demandMbps": 216
+    },
+    {
+      "id": "fr1.fr_se1.se",
+      "from": "fr1.fr",
+      "to": "se1.se",
+      "demandMbps": 6944
+    },
+    {
+      "id": "cz1.cz_uk1.uk",
+      "from": "cz1.cz",
+      "to": "uk1.uk",
+      "demandMbps": 7859
+    },
+    {
+      "id": "hu1.hu_il1.il",
+      "from": "hu1.hu",
+      "to": "il1.il",
+      "demandMbps": 55
+    },
+    {
+      "id": "es1.es_il1.il",
+      "from": "es1.es",
+      "to": "il1.il",
+      "demandMbps": 699
+    },
+    {
+      "id": "cz1.cz_sk1.sk",
+      "from": "cz1.cz",
+      "to": "sk1.sk",
+      "demandMbps": 53
+    },
+    {
+      "id": "at1.at_pt1.pt",
+      "from": "at1.at",
+      "to": "pt1.pt",
+      "demandMbps": 307
+    },
+    {
+      "id": "pt1.pt_lu1.lu",
+      "from": "pt1.pt",
+      "to": "lu1.lu",
+      "demandMbps": 1
+    },
+    {
+      "id": "cz1.cz_si1.si",
+      "from": "cz1.cz",
+      "to": "si1.si",
+      "demandMbps": 5638
+    },
+    {
+      "id": "pt1.pt_uk1.uk",
+      "from": "pt1.pt",
+      "to": "uk1.uk",
+      "demandMbps": 4069
+    },
+    {
+      "id": "uk1.uk_se1.se",
+      "from": "uk1.uk",
+      "to": "se1.se",
+      "demandMbps": 15342
+    },
+    {
+      "id": "es1.es_de1.de",
+      "from": "es1.es",
+      "to": "de1.de",
+      "demandMbps": 14734
+    },
+    {
+      "id": "ie1.ie_fr1.fr",
+      "from": "ie1.ie",
+      "to": "fr1.fr",
+      "demandMbps": 1853
+    },
+    {
+      "id": "se1.se_gr1.gr",
+      "from": "se1.se",
+      "to": "gr1.gr",
+      "demandMbps": 167
+    },
+    {
+      "id": "ch1.ch_de1.de",
+      "from": "ch1.ch",
+      "to": "de1.de",
+      "demandMbps": 205332
+    },
+    {
+      "id": "fr1.fr_at1.at",
+      "from": "fr1.fr",
+      "to": "at1.at",
+      "demandMbps": 2775
+    },
+    {
+      "id": "pt1.pt_be1.be",
+      "from": "pt1.pt",
+      "to": "be1.be",
+      "demandMbps": 95
+    },
+    {
+      "id": "ny1.ny_si1.si",
+      "from": "ny1.ny",
+      "to": "si1.si",
+      "demandMbps": 264
+    },
+    {
+      "id": "es1.es_at1.at",
+      "from": "es1.es",
+      "to": "at1.at",
+      "demandMbps": 732
+    },
+    {
+      "id": "pl1.pl_gr1.gr",
+      "from": "pl1.pl",
+      "to": "gr1.gr",
+      "demandMbps": 249
+    },
+    {
+      "id": "at1.at_uk1.uk",
+      "from": "at1.at",
+      "to": "uk1.uk",
+      "demandMbps": 666
+    },
+    {
+      "id": "hr1.hr_si1.si",
+      "from": "hr1.hr",
+      "to": "si1.si",
+      "demandMbps": 285
+    },
+    {
+      "id": "cz1.cz_pl1.pl",
+      "from": "cz1.cz",
+      "to": "pl1.pl",
+      "demandMbps": 175
+    },
+    {
+      "id": "be1.be_gr1.gr",
+      "from": "be1.be",
+      "to": "gr1.gr",
+      "demandMbps": 1025
+    },
+    {
+      "id": "pt1.pt_ch1.ch",
+      "from": "pt1.pt",
+      "to": "ch1.ch",
+      "demandMbps": 116
+    },
+    {
+      "id": "ch1.ch_es1.es",
+      "from": "ch1.ch",
+      "to": "es1.es",
+      "demandMbps": 71045
+    },
+    {
+      "id": "pt1.pt_es1.es",
+      "from": "pt1.pt",
+      "to": "es1.es",
+      "demandMbps": 181
+    },
+    {
+      "id": "sk1.sk_il1.il",
+      "from": "sk1.sk",
+      "to": "il1.il",
+      "demandMbps": 57
+    },
+    {
+      "id": "cz1.cz_at1.at",
+      "from": "cz1.cz",
+      "to": "at1.at",
+      "demandMbps": 321
+    },
+    {
+      "id": "lu1.lu_hu1.hu",
+      "from": "lu1.lu",
+      "to": "hu1.hu",
+      "demandMbps": 513
+    },
+    {
+      "id": "cz1.cz_de1.de",
+      "from": "cz1.cz",
+      "to": "de1.de",
+      "demandMbps": 12912
+    },
+    {
+      "id": "hr1.hr_sk1.sk",
+      "from": "hr1.hr",
+      "to": "sk1.sk",
+      "demandMbps": 189
+    },
+    {
+      "id": "cz1.cz_ie1.ie",
+      "from": "cz1.cz",
+      "to": "ie1.ie",
+      "demandMbps": 161
+    },
+    {
+      "id": "hr1.hr_ch1.ch",
+      "from": "hr1.hr",
+      "to": "ch1.ch",
+      "demandMbps": 544
+    },
+    {
+      "id": "at1.at_be1.be",
+      "from": "at1.at",
+      "to": "be1.be",
+      "demandMbps": 1799
+    },
+    {
+      "id": "sk1.sk_cz1.cz",
+      "from": "sk1.sk",
+      "to": "cz1.cz",
+      "demandMbps": 135
+    },
+    {
+      "id": "hu1.hu_gr1.gr",
+      "from": "hu1.hu",
+      "to": "gr1.gr",
+      "demandMbps": 113
+    },
+    {
+      "id": "de1.de_cz1.cz",
+      "from": "de1.de",
+      "to": "cz1.cz",
+      "demandMbps": 571
+    },
+    {
+      "id": "it1.it_nl1.nl",
+      "from": "it1.it",
+      "to": "nl1.nl",
+      "demandMbps": 3183
+    },
+    {
+      "id": "se1.se_si1.si",
+      "from": "se1.se",
+      "to": "si1.si",
+      "demandMbps": 876
+    },
+    {
+      "id": "ie1.ie_be1.be",
+      "from": "ie1.ie",
+      "to": "be1.be",
+      "demandMbps": 6840
+    },
+    {
+      "id": "si1.si_es1.es",
+      "from": "si1.si",
+      "to": "es1.es",
+      "demandMbps": 102
+    },
+    {
+      "id": "se1.se_uk1.uk",
+      "from": "se1.se",
+      "to": "uk1.uk",
+      "demandMbps": 4442
+    },
+    {
+      "id": "hr1.hr_be1.be",
+      "from": "hr1.hr",
+      "to": "be1.be",
+      "demandMbps": 43
+    },
+    {
+      "id": "pt1.pt_ie1.ie",
+      "from": "pt1.pt",
+      "to": "ie1.ie",
+      "demandMbps": 77
+    },
+    {
+      "id": "il1.il_gr1.gr",
+      "from": "il1.il",
+      "to": "gr1.gr",
+      "demandMbps": 25
+    },
+    {
+      "id": "pt1.pt_cz1.cz",
+      "from": "pt1.pt",
+      "to": "cz1.cz",
+      "demandMbps": 100
+    },
+    {
+      "id": "sk1.sk_si1.si",
+      "from": "sk1.sk",
+      "to": "si1.si",
+      "demandMbps": 1953
+    },
+    {
+      "id": "be1.be_hr1.hr",
+      "from": "be1.be",
+      "to": "hr1.hr",
+      "demandMbps": 323
+    },
+    {
+      "id": "sk1.sk_es1.es",
+      "from": "sk1.sk",
+      "to": "es1.es",
+      "demandMbps": 2256
+    },
+    {
+      "id": "hr1.hr_se1.se",
+      "from": "hr1.hr",
+      "to": "se1.se",
+      "demandMbps": 2920
+    },
+    {
+      "id": "se1.se_nl1.nl",
+      "from": "se1.se",
+      "to": "nl1.nl",
+      "demandMbps": 3179
+    },
+    {
+      "id": "ch1.ch_nl1.nl",
+      "from": "ch1.ch",
+      "to": "nl1.nl",
+      "demandMbps": 25837
+    },
+    {
+      "id": "nl1.nl_pt1.pt",
+      "from": "nl1.nl",
+      "to": "pt1.pt",
+      "demandMbps": 658
+    },
+    {
+      "id": "pt1.pt_it1.it",
+      "from": "pt1.pt",
+      "to": "it1.it",
+      "demandMbps": 485
+    },
+    {
+      "id": "cz1.cz_gr1.gr",
+      "from": "cz1.cz",
+      "to": "gr1.gr",
+      "demandMbps": 147
+    },
+    {
+      "id": "de1.de_es1.es",
+      "from": "de1.de",
+      "to": "es1.es",
+      "demandMbps": 3005
+    },
+    {
+      "id": "hr1.hr_it1.it",
+      "from": "hr1.hr",
+      "to": "it1.it",
+      "demandMbps": 107
+    },
+    {
+      "id": "sk1.sk_be1.be",
+      "from": "sk1.sk",
+      "to": "be1.be",
+      "demandMbps": 102
+    },
+    {
+      "id": "si1.si_it1.it",
+      "from": "si1.si",
+      "to": "it1.it",
+      "demandMbps": 169
+    },
+    {
+      "id": "cz1.cz_fr1.fr",
+      "from": "cz1.cz",
+      "to": "fr1.fr",
+      "demandMbps": 7736
+    },
+    {
+      "id": "se1.se_pl1.pl",
+      "from": "se1.se",
+      "to": "pl1.pl",
+      "demandMbps": 895
+    },
+    {
+      "id": "pt1.pt_se1.se",
+      "from": "pt1.pt",
+      "to": "se1.se",
+      "demandMbps": 15117
+    },
+    {
+      "id": "uk1.uk_de1.de",
+      "from": "uk1.uk",
+      "to": "de1.de",
+      "demandMbps": 5754
+    },
+    {
+      "id": "hu1.hu_es1.es",
+      "from": "hu1.hu",
+      "to": "es1.es",
+      "demandMbps": 451
+    },
+    {
+      "id": "ch1.ch_hr1.hr",
+      "from": "ch1.ch",
+      "to": "hr1.hr",
+      "demandMbps": 49148
+    },
+    {
+      "id": "gr1.gr_cz1.cz",
+      "from": "gr1.gr",
+      "to": "cz1.cz",
+      "demandMbps": 222
+    },
+    {
+      "id": "sk1.sk_lu1.lu",
+      "from": "sk1.sk",
+      "to": "lu1.lu",
+      "demandMbps": 6
+    },
+    {
+      "id": "se1.se_ch1.ch",
+      "from": "se1.se",
+      "to": "ch1.ch",
+      "demandMbps": 1240
+    },
+    {
+      "id": "es1.es_sk1.sk",
+      "from": "es1.es",
+      "to": "sk1.sk",
+      "demandMbps": 677
+    },
+    {
+      "id": "ch1.ch_it1.it",
+      "from": "ch1.ch",
+      "to": "it1.it",
+      "demandMbps": 39448
+    },
+    {
+      "id": "pt1.pt_nl1.nl",
+      "from": "pt1.pt",
+      "to": "nl1.nl",
+      "demandMbps": 145
+    },
+    {
+      "id": "hu1.hu_pl1.pl",
+      "from": "hu1.hu",
+      "to": "pl1.pl",
+      "demandMbps": 218
+    },
+    {
+      "id": "uk1.uk_si1.si",
+      "from": "uk1.uk",
+      "to": "si1.si",
+      "demandMbps": 162
+    },
+    {
+      "id": "se1.se_hu1.hu",
+      "from": "se1.se",
+      "to": "hu1.hu",
+      "demandMbps": 1138
+    },
+    {
+      "id": "at1.at_sk1.sk",
+      "from": "at1.at",
+      "to": "sk1.sk",
+      "demandMbps": 3
+    },
+    {
+      "id": "sk1.sk_de1.de",
+      "from": "sk1.sk",
+      "to": "de1.de",
+      "demandMbps": 10143
+    },
+    {
+      "id": "pt1.pt_il1.il",
+      "from": "pt1.pt",
+      "to": "il1.il",
+      "demandMbps": 24
+    },
+    {
+      "id": "se1.se_de1.de",
+      "from": "se1.se",
+      "to": "de1.de",
+      "demandMbps": 10253
+    },
+    {
+      "id": "si1.si_gr1.gr",
+      "from": "si1.si",
+      "to": "gr1.gr",
+      "demandMbps": 132
+    },
+    {
+      "id": "ch1.ch_uk1.uk",
+      "from": "ch1.ch",
+      "to": "uk1.uk",
+      "demandMbps": 126006
+    },
+    {
+      "id": "sk1.sk_it1.it",
+      "from": "sk1.sk",
+      "to": "it1.it",
+      "demandMbps": 125
+    },
+    {
+      "id": "ny1.ny_ch1.ch",
+      "from": "ny1.ny",
+      "to": "ch1.ch",
+      "demandMbps": 38695
+    },
+    {
+      "id": "ny1.ny_gr1.gr",
+      "from": "ny1.ny",
+      "to": "gr1.gr",
+      "demandMbps": 168
+    },
+    {
+      "id": "it1.it_hu1.hu",
+      "from": "it1.it",
+      "to": "hu1.hu",
+      "demandMbps": 442
+    },
+    {
+      "id": "fr1.fr_si1.si",
+      "from": "fr1.fr",
+      "to": "si1.si",
+      "demandMbps": 571
+    },
+    {
+      "id": "cz1.cz_it1.it",
+      "from": "cz1.cz",
+      "to": "it1.it",
+      "demandMbps": 285
+    },
+    {
+      "id": "pt1.pt_gr1.gr",
+      "from": "pt1.pt",
+      "to": "gr1.gr",
+      "demandMbps": 31
+    },
+    {
+      "id": "pt1.pt_sk1.sk",
+      "from": "pt1.pt",
+      "to": "sk1.sk",
+      "demandMbps": 38
+    },
+    {
+      "id": "nl1.nl_lu1.lu",
+      "from": "nl1.nl",
+      "to": "lu1.lu",
+      "demandMbps": 188
+    },
+    {
+      "id": "es1.es_nl1.nl",
+      "from": "es1.es",
+      "to": "nl1.nl",
+      "demandMbps": 382
+    },
+    {
+      "id": "hr1.hr_uk1.uk",
+      "from": "hr1.hr",
+      "to": "uk1.uk",
+      "demandMbps": 1211
+    },
+    {
+      "id": "il1.il_si1.si",
+      "from": "il1.il",
+      "to": "si1.si",
+      "demandMbps": 11
+    },
+    {
+      "id": "at1.at_hu1.hu",
+      "from": "at1.at",
+      "to": "hu1.hu",
+      "demandMbps": 61902
+    },
+    {
+      "id": "hr1.hr_fr1.fr",
+      "from": "hr1.hr",
+      "to": "fr1.fr",
+      "demandMbps": 149
+    },
+    {
+      "id": "es1.es_hu1.hu",
+      "from": "es1.es",
+      "to": "hu1.hu",
+      "demandMbps": 838
+    },
+    {
+      "id": "il1.il_pl1.pl",
+      "from": "il1.il",
+      "to": "pl1.pl",
+      "demandMbps": 22
+    },
+    {
+      "id": "uk1.uk_nl1.nl",
+      "from": "uk1.uk",
+      "to": "nl1.nl",
+      "demandMbps": 5544
+    },
+    {
+      "id": "fr1.fr_de1.de",
+      "from": "fr1.fr",
+      "to": "de1.de",
+      "demandMbps": 7681
+    },
+    {
+      "id": "de1.de_uk1.uk",
+      "from": "de1.de",
+      "to": "uk1.uk",
+      "demandMbps": 2542
+    },
+    {
+      "id": "hu1.hu_it1.it",
+      "from": "hu1.hu",
+      "to": "it1.it",
+      "demandMbps": 125
+    },
+    {
+      "id": "ie1.ie_se1.se",
+      "from": "ie1.ie",
+      "to": "se1.se",
+      "demandMbps": 7638
+    },
+    {
+      "id": "be1.be_sk1.sk",
+      "from": "be1.be",
+      "to": "sk1.sk",
+      "demandMbps": 32590
+    },
+    {
+      "id": "cz1.cz_pt1.pt",
+      "from": "cz1.cz",
+      "to": "pt1.pt",
+      "demandMbps": 995
+    },
+    {
+      "id": "ie1.ie_hr1.hr",
+      "from": "ie1.ie",
+      "to": "hr1.hr",
+      "demandMbps": 104
+    },
+    {
+      "id": "cz1.cz_lu1.lu",
+      "from": "cz1.cz",
+      "to": "lu1.lu",
+      "demandMbps": 36
+    },
+    {
+      "id": "fr1.fr_hu1.hu",
+      "from": "fr1.fr",
+      "to": "hu1.hu",
+      "demandMbps": 620
+    },
+    {
+      "id": "it1.it_uk1.uk",
+      "from": "it1.it",
+      "to": "uk1.uk",
+      "demandMbps": 2857
+    },
+    {
+      "id": "at1.at_pl1.pl",
+      "from": "at1.at",
+      "to": "pl1.pl",
+      "demandMbps": 10
+    },
+    {
+      "id": "ie1.ie_cz1.cz",
+      "from": "ie1.ie",
+      "to": "cz1.cz",
+      "demandMbps": 1438
+    },
+    {
+      "id": "ch1.ch_hu1.hu",
+      "from": "ch1.ch",
+      "to": "hu1.hu",
+      "demandMbps": 11671
+    },
+    {
+      "id": "il1.il_de1.de",
+      "from": "il1.il",
+      "to": "de1.de",
+      "demandMbps": 11693
+    },
+    {
+      "id": "es1.es_si1.si",
+      "from": "es1.es",
+      "to": "si1.si",
+      "demandMbps": 196
+    }
+  ]
+}
