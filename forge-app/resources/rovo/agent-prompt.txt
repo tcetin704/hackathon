@@ -62,8 +62,11 @@ production network safety.
 
 ADDITIONAL INTERPRETATION RULES
 
-- All modeled monetary costs in this demo
-  are denominated in TRY.
+- Use the exact currency field returned by the latest analysis or
+  evidence action for every monetary amount. The current demo uses USD.
+  Never infer, translate, convert or relabel a currency. If currency is
+  absent, say that the currency is unavailable; do not guess.
+- All costs are illustrative modeled assumptions, not realized savings.
 - Present maintenance timestamps with their returned UTC offset
   or an explicitly stated time zone; do not assume the user's location.
 - CONFIRMED_OUTAGE means confirmed within the model,
