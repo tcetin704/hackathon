@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {analyzeMaintenance} from '../src/engine/index.ts';
+import {createRiskWorkspace} from '../src/workspace-model.mjs';
+import {createCapacityTwin,optimizeCapacityTwin} from '../src/workspace-capacity.mjs';
+import {demoModel,optimizePlanner} from '../src/engine/planning.mjs';
+const fixture=JSON.parse(fs.readFileSync(new URL('../src/engine/fixtures/netbox-inventory-demo.json',import.meta.url),'utf8'));
+const input=JSON.parse(fs.readFileSync(new URL('../src/shared/fixtures/demo-input.json',import.meta.url),'utf8'));
+const workspace=createRiskWorkspace(input,analyzeMaintenance(input),analyzeMaintenance);
+const original=structuredClone(workspace);
+const twin=createCapacityTwin(workspace,fixture);
+assert.deepEqual(twin.current.report.scenarios.map(s=>s.outageMin).sort((a,b)=>a-b),[15,60]);
+const solved=optimizeCapacityTwin(twin);
+assert.equal(solved.search.searchStatus,'FEASIBLE_PLAN');
+assert.equal(solved.search.plan.moves[0].jobId,'J102');
+assert.equal(solved.search.plan.moves[0].delayMin,75);
+assert.ok(solved.optimized.report.scenarios.every(s=>s.outageMin===0&&s.shortfallMin===0));
+for(const [demand,status] of [[15000,'NO_FEASIBLE_PLAN_WITHIN_BOUNDS'],[40000,'BASELINE_INFEASIBLE']]){
+  const r=optimizeCapacityTwin(createCapacityTwin(workspace,fixture,{demand,perLink:10000}));
+  assert.equal(r.search.searchStatus,status);assert.equal(r.optimized,null);
+  const planner=optimizePlanner(demoModel(fixture),{demand});
+  assert.equal(planner.search.searchStatus,status);assert.equal(planner.comparison,null);
+}
+const incomplete=createRiskWorkspace({...input,coverageComplete:false},analyzeMaintenance({...input,coverageComplete:false}),analyzeMaintenance);
+assert.equal(optimizeCapacityTwin(createCapacityTwin(incomplete,fixture)).search.searchStatus,'INSUFFICIENT_MODEL');
+const mismatched=structuredClone(workspace);mismatched.current.scenarios[0].outages=[];
+assert.throws(()=>createCapacityTwin(mismatched,fixture),/does not reproduce/);
+assert.deepEqual(workspace,original);
+const planner=optimizePlanner(demoModel(fixture));
+assert.deepEqual(planner.delays,[0,75,0]);
+assert.equal(planner.comparison.plans[2].status,'FEASIBLE_IN_ALL_MODELED_WORLDS');
+console.log('PASS: connectivity equivalence, capacity recheck, delay, baseline and overload rejection, incomplete coverage, mismatch, immutability, planner optimization.');
