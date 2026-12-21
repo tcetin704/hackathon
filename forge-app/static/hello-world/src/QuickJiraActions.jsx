@@ -1,0 +1,38 @@
+import React,{useState,useEffect,useRef} from 'react';
+import {invoke} from '@forge/bridge';
+const names={COMMENT:'Add analysis comment',SHIFT:'Move maintenance window',LINK:'Link conflicting maintenance',JSM:'Request evidence verification',CONFLUENCE:'Publish risk report',ASSETS:'Inspect Assets inventory'};
+export default function QuickJiraActions({siteMode,onAction,revisionSignal}){
+  const [plan,setPlan]=useState(null),[selected,setSelected]=useState(''),[confirmed,setConfirmed]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
+  const generation=useRef(0);
+  useEffect(()=>{generation.current++;setPlan(null);setSelected('');setConfirmed(false)},[siteMode,revisionSignal]);
+  async function prepare(){
+    const id=++generation.current;setBusy(true);setError('');setMessage('');setPlan(null);setSelected('');setConfirmed(false);
+    try{
+      const draft=await invoke('loadSiteConfigDraft');
+      if(!draft?.ok||!draft.draft?.revision)throw Error(draft?.error?.message||'No saved site configuration.');
+      const r=await invoke('prepareConfiguredJiraAction',{expectedRevision:draft.draft.revision});
+      if(!r?.ok||!r.actionPlan)throw Error(r?.error?.message||'Could not prepare actions.');
+      if(id===generation.current)setPlan(r.actionPlan);
+    }catch(e){setError(e.message)}finally{setBusy(false)}
+  }
+  const action=plan?.actions.find(a=>a.id===selected);
+  async function execute(){
+    if(!action?.enabled||!confirmed||busy)return;
+    const payload={expectedRevision:plan.revision,fingerprint:plan.fingerprint,actionId:action.id,confirmed:true};
+    setBusy(true);setError('');setMessage('');setPlan(null);setSelected('');setConfirmed(false);
+    try{
+      const r=await invoke('executeConfiguredJiraAction',payload);
+      if(!r?.ok)throw Error(r?.error?.message||'Action outcome uncertain. Check destination before retrying.');
+      setMessage((r.auditStatus?'Audit: '+r.auditStatus+' · ':'')+(r.kind==='JSM'?'Request '+r.requestKey+(r.linked?' created and linked.':' created; link not verified.'):r.kind==='CONFLUENCE'?'Verified page ID: '+r.pageId:r.kind==='ASSETS'?'Assets check: '+r.status:'Jira action confirmed.')+' Prepare a fresh plan for another action.');
+    }catch(e){setError(e.message+' Check destination before retrying.')}finally{onAction?.();setBusy(false)}
+  }
+  if(siteMode!=='CONFIGURED')return null;
+  return <section className="panel cw-advanced"><h2>Review and execute Jira actions</h2><p>Prepare a fresh plan from saved Jira records. These are sandbox-only actions; schedule changes use the server's connectivity proposal, not the capacity simulation.</p>
+    <button type="button" disabled={busy} onClick={prepare}>{busy?'Working…':'Prepare current actions'}</button>
+    {plan&&<div><p><b>{plan.issueKey} · {plan.status}</b> · Revision {plan.revision}</p><p>{plan.writesEnabled?'Development sandbox only.':'Writes disabled; read-only checks only.'}</p>
+      {plan.actions.map(a=><label key={a.id} style={{display:'block',border:'1px solid #dce2e8',padding:12,borderRadius:8,margin:'8px 0'}}><input type="radio" name="quick-configured-action" checked={selected===a.id} disabled={busy||!a.enabled} onChange={()=>{setSelected(a.id);setConfirmed(false)}}/> <b>{names[a.kind]||a.kind}</b> · {a.target}{!a.enabled?' (disabled)':''}{a.kind==='SHIFT'&&<span style={{display:'block',fontSize:12}}>{a.oldStart} – {a.oldEnd} → {a.newStart} – {a.newEnd}</span>}</label>)}
+      <label style={{display:'block',margin:'12px 0'}}><input type="checkbox" checked={confirmed} disabled={!action?.enabled||busy} onChange={e=>setConfirmed(e.target.checked)}/> I confirm this specific sandbox action.</label>
+      <button type="button" disabled={!action?.enabled||!confirmed||busy} onClick={execute}>Execute confirmed action</button></div>}
+    {message&&<p role="status">{message}</p>}{error&&<p role="alert" className="warning">{error}</p>}
+  </section>
+}
