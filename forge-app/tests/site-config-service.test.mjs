@@ -340,3 +340,19 @@ test('Forge adapter uses only authenticated GETs and KVS drafts', async t => {
   assert.ok(requests.includes('/wiki/api/v2/pages/333'));
   assert.ok(requests.includes('/jsm/assets/workspace/'+workspaceId+'/v1/objecttype/55'));
 });
+
+test('standard user current read is scoped to mapped issue and does not expose draft',async()=>{
+  const store=createSiteConfigStore(memoryKvs());await store.append(fixture(),0);
+  let permitted=true, seen=[];
+  const handlers=createSiteConfigHandlers({store,checkAdmin:async()=>false,diagnose:()=>assert.fail(),preview:async(config,key)=>{
+    seen.push(key);return permitted?{ok:true,status:'CONFIRMED_OUTAGE'}:{ok:false,error:{code:'READ_DENIED'}};
+  }});
+  const request={context:{accountId:'standard',extension:{issue:{key:'LAB-4'}}},payload:{}};
+  assert.deepEqual(await handlers.current(request),{ok:true,status:'CONFIRMED_OUTAGE',revision:1});
+  assert.equal((await handlers.load(request)).error.code,'FORBIDDEN');
+  assert.equal((await handlers.current({...request,payload:{issueKey:'LAB-8'}})).ok,false);
+  assert.equal((await handlers.current({...request,context:{accountId:'standard',extension:{issue:{key:'OTHER-1'}}}})).ok,false);
+  assert.equal((await handlers.current({payload:{}})).error.code,'FORBIDDEN');
+  permitted=false;assert.equal((await handlers.current(request)).ok,false);
+  assert.deepEqual(seen,['LAB-4','LAB-4']);
+});

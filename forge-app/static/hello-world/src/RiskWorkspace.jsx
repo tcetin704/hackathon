@@ -102,7 +102,7 @@ function Overview({data,source,revision,lang,t,onNavigateActions}){
     <p className="rw-disclaimer">{panelT(t.readOnly)}</p>
   </div>
 }
-export default function RiskWorkspace({siteMode,disabled=false,lang='en',revisionSignal=0,onNavigateActions}){
+export default function RiskWorkspace({siteMode,disabled=false,lang='en',revisionSignal=0,jiraReviewSignal=0,onNavigateActions}){
   const panelT=usePanelTranslation();
   const t=locale[lang]??locale.en;
   const [result,setResult]=useState(null), [busy,setBusy]=useState(false), [error,setError]=useState(''),[runId,setRunId]=useState(0);
@@ -114,9 +114,7 @@ export default function RiskWorkspace({siteMode,disabled=false,lang='en',revisio
     setBusy(true);setResult(null);setError('');
     try{
       if(source==='jira'){
-        const load=await invoke('loadSiteConfigDraft');
-        if(!load?.ok||!load.draft?.revision)throw Error(load?.error?.message||t.setup);
-        const preview=await invoke('previewSiteConfigDraft',{expectedRevision:load.draft.revision});
+        const preview=await invoke('analyzeCurrentConfiguredIssue',{});
         if(!preview?.ok||!preview.preview?.workspace)throw Error(preview?.error?.message||'Detailed preview unavailable. Deploy the matching backend.');
         if(id!==request.current)return;
         setResult({data:preview.preview.workspace,source,revision:preview.revision});
@@ -129,6 +127,7 @@ export default function RiskWorkspace({siteMode,disabled=false,lang='en',revisio
     }catch(e){if(id===request.current)setError(e instanceof Error?e.message:'Analysis unavailable.');}
     finally{if(id===request.current)setBusy(false);}
   }
+  useEffect(()=>{if(jiraReviewSignal&&siteMode==='CONFIGURED')run('jira')},[jiraReviewSignal,siteMode]);
   return <section className="rw-workspace">
     <div className="rw-intro"><div><h2>{panelT(t.title)}</h2><p>{panelT(t.subtitle)}</p></div>
       <div className="rw-actions">{panelT(siteMode==='CONFIGURED'&&<button type="button" disabled={busy||disabled} onClick={()=>run('jira')}>{panelT(busy?t.loading:t.analyze)}</button>)}{panelT((result||error||busy)&&<button className={siteMode==='CONFIGURED'?'rw-secondary':''} type="button" disabled={busy||disabled} onClick={()=>run('sample')}>{panelT(result?.source==='sample'?'Restart demo':'Start guided demo')}</button>)}</div></div>

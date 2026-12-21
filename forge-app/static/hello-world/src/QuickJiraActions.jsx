@@ -12,9 +12,7 @@ export default function QuickJiraActions({siteMode,onAction,revisionSignal}){
   async function prepare(){
     const id=++generation.current;setBusy(true);setError('');setMessage('');setPlan(null);setSelected('');setConfirmed(false);
     try{
-      const draft=await invoke('loadSiteConfigDraft');
-      if(!draft?.ok||!draft.draft?.revision)throw Error(draft?.error?.message||'No saved site configuration.');
-      const r=await invoke('prepareConfiguredJiraAction',{expectedRevision:draft.draft.revision});
+      const r=await invoke('prepareConfiguredJiraAction',{});
       if(!r?.ok||!r.actionPlan)throw Error(r?.error?.message||'Could not prepare actions.');
       if(id===generation.current)setPlan(r.actionPlan);
     }catch(e){setError(e.message)}finally{setBusy(false)}

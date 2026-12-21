@@ -23,6 +23,24 @@ export function createSiteConfigHandlers({ store, checkAdmin, diagnose, preview,
     }
   }
   return {
+    // Read-only issue-context analysis. The preview uses authenticated asUser
+    // reads of every mapped issue; deny missing or inaccessible records.
+    current: async req => {
+      if(typeof req?.context?.accountId!=='string'||!req.context.accountId)
+        return failure('FORBIDDEN','Authenticated Jira context required.');
+      if(req.payload && Object.keys(req.payload).length)
+        return failure('INVALID_INPUT','Open a maintenance issue configured in the saved draft.');
+      try {
+        const draft=await store.load();
+        const issueKey=req.context?.extension?.issue?.key;
+        if(draft.state!=='DRAFT'||!draft.config||!Object.values(draft.config.jira.tasks).includes(issueKey))
+          return failure('INVALID_INPUT','Open a maintenance issue configured in the saved draft.');
+        const result=await preview(draft.config,issueKey);
+        if((await store.load()).revision!==draft.revision)
+          return failure('SITE_CONFIG_CONFLICT','Draft changed; reload before previewing.');
+        return result.ok?{...result,revision:draft.revision}:result;
+      }catch{return failure('SITE_CONFIG_UNAVAILABLE','Site configuration service unavailable.');}
+    },
     load: req => guard(req, async () => ({ ok: true, draft: await store.load() })),
     diagnose: req => guard(req, async () => {
       const valid = resolveSiteConfig(req?.payload?.config);

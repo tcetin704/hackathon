@@ -1,5 +1,16 @@
 // English source labels → Turkish display labels.
 export default {
+ "Capacity evidence incomplete. Do not treat connectivity as approval.":"Kapasite kanıtı eksik. Bağlantıyı onay olarak değerlendirmeyin.",
+ "Capacity risk: connectivity alone is not enough. Do not treat this as a safe plan.":"Kapasite riski: yalnızca bağlantının olması yeterli değil. Bu planı güvenli kabul etmeyin.",
+
+  "Original":"Mevcut",
+  "Jira administrator access is required.":"Jira yönetici yetkisi gerekiyor.",
+  "Configured tools require current Jira administrator access.":"Yapılandırılmış araçlar için Jira yönetici yetkisi gerekiyor.",
+  "Authenticated Jira context required.":"Kimliği doğrulanmış Jira oturumu gerekiyor.",
+  "Configured maintenance data is unavailable or access could not be verified.":"Bakım kayıtlarına erişilemiyor veya erişim doğrulanamadı.",
+  "Cannot prepare configured Jira actions.":"Yapılandırılmış Jira işlemleri hazırlanamadı.",
+  "Could not analyze the configured synthetic maintenance records. Check access, resource IDs and demo time windows.":"Sentetik bakım kayıtları analiz edilemedi. Erişim, kaynak kimlikleri ve zaman pencerelerini kontrol edin.",
+
   "Unknown": "Bilinmiyor",
   "Assumptions and limitations": "Varsayımlar ve sınırlamalar",
   "Service topology showing links on surviving routes in the selected scenario and time interval": "Seçili senaryo ve zaman aralığında açık rotalardaki bağlantıları gösteren hizmet topolojisi",

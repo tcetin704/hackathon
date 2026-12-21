@@ -214,3 +214,13 @@ test('audit distinguishes stale pre-write and ambiguous write outcomes',async()=
     assert.equal(r.ok,false);assert.equal(outcomes[0].status,mode==='stale'?'NOT_EXECUTED':'OUTCOME_UNKNOWN');
   }
 });
+
+test('standard user can prepare read-only preview but all execution is denied',async()=>{
+  const s=fixture();s.state.admin=false;
+  const p=await s.handlers.prepare({context:{...ctx,accountId:'standard'},payload:{}});
+  assert.equal(p.ok,true);assert.equal(p.actionPlan.writesEnabled,false);
+  assert.ok(p.actionPlan.actions.every(a=>!a.enabled));
+  assert.equal((await s.execute(p.actionPlan,'comment',{}, {...ctx,accountId:'standard'})).error.code,'FORBIDDEN');
+  assert.equal(s.writes.length,0);
+  assert.equal((await s.handlers.prepare({payload:{}})).error.code,'FORBIDDEN');
+});

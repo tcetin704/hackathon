@@ -45,8 +45,12 @@ test('configured evidence returns modeled cost, question and warning only',async
   assert.equal(r.evidenceQuestion.evidenceId,'E-001');assert.equal(r.recommendedShift.delayMin,75);
   assert.ok(!('fingerprint' in r));assert.ok(!('maintenanceJobs' in r));
 });
-test('non-admin, wrong keys, failed metadata and unreadable job fail closed without legacy fallback',async()=>{
-  for(const [mutate,payload] of [[s=>s.state.admin=false,{issueKey:'LAB-4'}],[s=>{}, {issueKey:'CWMAINT-1'}],
+test('ordinary users may read only accessible configured maintenance',async()=>{
+  const s=fixture();s.state.admin=false;assert.equal((await s.run('risk')).ok,true);
+  delete s.issues['LAB-8'];assert.equal((await s.run('risk')).ok,false);
+});
+test('wrong keys, failed metadata and unreadable job fail closed without legacy fallback',async()=>{
+  for(const [mutate,payload] of [[s=>{}, {issueKey:'CWMAINT-1'}],
     [s=>s.state.ready=false,{issueKey:'LAB-4'}],[s=>delete s.issues['LAB-8'],{issueKey:'LAB-4'}]]){
     const s=fixture();mutate(s);assert.equal((await s.run('risk',payload)).ok,false);assert.equal(s.legacyCalls.length,0);
   }

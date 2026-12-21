@@ -27,10 +27,11 @@ import './App.css';
 
 function App() {
   const [tab,setTab]=useState('overview');
+  const [jiraReviewSignal,setJiraReviewSignal]=useState(0);
   const [plannerMode,setPlannerMode]=useState('custom');
   const [wideError,setWideError]=useState('');
-  async function openWidePlanner(){
-    try{setWideError('');await new forgeBridge.Modal({resource:'main',size:'max',context:{cutWitnessWidePlanner:true,lang,preset:plannerLaunch.kind}}).open();}
+  async function openWidePlanner(snapshot){
+    try{setWideError('');await new forgeBridge.Modal({resource:'main',size:'max',context:{cutWitnessWidePlanner:true,lang,snapshot}}).open();}
     catch{setWideError(t('Could not open the expanded planner. Continue here.','Geniş planlayıcı açılamadı. Burada devam edebilirsiniz.'));}
   }
   const [plannerLaunch,setPlannerLaunch]=useState({kind:'overlap',revision:0});
@@ -128,17 +129,17 @@ function App() {
         ].map(([id,title])=><button key={id} type="button" aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}>{panelT(title)}</button>))}
       </nav>
       <div hidden={tab!=='overview'}>
-        <DemoWorkspace siteMode={siteMode} lang={lang} revisionSignal={workspaceRevision} onNavigateActions={()=>setTab('actions')} onNavigateValidation={()=>setTab('validation')} onNavigatePlanner={kind=>{setPlannerLaunch(prev=>({kind,revision:prev.revision+1}));setPlannerMode('custom');setTab('planner')}}
+        <DemoWorkspace jiraReviewSignal={jiraReviewSignal} siteMode={siteMode} lang={lang} revisionSignal={workspaceRevision} onNavigateActions={()=>setTab('actions')} onNavigateValidation={()=>setTab('validation')} onNavigatePlanner={kind=>{setPlannerLaunch(prev=>({kind,revision:prev.revision+1}));setPlannerMode('custom');setTab('planner')}}
           disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}/>
       </div>
       <div hidden={tab!=='planner'}>
         <div className="pu-tab pu-switch"><button type="button" aria-pressed={plannerMode==='custom'} onClick={()=>setPlannerMode('custom')}>{t('Build your network','Kendi ağını oluştur')}</button><button type="button" aria-pressed={plannerMode==='import'} onClick={()=>setPlannerMode('import')}>{t('NetBox & SLA comparison','NetBox ve SLA karşılaştırması')}</button></div>
-        <div className="pu-wide-launch"><button type="button" className="rw-secondary" onClick={openWidePlanner}>{t('Open expanded planner ↗','Geniş planlayıcıyı aç ↗')}</button><small>{t('Starts a separate local session from a sample. Your current work stays here.','Örnekten ayrı bir yerel oturum başlatır. Mevcut çalışmanız burada kalır.')}</small>{wideError&&<p role="alert">{wideError}</p>}</div><div hidden={plannerMode!=='custom'}><CustomPlanner key={plannerLaunch.revision} initialPreset={plannerLaunch.kind} lang={lang}/></div>
+        {wideError&&<p role="alert">{wideError}</p>}<div hidden={plannerMode!=='custom'}><CustomPlanner key={plannerLaunch.revision} initialPreset={plannerLaunch.kind} lang={lang} onExpand={openWidePlanner}/></div>
         <div hidden={plannerMode!=='import'}><AdvancedAnalysis view="planner" disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}/></div>
       </div>
       <div hidden={tab!=='actions'}>
         <section className="pu-hero"><div><h2>{t('From model to team action','Modelden ekip aksiyonuna')}</h2><p>{t('Analyze saved Jira records, review a specific action, then confirm it in the sandbox.','Kayıtlı Jira bakımlarını analiz edin, işlemi inceleyin ve deneme ortamında onaylayın.')}</p></div></section>
-        <section className="pu-panel"><div className="pu-flow"><span>Jira · {t('Maintenance','Bakım')}</span> → <span>CutWitness · {t('Risk','Risk')}</span> → <span>JSM · {t('Evidence','Kanıt')}</span> → <span>Confluence · {t('Report','Rapor')}</span></div><p>{t('Rovo/MCP reads risk and evidence; it does not approve maintenance. Teamwork Graph checks linked work identities.','Rovo/MCP risk ve kanıtı okur, bakım onaylamaz. Teamwork Graph bağlı iş kimliklerini kontrol eder.')}</p><button type="button" className="rw-secondary" onClick={()=>setTab('overview')}>{t('Review risk first','Önce riski incele')}</button> <button className="rw-secondary" type="button" onClick={()=>document.getElementById('cw-teamwork-check')?.scrollIntoView({block:'start'})}>{t('Check teamwork links','Ekip bağlantılarını kontrol et')}</button></section>
+        <section className="pu-panel"><div className="pu-flow"><span>Jira · {t('Maintenance','Bakım')}</span> → <span>CutWitness · {t('Risk','Risk')}</span> → <span>JSM · {t('Evidence','Kanıt')}</span> → <span>Confluence · {t('Report','Rapor')}</span></div><p>{t('Rovo/MCP reads risk and evidence; it does not approve maintenance. Teamwork Graph checks linked work identities.','Rovo/MCP risk ve kanıtı okur, bakım onaylamaz. Teamwork Graph bağlı iş kimliklerini kontrol eder.')}</p><button type="button" className="rw-secondary" onClick={()=>{setTab('overview');setJiraReviewSignal(v=>v+1)}}>{t('Review risk first','Önce riski incele')}</button> <button className="rw-secondary" type="button" onClick={()=>document.getElementById('cw-teamwork-check')?.scrollIntoView({block:'start'})}>{t('Check teamwork links','Ekip bağlantılarını kontrol et')}</button></section>
         <QuickJiraActions siteMode={siteMode} onAction={invalidateWorkspace} revisionSignal={workspaceRevision}/>
         <JiraIssueDetails />
         <SiteConfigDraft onSaved={refreshSiteMode} onAction={invalidateWorkspace} siteMode={siteMode} />

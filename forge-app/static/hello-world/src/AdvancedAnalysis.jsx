@@ -101,6 +101,7 @@ function CostsView({ costs }) {
 function Results({ r }) {
   const panelT=usePanelTranslation();
   return <>
+    {r.capacity.status!=='FEASIBLE_IN_ALL_MODELED_WORLDS'&&<p className="warning" role="status">{panelT(r.capacity.status==='INSUFFICIENT_EVIDENCE'?'Capacity evidence incomplete. Do not treat connectivity as approval.':'Capacity risk: connectivity alone is not enough. Do not treat this as a safe plan.')}</p>}
     <div className="cw-metrics"><Metric name="Connectivity" value={label(r.connectivity.status)}/><Metric name="Capacity" value={label(r.capacity.status)}/><Metric name="Resolver compute" value={num(r.elapsedMs)+' ms'}/></div>
     <DataTable headers={['World','Outage (min)','Smallest witness example']} rows={r.connectivity.scenarioResults.map(s=>[s.scenarioId,s.outageMin,s.outages[0]?.witnessJobIds.join(', ')??'—'])}/>
     {panelT(r.inventory&&<InventoryView r={r}/>)}

@@ -44,6 +44,7 @@ const handlers = createSiteConfigHandlers({
     readObjectType: (workspace,b) => getJson(route`/jsm/assets/workspace/${workspace}/v1/objecttype/${b.objectTypeId}`)
   })
 });
+export const analyzeCurrentConfiguredIssue = handlers.current;
 export const loadSiteConfigDraft = handlers.load;
 export const diagnoseSiteConfigDraft = handlers.diagnose;
 export const saveSiteConfigDraft = handlers.save;

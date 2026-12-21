@@ -59,7 +59,7 @@ export function createConfiguredJiraActions({store,checkAdmin,diagnose,canWrite,
   }
   async function getPlan(req) {
     const draft=await store.load();
-    if (draft.state!=='DRAFT' || !draft.config || draft.revision!==req.payload.expectedRevision) return stale();
+    if (draft.state!=='DRAFT' || !draft.config || (req.payload.expectedRevision!==undefined&&draft.revision!==req.payload.expectedRevision)) return stale();
     const issueKey=req.context?.extension?.issue?.key;
     if (!Object.values(draft.config.jira.tasks).includes(issueKey)) return unavailable();
     const diagnostics=await diagnose(draft.config);
@@ -77,13 +77,15 @@ export function createConfiguredJiraActions({store,checkAdmin,diagnose,canWrite,
   return {
     async prepare(req) {
       try {
-        const denied=await authorize(req); if(denied)return denied;
-        if(!validPayload(req.payload,['expectedRevision']))return unavailable();
+        if(typeof req?.context?.accountId!=='string'||!req.context.accountId)
+          return fail('FORBIDDEN','Authenticated Jira context required.');
+        if(!(req.payload&&Object.keys(req.payload).length===0)&&!validPayload(req.payload,['expectedRevision']))return unavailable();
+        let admin=false;try{admin=await checkAdmin()===true}catch{/* read-only preview */}
         const state=await getPlan(req);if(!state.ok)return state;
         const p=state.plan;
         return {ok:true,actionPlan:{revision:p.revision,fingerprint:p.fingerprint,issueKey:p.issueKey,
-          status:p.result.status,currency:demoInput.currency,riskSummary:{worstOutageMin:Math.max(0,...p.result.scenarioResults.map(s=>s.outageMin)),shift:p.result.shift??null,question:p.result.question??null},actions:p.actions.map(({sourceVersion,...action})=>({...action,enabled:action.readOnly===true||canWrite(req.context,p.config,action.kind)===true})),
-          writesEnabled:canWrite(req.context,p.config)===true}};
+          status:p.result.status,currency:demoInput.currency,riskSummary:{worstOutageMin:Math.max(0,...p.result.scenarioResults.map(s=>s.outageMin)),shift:p.result.shift??null,question:p.result.question??null},actions:p.actions.map(({sourceVersion,...action})=>({...action,enabled:admin&&(action.readOnly===true||canWrite(req.context,p.config,action.kind)===true)})),
+          writesEnabled:admin&&canWrite(req.context,p.config)===true}};
       } catch {return unavailable();}
     },
     async execute(req) {

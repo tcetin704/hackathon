@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React,{useState,useEffect} from 'react';
 import RiskWorkspace from './RiskWorkspace';
 import HistoricalDemo from './HistoricalDemo';
 import JuryDemo from './JuryDemo';
@@ -8,6 +8,7 @@ import './HistoricalDemo.css';
 
 export default function DemoWorkspace(props){
   const [mode,setMode]=useState('quick'),[detailed,setDetailed]=useState(false);
+  useEffect(()=>{if(props.jiraReviewSignal){setMode('quick');setDetailed(true)}},[props.jiraReviewSignal]);
   const tr=props.lang==='tr',t=(en,tt)=>tr?tt:en;
   return <>
     {mode==='quick'&&!detailed&&props.siteMode==='CONFIGURED'&&<button type="button" className="rw-secondary" onClick={()=>setDetailed(true)}>{t("Open current Jira issue analysis","Mevcut Jira bileti analizini aç")}</button>}

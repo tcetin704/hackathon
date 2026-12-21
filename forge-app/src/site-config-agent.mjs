@@ -111,7 +111,7 @@ export function createSiteAgentService({store,checkAdmin,diagnose,io,demoInput,a
         return await legacy(kind,{issueKey},context);
       }
       if(draft.state!=='DRAFT'||!draft.config||!Number.isSafeInteger(draft.revision)||draft.revision<1)return unknown();
-      if(await checkAdmin()!==true)return fail('FORBIDDEN','Configured tools require current Jira administrator access.');
+      // All configured reads and graph queries are authenticated asUser; inaccessible jobs fail closed.
       const config=validateSiteConfig(draft.config);
       if(!Object.values(config.jira.tasks).includes(issueKey))return fail('INVALID_INPUT','Issue is outside the saved maintenance configuration.');
       if((await diagnose(config)).jiraReady!==true)return unknown();
