@@ -2,7 +2,7 @@
 import { importNetBoxRecords, normalizeInventory, prepareInventoryAnalysis } from './inventory.ts';
 import { scopeServiceGraph } from './scope.ts';
 import { buildGraphAnalysisInput } from './graph.ts';
-import { analyzeCapacity } from './capacity.ts';
+import { analyzeCapacity, optimizeGraphSchedule } from './capacity.ts';
 import { validateInput } from './index.ts';
 
 function check(ok, message) {
@@ -128,4 +128,25 @@ export function comparePlans(model, options = {}) {
   return { plans, graph, assessment: prepared.assessment, synthetic: model.synthetic, settings: p,
     sourceNodes: snapshot.nodes.length, capturedAt: snapshot.capturedAt,
     scenarios: input.scenarios.map(s => ({ id: s.id, paths: s.paths })) };
+}
+
+
+// Search on the same scoped graph and assumed capacities as the comparison.
+export function optimizePlanner(model, options = {}) {
+  const initial=comparePlans(model,options);
+  const {graph,settings:p}=initial;
+  const {snapshot,policy}=model;
+  const profile={serviceId:graph.serviceId,topologyVersion:snapshot.snapshotId,
+    asOf:policy.asOf,maxAgeMin:60,coverageAttested:true,demandMbps:p.demand,
+    demandObservedAt:policy.asOf,links:graph.links.map(l=>({linkId:l.id,capacityMbps:p.perLink,
+      reservedMbps:0,observedAt:policy.asOf,lastChangedAt:snapshot.capturedAt}))};
+  const jobs=[...graph.jobs,...initial.plans[0].jobs.filter(j=>j.id==='Fault')];
+  const search=optimizeGraphSchedule({...graph,jobs},profile,profile.topologyVersion,{maxCandidates:3000,maxMovedJobs:2});
+  if(!search.plan?.modelVerified)return {search,comparison:null};
+  const delays=['J101','J102','J103'].map(id=>search.plan.moves.find(m=>m.jobId===id)?.delayMin??0);
+  const comparison=comparePlans(model,{...options,planB:delays});
+  const verified=comparison.plans[2];
+  check(verified.status==='FEASIBLE_IN_ALL_MODELED_WORLDS'&&verified.maxOutage===0&&verified.maxDegraded===0,
+    'Optimized Plan B failed the comparison recheck.');
+  return {search,comparison,delays};
 }
