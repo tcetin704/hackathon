@@ -2,9 +2,8 @@
  * Integer Mbps. No telemetry acquisition, routing protocol simulation or approval.
  * Call with the real graph builder and validator from the trusted backend. */
 import type { GraphMaintenanceInput, GraphLink } from './graph';
-import { compileGraphWorlds } from './graph.ts';
-import { validateInput } from './index.ts';
-import { optimizeScheduleWithFeasibility, type ScheduleOptions } from './scheduler.ts';
+import { compileGraphWorlds, validateInput, optimizeScheduleWithFeasibility } from './runtime-imports.mjs';
+import type { ScheduleOptions } from './scheduler';
 import type { AnalyzeInput, TopologyScenario } from '../shared/types';
 
 type BuildGraph = (graph: GraphMaintenanceInput) => AnalyzeInput;
