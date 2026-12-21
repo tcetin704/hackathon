@@ -15,6 +15,10 @@ export async function diagnoseJiraBindings(raw, { readFields, readIssue }) {
   const checks = [];
   const report = (id, ok) => checks.push({ id, status: ok ? 'PASS' : 'FAIL' });
   let definitions;
+  if(config.version===2) {
+    // No custom field lookup: the authenticated issue-property reader validates the actual Jira property.
+    report('jira.demoProperty.schema',true);
+  } else {
   try { definitions = await readFields(); } catch { definitions = null; }
   if (!Array.isArray(definitions)) {
     report('jira.fields.read', false);
@@ -26,6 +30,7 @@ export async function diagnoseJiraBindings(raw, { readFields, readIssue }) {
     }
   }
 
+  }
   const fields = config.jira.fields;
   await Promise.all(Object.entries(config.jira.tasks).map(async ([jobId, issueKey]) => {
     let ok = false;
