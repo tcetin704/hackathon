@@ -3,8 +3,7 @@ import { importNetBoxRecords, normalizeInventory, prepareInventoryAnalysis, comp
 import { scopeServiceGraph } from './engine/scope.ts';
 import { buildGraphAnalysisInput } from './engine/graph.ts';
 import { analyzeMaintenance, validateInput } from './engine/index.ts';
-import { optimizeMaintenanceSchedule } from './engine/scheduler.ts';
-import { analyzeCapacity } from './engine/capacity.ts';
+import { analyzeCapacity, optimizeGraphSchedule } from './engine/capacity.ts';
 import { evaluateEvidenceCosts } from './engine/evidence-cost.ts';
 import { evaluateVerificationDecision } from './engine/decision.ts';
 
@@ -73,7 +72,6 @@ export function runAdvancedDemo(payload, fixtures) {
     const input = buildGraphAnalysisInput(scoped.graph);
     validateInput(input);
     const connectivity = analyzeMaintenance(input);
-    const schedule = optimizeMaintenanceSchedule(input, analyzeMaintenance, { maxMovedJobs: 2, maxCandidates: 3000 });
     // Explicit illustrative capacity observations for the same snapshot and retained links.
     const profile = { serviceId: scoped.graph.serviceId, topologyVersion: snapshot.snapshotId,
       asOf: f.policy.asOf, maxAgeMin: 60, coverageAttested: true, demandMbps,
@@ -81,6 +79,7 @@ export function runAdvancedDemo(payload, fixtures) {
         linkId: l.id, capacityMbps: 10000, reservedMbps: 0, observedAt: f.metadata.capturedAt,
         lastChangedAt: '2026-12-19T09:00:00Z' })) };
     const capacity = capacityFor(scoped.graph, profile, snapshot.snapshotId);
+    const schedule = optimizeGraphSchedule(scoped.graph, profile, snapshot.snapshotId, { maxMovedJobs: 2, maxCandidates: 3000 });
     const costs = evaluateEvidenceCosts(input, fixtures.costs, 'synthetic-plan-1', analyzeMaintenance, evaluateVerificationDecision, validateInput);
     const proposal = assessProposal(scoped.graph, schedule, profile, snapshot.snapshotId);
     const changedRecords = structuredClone(f.records);
@@ -99,3 +98,4 @@ export function runAdvancedDemo(payload, fixtures) {
     return error('INTEGRATION_ERROR', 'Advanced analysis unavailable.');
   }
 }
+
