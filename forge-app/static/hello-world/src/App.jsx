@@ -1,3 +1,5 @@
+import BenchmarkSummary from './BenchmarkSummary';
+import RiskWorkspace from './RiskWorkspace';
 import SiteConfigDraft from './SiteConfigDraft';
 import AdvancedAnalysis from './AdvancedAnalysis';
 import React, { useEffect, useState } from 'react';
@@ -19,6 +21,10 @@ import demoInput from '../../../src/shared/fixtures/demo-input.json';
 import './App.css';
 
 function App() {
+  const [tab,setTab]=useState('overview');
+  const [lang,setLang]=useState('en');
+  const [workspaceRevision,setWorkspaceRevision]=useState(0);
+  const invalidateWorkspace=()=>setWorkspaceRevision(n=>n+1);
   const [siteMode,setSiteMode]=useState('LOADING');
   const [modeReload,setModeReload]=useState(0);
   const [response, setResponse] = useState(null);
@@ -41,6 +47,7 @@ function App() {
     return ()=>{active=false;};
   },[modeReload]);
   function refreshSiteMode(){
+    invalidateWorkspace();
     setSiteMode('LOADING');
     setResponse(null);
     setScheduleUpdate(null);setLinkUpdate(null);setVerificationUpdate(null);
@@ -91,21 +98,38 @@ function App() {
 
   return (
     <main className="dashboard">
-      <header>
-        <h1>CutWitness + RouteGuard</h1>
-        <p>Network maintenance risk analysis</p>
+      <header className="rw-header">
+        <div className="rw-brand"><span className="rw-logo" aria-hidden="true"><i/><i/><i/></span><div><h1>CutWitness <span>+ RouteGuard</span></h1><p>{lang==='tr'?'Ağ bakım planlama':'Network maintenance planning'}</p></div></div>
+        <div className="rw-language" role="group" aria-label="Language"><button type="button" aria-pressed={lang==='en'} onClick={()=>setLang('en')}>EN</button><button type="button" aria-pressed={lang==='tr'} onClick={()=>setLang('tr')}>TR</button></div>
       </header>
-
+      <nav className="rw-nav" aria-label={lang==='tr'?'Çalışma alanı':'Workspace'}>
+        {[
+          ['overview',lang==='tr'?'Risk özeti':'Risk overview'],
+          ['planner',lang==='tr'?'Planlayıcı':'Planner'],
+          ['actions',lang==='tr'?'Jira işlemleri':'Jira actions'],
+          ['technical',lang==='tr'?'Teknik detaylar':'Technical details'],
+          ['validation',lang==='tr'?'Test sonuçları':'Validation']
+        ].map(([id,title])=><button key={id} type="button" aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}>{title}</button>)}
+      </nav>
+      <div hidden={tab!=='overview'}>
+        <RiskWorkspace siteMode={siteMode} lang={lang} revisionSignal={workspaceRevision}
+          disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}/>
+      </div>
+      <div hidden={tab!=='planner'}>
+        <AdvancedAnalysis view="planner" disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}/>
+      </div>
+      <div hidden={tab!=='actions'}>
+        <JiraIssueDetails />
+        <SiteConfigDraft onSaved={refreshSiteMode} onAction={invalidateWorkspace} siteMode={siteMode} />
+        <TeamworkGraphContext />
+      </div>
+      <div hidden={tab!=='validation'}><BenchmarkSummary lang={lang}/></div>
+      <div hidden={tab!=='technical'}>
       <p className="notice">
         Jira analysis uses demo issues and synthetic topology. The planner uses sample data
         or a manual NetBox JSON import without automatic sync. SAFE_IN_MODEL does
         not guarantee live network safety or approve maintenance.
       </p>
-
-      <JiraIssueDetails />
-      <SiteConfigDraft onSaved={refreshSiteMode} siteMode={siteMode} />
-      <TeamworkGraphContext />
-
       <div className="analysis-actions">
         <button onClick={() => runAnalysis('v1')} disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}>
           V1 — Route analysis
@@ -264,6 +288,7 @@ function App() {
             onApplied={(data) => {
               setResponse(null);
               setScheduleUpdate(data);
+              invalidateWorkspace();
             }}
           />
       )}
@@ -399,9 +424,11 @@ function App() {
           />
         )}
       {siteMode==='LEGACY_DEMO' && <AnalysisHistory analysis={response} />}
-      <AdvancedAnalysis disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving} />
+      <AdvancedAnalysis view="technical" disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving} />
+      </div>
     </main>
   );
 }
 
 export default App;
+
