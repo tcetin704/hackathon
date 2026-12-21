@@ -12,7 +12,7 @@ const unavailable = () => fail('ACTION_UNAVAILABLE','Cannot prepare configured J
 const fieldsFor = b => [...Object.values(b.fields),'project','labels','updated'];
 
 export function sandboxWritesAllowed(context, config, environmentType, env) {
-  return String(environmentType).toUpperCase() === 'DEVELOPMENT' &&
+  return config.version!==2 && String(environmentType).toUpperCase() === 'DEVELOPMENT' &&
     !!env.CW_SANDBOX_CLOUD_ID && context?.cloudId === env.CW_SANDBOX_CLOUD_ID &&
     !!env.CW_SANDBOX_PROJECT_KEY && config.jira.projectKey === env.CW_SANDBOX_PROJECT_KEY &&
     config.jira.projectKey !== 'CWMAINT';
