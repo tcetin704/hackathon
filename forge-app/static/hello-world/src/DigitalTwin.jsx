@@ -4,7 +4,7 @@ import {createCapacityTwin,optimizeCapacityTwin} from '../../../src/workspace-ca
 import './DigitalTwin.css';
 
 const labels={FEASIBLE_IN_MODEL:'Capacity sufficient in model',CAPACITY_SHORTFALL_IN_MODEL:'Capacity shortfall',NO_ROUTE_IN_MODEL:'No end-to-end route',INSUFFICIENT_EVIDENCE:'Insufficient evidence'};
-const statuses={FEASIBLE_PLAN:'Verified plan found',NO_CHANGE_NEEDED:'No change needed',BASELINE_INFEASIBLE:'Baseline cannot carry this demand',NO_FEASIBLE_PLAN_WITHIN_BOUNDS:'No feasible plan within configured delay limits',SEARCH_LIMIT_REACHED:'Search budget reached — feasibility unknown',INSUFFICIENT_MODEL:'Insufficient evidence'};
+const statuses={FEASIBLE_PLAN:'Verified plan found',NO_CHANGE_NEEDED:'No change needed',BASELINE_INFEASIBLE:'Baseline cannot carry this demand',NO_FEASIBLE_PLAN_WITHIN_BOUNDS:'No feasible plan within maintenance and delay limits',SEARCH_LIMIT_REACHED:'Search budget reached — feasibility unknown',INSUFFICIENT_MODEL:'Insufficient evidence',WINDOW_CONSTRAINT_VIOLATION:'Current jobs already exceed the maintenance window'};
 const fmt=n=>n==null?'Unknown':n.toLocaleString('en-US');
 const worldLabel=id=>id.endsWith('=yes')?'A and C share a physical risk': 'Independent physical routes';
 const tone=s=>s==='FEASIBLE_IN_MODEL'?'ok':s==='NO_ROUTE_IN_MODEL'?'down':s==='CAPACITY_SHORTFALL_IN_MODEL'?'warn':'unknown';
@@ -30,17 +30,20 @@ function Network({twin,world,interval,jobs,minute}){
       <div>Active maintenance affecting cable: {active.filter(j=>j.affectedResourceIds.some(r=>selectedLink.resourceIds.includes(r))).map(j=>j.id).join(', ')||'none'}</div></div>}
   </div>
 }
-export default function DigitalTwin({data}){
+export default function DigitalTwin({data,guided=false}){
   const [demand,setDemand]=useState('7000'),[perLink,setPerLink]=useState('10000');
   const [settings,setSettings]=useState({demand:7000,perLink:10000});
   const [search,setSearch]=useState(null),[error,setError]=useState('');
+  const [windowEnd,setWindowEnd]=useState(String(data.horizonMin));
   const [worldId,setWorld]=useState('world:E-001=yes'),[view,setView]=useState('current'),[minute,setMinute]=useState(45),[playing,setPlaying]=useState(false);
   const computed=useMemo(()=>{try{return {twin:createCapacityTwin(data,fixture,settings)}}catch(e){return {error:e.message}}},[data,settings]);
   const twin=computed.twin;
   const h=data.horizonMin;
   useEffect(()=>{if(!playing)return;if(minute>=h-1){setPlaying(false);return;}const timer=setTimeout(()=>setMinute(m=>Math.min(h-1,m+5)),300);return()=>clearTimeout(timer)},[playing,minute,h]);
   function apply(){setPlaying(false);setSearch(null);setView('current');setError('');setSettings({demand:Number(demand),perLink:Number(perLink)});}
-  function optimize(){setPlaying(false);setError('');setSearch(null);try{const result=optimizeCapacityTwin(twin);setSearch(result);setView(result.optimized?'optimized':'current')}catch(e){setView('current');setError(e.message)}}
+  function clearSearch(){setPlaying(false);setSearch(null);setView('current');setError('');}
+  function preset(value){clearSearch();setDemand(String(value));setPerLink('10000');setSettings({demand:value,perLink:10000});}
+  function optimize(){setPlaying(false);setError('');setSearch(null);try{const result=optimizeCapacityTwin(twin,{windowEndMin:Number(windowEnd)});setSearch(result);setView(result.optimized?'optimized':'current')}catch(e){setView('current');setError(e.message)}}
   if(!twin)return <section className="rw-card"><h3>Capacity digital twin</h3><p role="alert">{computed.error}</p><button type="button" onClick={()=>{setDemand('7000');setPerLink('10000');setSettings({demand:7000,perLink:10000})}}>Reset capacity assumptions</button></section>;
   const model=view==='optimized'&&search?.optimized?search.optimized:view==='proposal'&&twin.proposal?twin.proposal:twin.current;
   const world=twin.worlds.find(w=>w.id===worldId)??twin.worlds[0];
@@ -48,22 +51,25 @@ export default function DigitalTwin({data}){
   const interval=scenario.intervals.find(i=>i.startMin<=minute&&minute<i.endMin)??scenario.intervals[0];
   const valid=[demand,perLink].every(v=>/^\d+$/.test(v)&&Number(v)>=1&&Number(v)<=1000000);
   const dirty=Number(demand)!==settings.demand||Number(perLink)!==settings.perLink;
+  const validWindow=/^\d+$/.test(windowEnd)&&Number(windowEnd)>=1&&Number(windowEnd)<=h;
   const riskBefore=maxRisk(twin.current.report);
   const riskAfter=search?.optimized?maxRisk(search.optimized.report):null;
   return <section className="rw-card dt-card">
     <div className="dt-head"><div><h3>Capacity digital twin</h3><p>5-device synthetic topology · exact maintenance windows above · assumed bandwidth, not measured traffic.</p></div><span className="dt-badge">Read only</span></div>
-    <div className="dt-settings"><label>Demand (Mbps)<input type="number" min="1" max="1000000" value={demand} onChange={e=>setDemand(e.target.value)}/></label><label>Per cable (Mbps)<input type="number" min="1" max="1000000" value={perLink} onChange={e=>setPerLink(e.target.value)}/></label><button type="button" disabled={!valid||!dirty} onClick={apply}>Apply assumptions</button></div>
+    {guided&&<div className="dt-presets"><b>Try a bandwidth scenario</b><div role="group" aria-label="Bandwidth presets">{[[7000,'Normal traffic'],[15000,'Heavy traffic'],[40000,'Exceeds baseline capacity']].map(([value,label])=><button className="rw-secondary" key={value} type="button" aria-pressed={settings.demand===value&&settings.perLink===10000&&!dirty} onClick={()=>preset(value)}>{label} · {fmt(value)} Mbps</button>)}</div><small>Each preset applies the same 10,000 Mbps per cable assumption.</small></div>}
+    <div className="dt-settings"><label>Demand (Mbps)<input type="number" min="1" max="1000000" value={demand} onChange={e=>{setDemand(e.target.value);clearSearch()}}/></label><label>Per cable (Mbps)<input type="number" min="1" max="1000000" value={perLink} onChange={e=>{setPerLink(e.target.value);clearSearch()}}/></label><button type="button" disabled={!valid||!dirty} onClick={apply}>Apply assumptions</button></div>
     {dirty&&<p className="dt-note">Displaying applied values: {fmt(settings.demand)} Mbps demand / {fmt(settings.perLink)} Mbps per cable.</p>}
-    <div className="dt-select"><label>Physical scenario<select value={world.id} onChange={e=>{setWorld(e.target.value);setPlaying(false)}}>{twin.worlds.map(w=><option key={w.id} value={w.id}>{worldLabel(w.id)}</option>)}</select></label><label>Schedule<select value={view} onChange={e=>{setView(e.target.value);setPlaying(false)}}><option value="current">Current schedule</option>{twin.proposal&&<option value="proposal">Connectivity proposal</option>}{search?.optimized&&<option value="optimized">Capacity-verified plan</option>}</select></label></div>
+    <div className="dt-select"><label>Physical scenario<select value={world.id} onChange={e=>{setWorld(e.target.value);setPlaying(false)}}>{twin.worlds.map(w=><option key={w.id} value={w.id}>{worldLabel(w.id)}</option>)}</select></label><label>Schedule<select value={view} onChange={e=>{setView(e.target.value);setPlaying(false)}}><option value="current">Current schedule</option>{twin.proposal&&<option value="proposal">Connectivity proposal (before window check)</option>}{search?.optimized&&<option value="optimized">Capacity-verified plan</option>}</select></label></div>
     <div className={'dt-status '+tone(interval.status)}><strong>{labels[interval.status]}</strong><span>+{minute} min · {fmt(interval.maxDeliverableMbps)} / {fmt(twin.demand)} Mbps</span></div>
     <Network twin={twin} world={world} interval={interval} jobs={model.jobs} minute={minute}/>
     <div className="dt-capacity"><div><small>Demand (Mbps)</small><strong>{fmt(twin.demand)}</strong></div><div><small>Maximum deliverable (Mbps)</small><strong>{fmt(interval.maxDeliverableMbps)}</strong></div><div><small>Capacity shortfall (Mbps)</small><strong>{interval.maxDeliverableMbps==null?'Unknown':fmt(Math.max(0,twin.demand-interval.maxDeliverableMbps))}</strong></div></div>
     <div className="dt-replay"><strong>Timeline · +{minute} min</strong><div className="dt-intervals">{scenario.intervals.map(i=><button key={i.startMin} type="button" className={tone(i.status)} style={{width:100*(i.endMin-i.startMin)/h+'%'}} title={i.startMin+'–'+i.endMin+' min: '+labels[i.status]} aria-label={i.startMin+' to '+i.endMin+' minutes, '+labels[i.status]} onClick={()=>{setMinute(i.startMin);setPlaying(false)}}/>)}<i style={{left:100*minute/h+'%'}}/></div>
     <div className="dt-player"><button type="button" onClick={()=>{setMinute(0);setPlaying(false)}}>Restart</button><button type="button" onClick={()=>{if(minute>=h-1)setMinute(0);setPlaying(!playing)}}>{playing?'Pause':'Play'}</button><input type="range" aria-label="Simulation minute" min="0" max={h-1} value={minute} onChange={e=>{setMinute(Number(e.target.value));setPlaying(false)}}/></div>
     <p className="dt-note">Active jobs: {interval.activeJobIds.join(', ')||'none'} · No-route: {scenario.outageMin} min · Shortfall: {scenario.shortfallMin} min · Insufficient evidence: {scenario.insufficientMin} min.</p></div>
-    <div className="dt-opt"><div><h3>Optimize connectivity + capacity</h3><p>Search up to two job shifts, within allowed windows. Minimize total delay.</p></div><button type="button" disabled={dirty} onClick={optimize}>Find verified plan</button></div>
+    <div className="dt-opt"><div><h3>Optimize connectivity + capacity</h3><p>Find up to two permitted job shifts with the least total delay, subject to the common latest finish below.</p></div><button type="button" disabled={dirty||!validWindow} onClick={optimize}>Find verified plan</button></div>
+    <div className="dt-window"><label>Common maintenance window end (min from model start)<input type="number" min="1" max={h} value={windowEnd} onChange={e=>{setWindowEnd(e.target.value);clearSearch()}}/></label><span>{validWindow?'All modeled jobs must finish by +'+windowEnd+' min.':'Enter a whole minute from 1 to '+h+'.'}</span><small>Applies to this optimizer only. The original connectivity proposal and Jira actions have not been checked against this new cutoff. Not a saved CAB policy.</small></div>
     {error&&<p role="alert" className="warning">{error}</p>}
-    {search&&<div className={'dt-result '+(search.optimized?'ok':'warn')} role="status"><strong>{statuses[search.search.searchStatus]||search.search.searchStatus}</strong><p>{search.search.candidatesChecked} schedules checked · worst modeled at-risk minutes: {riskBefore==null?'unknown':riskBefore} → {riskAfter==null?'not resolved':riskAfter}</p>{search.search.plan?.moves.map(m=><p key={m.jobId}><b>{m.jobId}</b>: +{m.oldStartMin} → +{m.newStartMin} min (delay {m.delayMin} min)</p>)}{search.optimized&&<p>Total delay: {search.search.plan.totalDelayMin} min · modeled delay cost: {search.search.plan.totalDelayCost??'Unknown'} {data.currency}. Preview only; does not authorize a Jira update.</p>}</div>}
+    {search&&<div className={'dt-result '+(search.optimized?'ok':'warn')} role="status"><strong>{statuses[search.search.searchStatus]||search.search.searchStatus}</strong><p>Latest finish: +{windowEnd} min · {search.search.candidatesChecked} schedules checked · worst modeled at-risk minutes: {riskBefore==null?'unknown':riskBefore} → {riskAfter==null?'not resolved':riskAfter}</p>{search.search.outsideJobIds?.length>0&&<p>Jobs already outside the window: {search.search.outsideJobIds.join(', ')}. Correct the input schedule or the window.</p>}{search.search.plan?.moves.map(m=><p key={m.jobId}><b>{m.jobId}</b>: +{m.oldStartMin} → +{m.newStartMin} min (delay {m.delayMin} min)</p>)}{search.optimized&&<p>Total delay: {search.search.plan.totalDelayMin} min · modeled delay cost: {search.search.plan.totalDelayCost??'Unknown'} {data.currency}. Preview only; does not authorize a Jira update.</p>}</div>}
     <p className="dt-note">Single-service splittable-flow model. No live telemetry, routing convergence, simultaneous traffic guarantee, or maintenance approval.</p>
   </section>
 }
