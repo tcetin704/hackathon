@@ -101,13 +101,13 @@ function Results({ r }) {
       <p>{label(r.schedule.searchStatus)} · {r.schedule.candidatesChecked} candidates checked.</p>
       {r.schedule.plan&&<DataTable headers={['Job','Old start (min)','New start (min)','Delay (min)']} rows={r.schedule.plan.moves.map(m=>[m.jobId,m.oldStartMin,m.newStartMin,m.delayMin])}/>}
       <p className="cw-status">{r.proposal?.modelFeasible?'Proposed schedule passes connectivity and capacity in modeled worlds':r.proposal?'Proposed schedule does not pass both checks':'No model-verified proposal available'}</p>
-      {r.proposal&&<p>Rechecked capacity: {label(r.proposal.capacity.status)}. Connectivity optimizer does not optimize bandwidth or monetary cost.</p>}
+      {r.proposal&&<p>Rechecked capacity: {label(r.proposal.capacity.status)}. The optimizer checks connectivity and bandwidth in every modeled world; the objective is delay, not monetary cost.</p>}
       <Warnings items={r.schedule.warnings}/>
     </section>}
     <Warnings items={r.connectivity.warnings}/>
   </>;
 }
-export default function AdvancedAnalysis({ disabled = false }) {
+export default function AdvancedAnalysis({ disabled = false, view = 'all' }) {
   const [mode,setMode]=useState('unified'),[nodeCount,setNodeCount]=useState(5),[demand,setDemand]=useState('7000');
   const [busy,setBusy]=useState(false),[result,setResult]=useState(null),[error,setError]=useState('');
   const valid=/^\d+$/.test(demand)&&Number(demand)>=1&&Number(demand)<=100000;
@@ -122,8 +122,8 @@ export default function AdvancedAnalysis({ disabled = false }) {
     finally {setBusy(false)}
   }
   return <>
-    <PlanningLab disabled={disabled} Topology={Topology}/>
-    <section className="panel cw-advanced">
+    {view!=='technical'&&<PlanningLab disabled={disabled} Topology={Topology}/>}
+    {view!=='planner'&&<section className="panel cw-advanced">
     <h2>Advanced network analysis · V5–V8</h2>
     <p className="notice">Read-only synthetic scenarios. Inventory and telemetry are provided fixtures, not live NetBox or network measurements. No maintenance approval or Jira update.</p>
     <fieldset disabled={busy||disabled}>
@@ -136,5 +136,6 @@ export default function AdvancedAnalysis({ disabled = false }) {
     </fieldset>
     {error&&<p role="alert" className="warning">{error}</p>}
     {result&&<Results key={mode+nodeCount+demand} r={result}/>}
-  </section></>;
+  </section>}</>;
 }
+
