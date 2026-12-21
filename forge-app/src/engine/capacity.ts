@@ -2,6 +2,9 @@
  * Integer Mbps. No telemetry acquisition, routing protocol simulation or approval.
  * Call with the real graph builder and validator from the trusted backend. */
 import type { GraphMaintenanceInput, GraphLink } from './graph';
+import { compileGraphWorlds } from './graph.ts';
+import { validateInput } from './index.ts';
+import { optimizeScheduleWithFeasibility, type ScheduleOptions } from './scheduler.ts';
 import type { AnalyzeInput, TopologyScenario } from '../shared/types';
 
 type BuildGraph = (graph: GraphMaintenanceInput) => AnalyzeInput;
@@ -196,8 +199,7 @@ export function analyzeCapacity(graph:GraphMaintenanceInput,profile:CapacityProf
     'Each physical link is counted once per direction; opposing flows are canceled. Reserved load must exclude the analyzed service and cover the whole horizon.',
     'Capacity feasibility is additional to connectivity analysis and is not automatic maintenance approval.',
   ];
-  const mapped=new Set(input.scenarios.flatMap(s=>s.paths.flatMap(p=>p.resourceIds)));
-  const unmapped=[...new Set(input.jobs.flatMap(j=>j.affectedResourceIds).filter(r=>!mapped.has(r)))].sort(cmp);
+  const {unmapped}=compileGraphWorlds(graph);
   const topologyComplete=input.coverageComplete&&unmapped.length===0;
   if(unmapped.length)warnings.push('Some maintenance resource IDs are not mapped to any modeled service route: '+unmapped.join(', '));
   if(!topologyComplete||!data.attested)warnings.push('Topology/capacity coverage is not fully attested.');
@@ -241,4 +243,72 @@ export function analyzeCapacity(graph:GraphMaintenanceInput,profile:CapacityProf
   return {reportVersion:'1',serviceId:input.serviceId,topologyVersion:expectedTopologyVersion,
     status:!coverageComplete?'INSUFFICIENT_EVIDENCE':risk?'RISK_IN_MODELED_WORLDS':'FEASIBLE_IN_ALL_MODELED_WORLDS',
     coverageComplete,scenarios,warnings};
+}
+
+/** Exact graph-native single-service connectivity and capacity, without path enumeration. */
+export function analyzeGraphCapacity(graph:GraphMaintenanceInput,profile:CapacityProfile,expectedVersion:string) {
+  // Validate common contract fields without inventing v1 route arrays.
+  validateInput({...graph,coverageComplete:false,scenarios:[]});
+  const compiled=compileGraphWorlds(graph);
+  const data=profileData(graph,profile,expectedVersion);
+  const bounds=[...new Set([0,graph.horizonMin,...graph.jobs.flatMap(j=>[j.startMin,j.startMin+j.durationMin])])].sort((a,b)=>a-b);
+  function arcsFor(world:typeof compiled.worlds[number],failed:Set<string>):Arc[]{
+    const alive=new Set(world.nodes.filter(n=>!n.resourceIds.some(r=>failed.has(r))).map(n=>n.id));
+    return world.links.filter(l=>alive.has(l.from)&&alive.has(l.to)&&!l.resourceIds.some(r=>failed.has(r))).flatMap(l=>
+      l.direction==='BIDIRECTIONAL'?[{linkId:l.id,from:l.from,to:l.to},{linkId:l.id,from:l.to,to:l.from}]:
+      [{linkId:l.id,from:l.from,to:l.to}]);
+  }
+  function connected(arcs:Arc[]):boolean{
+    const seen=new Set([graph.sourceNodeId]),queue=[graph.sourceNodeId];
+    for(let i=0;i<queue.length;i++)for(const a of arcs)if(a.from===queue[i]&&!seen.has(a.to)){seen.add(a.to);queue.push(a.to);}
+    return seen.has(graph.targetNodeId);
+  }
+  const scenarios=compiled.worlds.map(world=>{
+    const evaluate=(jobs:GraphMaintenanceInput['jobs'])=>{
+      const arcs=arcsFor(world,new Set(jobs.flatMap(j=>j.affectedResourceIds)));
+      const route=connected(arcs);
+      const missing=[...new Set(arcs.filter(a=>data.residual.get(a.linkId)==null).map(a=>a.linkId))].sort(cmp);
+      const f=flow(arcs,data.residual,graph.sourceNodeId,graph.targetNodeId);
+      const complete=compiled.coverageComplete&&data.attested&&data.demand!==null&&missing.length===0;
+      const status:CapacityStatus=!route?'NO_ROUTE_IN_MODEL':!complete?'INSUFFICIENT_EVIDENCE':
+        f.total<data.demand!?'CAPACITY_SHORTFALL_IN_MODEL':'FEASIBLE_IN_MODEL';
+      return {status,route,complete,maxDeliverableMbps:missing.length?null:f.total,knownCapacityLowerBoundMbps:f.total,
+        missingLinkIds:missing,bottleneckLinkIds:missing.length?[]:f.cut};
+    };
+    const baseline=evaluate([]);
+    const intervals=bounds.slice(0,-1).map((startMin,i)=>{
+      const active=graph.jobs.filter(j=>j.startMin<=startMin&&j.startMin+j.durationMin>startMin).sort((a,b)=>cmp(a.id,b.id));
+      const result=evaluate(active);
+      let witnessJobIds:string[]=[];
+      if(!result.route&&baseline.route){
+        // At most 8 concurrent jobs (validated). Minimum-cardinality exact witness.
+        outer:for(let count=1;count<=active.length;count++)for(let mask=1;mask<1<<active.length;mask++){
+          const subset=active.filter((_,k)=>Boolean(mask&(1<<k)));
+          if(subset.length!==count)continue;
+          if(!connected(arcsFor(world,new Set(subset.flatMap(j=>j.affectedResourceIds))))){
+            witnessJobIds=subset.map(j=>j.id);break outer;
+          }
+        }
+      }
+      return {startMin,endMin:bounds[i+1],activeJobIds:active.map(j=>j.id),witnessJobIds,...result};
+    });
+    return {scenarioId:world.id,baseline,intervals,
+      outageMin:intervals.reduce((sum,i)=>sum+(!i.route?i.endMin-i.startMin:0),0),
+      shortfallMin:intervals.reduce((sum,i)=>sum+(i.status==='CAPACITY_SHORTFALL_IN_MODEL'?i.endMin-i.startMin:0),0)};
+  });
+  const coverageComplete=compiled.coverageComplete&&scenarios.every(s=>s.baseline.complete&&s.intervals.every(i=>i.complete));
+  const status=!coverageComplete?'INSUFFICIENT_EVIDENCE':scenarios.every(s=>s.intervals.every(i=>i.status==='FEASIBLE_IN_MODEL'))?
+    'FEASIBLE_IN_ALL_MODELED_WORLDS':'RISK_IN_MODELED_WORLDS';
+  return {status,coverageComplete,scenarios,unmappedJobResourceIds:compiled.unmapped,
+    baselineFeasible:coverageComplete&&scenarios.every(s=>s.baseline.status==='FEASIBLE_IN_MODEL'),
+    disclaimer:'Single-service model only; not live routing, simultaneous demand feasibility or maintenance approval.'};
+}
+
+/** Search connectivity AND capacity feasibility; no plan for baseline shortfall or missing evidence. */
+export function optimizeGraphSchedule(graph:GraphMaintenanceInput,profile:CapacityProfile,expectedVersion:string,options?:ScheduleOptions){
+  const initial=analyzeGraphCapacity(graph,profile,expectedVersion);
+  const context={...graph,coverageComplete:initial.coverageComplete,scenarios:initial.scenarios.map(s=>({id:s.scenarioId}))};
+  return optimizeScheduleWithFeasibility(context,proposal=>
+    analyzeGraphCapacity(proposal,profile,expectedVersion).status==='FEASIBLE_IN_ALL_MODELED_WORLDS',
+    options,initial.baselineFeasible?undefined:initial.coverageComplete?'BASELINE_INFEASIBLE':'INSUFFICIENT_MODEL');
 }
