@@ -1,6 +1,6 @@
 import {usePanelTranslation} from './PanelLanguage';
 import React, { useState } from 'react';
-import { invoke } from '@forge/bridge';
+import { invoke, router } from '@forge/bridge';
 
 const example = {
   version: 1,
@@ -15,6 +15,9 @@ const example = {
 export default function SiteConfigDraft({onSaved,onAction,siteMode}) {
   const panelT=usePanelTranslation();
   const [draft, setDraft] = useState(null);
+  const [setupPlan,setSetupPlan]=useState(null);
+  const [setupConfirmed,setSetupConfirmed]=useState(false);
+  const [created,setCreated]=useState([]);
   const [text, setText] = useState('');
   const [diagnostics, setDiagnostics] = useState(null);
   const [riskAudit,setRiskAudit] = useState(null);
@@ -46,6 +49,8 @@ export default function SiteConfigDraft({onSaved,onAction,siteMode}) {
     setError('');
     try {
       const data = await operation();
+      if (data?.setup) setSetupPlan(data.setup);
+      if (data?.created) setCreated(data.created);
       if (data?.auditStatus) setOperationAudit(data.auditStatus);
       if (data?.diagnostics) setDiagnostics(data.diagnostics);
       if (data?.ok !== true) throw new Error(data?.error?.message ?? 'Configuration service unavailable.');
@@ -62,6 +67,7 @@ export default function SiteConfigDraft({onSaved,onAction,siteMode}) {
     } finally {
       setBusy(false);
       setConfirmed(false);
+      setSetupConfirmed(false);
       setRecordConfirmed(false);
       setAuditConfirmed(false);
     }
@@ -117,6 +123,31 @@ export default function SiteConfigDraft({onSaved,onAction,siteMode}) {
 
   const activeAction=actionPlan?.actions.find(a=>a.id===selectedAction);
   return (
+    <>
+    {(siteMode==='SETUP_REQUIRED'||created.length>0) && <section className="pu-panel">
+      <h2>{panelT('Set up a live Jira demo')}</h2>
+      <p>{panelT('Open a normal task in a test project. CutWitness creates three clearly labeled synthetic maintenance tasks and connects them automatically. No custom fields, JSON or terminal commands required.')}</p>
+      <p className="notice">{panelT('Only administrators can create these demo tasks. Existing issues and project settings are not changed. Maintenance write actions remain restricted; optional products require separate setup.')}</p>
+      {siteMode==='SETUP_REQUIRED'&&<>
+        <button disabled={busy} onClick={()=>{setSetupPlan(null);return run(()=>invoke('previewPortableDemoSetup'));}}>{panelT('Check this test project')}</button>
+        {setupPlan && <div>
+          <p><strong>{setupPlan.projectKey}</strong> · {setupPlan.issueTypeName} · {panelT('3 new synthetic tasks')}</p>
+          <label><input type="checkbox" checked={setupConfirmed} disabled={busy} onChange={e=>setSetupConfirmed(e.target.checked)}/>{panelT('I confirm this is a test project and authorize creation of these three new demo tasks.')}</label>
+          <button disabled={busy||!setupConfirmed} onClick={()=>run(async()=>{
+            const result=await invoke('provisionPortableDemoSetup',{projectKey:setupPlan.projectKey,issueTypeId:setupPlan.issueTypeId,confirmed:setupConfirmed});
+            if(result?.ok)onSaved?.();
+            return result;
+          })}>{panelT('Create and connect demo tasks')}</button>
+        </div>}
+      </>}
+      {created.length>0&&<div>
+        <h3>{panelT(draft?.revision>0?'Connected maintenance tasks':'Created tasks (check setup status)')}</h3>
+        <ul>{created.map(task=><li key={task.key}><button className="rw-secondary" type="button" onClick={()=>router.navigate('/browse/'+task.key)}>{task.jobId} · {task.key} · {panelT('Open issue')}</button></li>)}</ul>
+        {draft?.revision>0&&<p>{panelT('Open a created task and choose Analyze current issue in Risk overview. History, audit and read-only agent tools use the saved binding.')}</p>}
+      </div>}
+      {busy&&<p role="status">{panelT('Checking site configuration…')}</p>}
+      {error&&<p role="alert" className="warning">{panelT(error)}</p>}
+    </section>}
     <details className="panel">
       <summary>{panelT("Site setup · administrator draft")}</summary>
       <p className="notice">{panelT("Configure an independent demo site. Saving is disabled on the original demo site. The saved draft enables configured previews and separate sandbox-only trial actions. Only Jira administrators may load or save drafts. Never paste credentials or real network data here.")}</p>
@@ -235,6 +266,7 @@ export default function SiteConfigDraft({onSaved,onAction,siteMode}) {
       {panelT(busy && <p role="status">{panelT("Checking site configuration…")}</p>)}
       {panelT(error && <p role="alert" className="warning">{panelT(error)}</p>)}
     </details>
+    </>
   );
 }
 
