@@ -14,3 +14,25 @@ export function maintenanceLabel(job,lang='en'){
 export const historicalJobLabel=(id,lang='en')=>(lang==='tr'?'Bağlantı bakımı ':'Link maintenance ')+id;
 export const formatNumber=(n,lang='en')=>n==null?'—':Number(n).toLocaleString(lang==='tr'?'tr-TR':'en-US');
 export const formatMoney=(n,lang='en')=>formatNumber(n,lang)+(lang==='tr'?' TL':' TRY');
+
+// UI provenance for the synthetic capacity graph. Base resource bindings distinguish
+// directly targeted links from extra dependencies introduced by a hypothesized world.
+// This does not change the engine's failure sets or availability calculation.
+export function linkMaintenanceEffect(baseLinks,link,activeJobs){
+  const base=baseLinks.find(l=>l.id===link.id);
+  const original=new Set([...(base?.resourceIds??link.resourceIds),'link:'+link.id]);
+  const present=new Set(link.resourceIds);
+  const affected=activeJobs.filter(job=>job.affectedResourceIds.some(r=>present.has(r)));
+  const direct=affected.filter(job=>job.affectedResourceIds.some(r=>present.has(r)&&original.has(r)));
+  const indirect=affected.filter(job=>job.affectedResourceIds.some(r=>present.has(r)&&!original.has(r)));
+  const shared=Boolean(base&&link.resourceIds.some(r=>!original.has(r)));
+  const sharedTag=shared?link.resourceIds.filter(r=>/^R-[ABC]$/.test(r)).map(r=>r.slice(2)).sort().join('/'):'';
+  return {state:direct.length?'direct':indirect.length?'indirect':'ok',direct,indirect,shared,sharedTag};
+}
+export function effectDescription(effect,lang='en'){
+  const tr=lang==='tr',names=jobs=>jobs.map(j=>maintenanceLabel(j,lang)).join(', ');
+  const parts=[];
+  if(effect.direct.length)parts.push((tr?'Doğrudan bakım: ':'Direct maintenance: ')+names(effect.direct));
+  if(effect.indirect.length)parts.push((tr?'Ortak bağımlılıktan etkileniyor: ':'Affected through shared dependency: ')+names(effect.indirect));
+  return parts.join(' · ')||(tr?'Aktif bakımdan etkilenmiyor':'Not affected by active maintenance');
+}

@@ -3,7 +3,7 @@ import React,{useEffect,useMemo,useState} from 'react';
 import fixture from '../../../src/engine/fixtures/netbox-inventory-demo.json';
 import {createCapacityTwin,optimizeCapacityTwin} from '../../../src/workspace-capacity.mjs';
 import './DigitalTwin.css';
-import {maintenanceLabel,formatNumber} from './demo-labels.mjs';
+import {maintenanceLabel,formatNumber,linkMaintenanceEffect,effectDescription} from './demo-labels.mjs';
 
 const labels={FEASIBLE_IN_MODEL:'Capacity sufficient in model',CAPACITY_SHORTFALL_IN_MODEL:'Capacity shortfall',NO_ROUTE_IN_MODEL:'No end-to-end route',INSUFFICIENT_EVIDENCE:'Insufficient evidence'};
 const statuses={FEASIBLE_PLAN:'Verified plan found',NO_CHANGE_NEEDED:'No change needed',BASELINE_INFEASIBLE:'Baseline cannot carry this demand',NO_FEASIBLE_PLAN_WITHIN_BOUNDS:'No feasible plan within maintenance and delay limits',SEARCH_LIMIT_REACHED:'Search budget reached — feasibility unknown',INSUFFICIENT_MODEL:'Insufficient evidence',WINDOW_CONSTRAINT_VIOLATION:'Current jobs already exceed the maintenance window'};
@@ -15,22 +15,24 @@ function Network({twin,world,interval,jobs,minute,lang}){
   const panelT=usePanelTranslation();
   const [selected,setSelected]=useState('');
   const active=jobs.filter(j=>j.startMin<=minute&&minute<j.startMin+j.durationMin);
-  const failures=new Set(active.flatMap(j=>j.affectedResourceIds));
+  const tr=lang==='tr',t=(en,tt)=>tr?tt:en;
+  const effect=l=>linkMaintenanceEffect(twin.graph.links,l,active);
+  const shared=world.links.some(l=>effect(l).shared);
   const middle=world.nodes.filter(n=>n.id!==twin.graph.sourceNodeId&&n.id!==twin.graph.targetNodeId);
   const positions=new Map([[twin.graph.sourceNodeId,[90,132]],[twin.graph.targetNodeId,[510,132]],...middle.map((n,i)=>[n.id,[300,42+i*90]])]);
-  const linkState=l=>l.resourceIds.some(r=>failures.has(r))?'down':interval.bottleneckLinkIds.includes(l.id)&&interval.status==='CAPACITY_SHORTFALL_IN_MODEL'?'warn':'ok';
-  const colors={ok:'#14957b',down:'#ce4651',warn:'#c68a23'};
+  const linkState=l=>{const e=effect(l);return e.state!=='ok'?e.state:interval.bottleneckLinkIds.includes(l.id)&&interval.status==='CAPACITY_SHORTFALL_IN_MODEL'?'warn':'ok'};
+  const colors={ok:'#14957b',direct:'#ce4651',indirect:'#8055a8',warn:'#c68a23'};
   const selectedLink=world.links.find(l=>l.id===selected);
-  return <div className="dt-network">
-    <svg viewBox="0 0 600 282" role="img" aria-label={panelT("Synthetic network topology; red cables affected by active maintenance, amber capacity bottlenecks, green unaffected cables")}>
-      {panelT(world.links.map(l=>{const [x1,y1]=positions.get(l.from),[x2,y2]=positions.get(l.to),s=linkState(l);
-        return <g key={l.id}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke={colors[s]} strokeWidth={selected===l.id?8:4} strokeLinecap="round" strokeDasharray={s==='down'?'8 5':undefined}/><circle cx={(x1+x2)/2} cy={(y1+y2)/2} r="5" fill={colors[s]}/><title>{panelT(l.id)}: {panelT(s==='down'?'affected':s==='warn'?'bottleneck':'unaffected')}</title></g>}))}
+  return <div className="dt-network"><p className="dt-shared-context">{shared?t("Hypothesis: A and C share a physical segment (not verified)","Varsayım: A ve C ortak fiziksel bağlantı kullanıyor (doğrulanmadı)"):t("Independent physical routes","Bağımsız fiziksel rotalar")} · {minute} {t("min","dk")}</p>
+    <svg viewBox="0 0 600 282" role="img" aria-label={t("Synthetic network topology; red direct maintenance, purple shared dependency impact, amber capacity bottlenecks, green available","Sentetik ağ; kırmızı doğrudan bakım, mor ortak bağlantı etkisi, sarı kapasite darboğazı, yeşil kullanılabilir")}>
+      {panelT(world.links.map(l=>{const [x1,y1]=positions.get(l.from),[x2,y2]=positions.get(l.to),s=linkState(l),e=effect(l),mx=(x1+x2)/2,my=(y1+y2)/2;
+        return <g key={l.id}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke={colors[s]} strokeWidth={selected===l.id?8:4} strokeLinecap="round" strokeDasharray={s==='direct'?'8 5':s==='indirect'?'2 5':undefined}/><circle cx={mx} cy={my} r="5" fill={colors[s]}/>{e.shared&&<g><rect x={mx-17} y={my-10} width="34" height="20" rx="4" fill="#faf5ff" stroke="#8055a8"/><text x={mx} y={my+4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#62408a">{e.sharedTag||"S"}</text></g>}<title>{panelT(l.id)}: {effectDescription(e,lang)}</title></g>}))}
       {panelT(world.nodes.map(n=>{const [x,y]=positions.get(n.id);return <g key={n.id}><rect x={x-21} y={y-17} width="42" height="34" rx="8" fill="#183b57" stroke="#d1e2ef" strokeWidth="2"/><rect x={x-11} y={y-7} width="22" height="4" rx="2" fill="#87d8c5"/><rect x={x-11} y={y+4} width="14" height="4" rx="2" fill="#b5d3ee"/><text x={x} y={y+32} textAnchor="middle" fontSize="11" fontWeight="600" fill="#243e55">{lang==='tr'?({'Service edge':'Hizmet giriş cihazı','Core gateway':'Çekirdek ağ geçidi','Aggregation A':'A toplama cihazı','Aggregation B':'B toplama cihazı','Aggregation C':'C toplama cihazı'}[n.name]??n.name):n.name}</text></g>}))}
     </svg>
-    <div className="dt-legend"><span><i className="dt-mark ok"/>{panelT("Unaffected cable")}</span><span><i className="dt-mark down"/>{panelT("Affected cable")}</span><span><i className="dt-mark warn"/>{panelT("Capacity bottleneck")}</span></div>
+    <div className="dt-legend"><span><i className="dt-mark ok"/>{panelT("Unaffected cable")}</span><span><i className="dt-mark direct"/>{t("Direct maintenance","Doğrudan bakım")}</span><span><i className="dt-mark indirect"/>{t("Shared dependency impact","Ortak bağlantı etkisi")}</span>{shared&&<span><i className="dt-shared-mark">A/C</i>{t("Hypothesized shared segment","Varsayılan ortak segment")}</span>}<span><i className="dt-mark warn"/>{panelT("Capacity bottleneck")}</span></div>
     <div className="dt-link-buttons" role="group" aria-label={panelT("Inspect cable")}>{panelT(world.links.map(l=><button key={l.id} type="button" aria-pressed={selected===l.id} className={'dt-link '+linkState(l)} onClick={()=>setSelected(l.id)}>{panelT(l.id.replace('nb-cable-','Cable '))}</button>))}</div>
     {panelT(selectedLink&&<div className="dt-link-info"><b>{panelT(selectedLink.id)}</b> · {panelT(selectedLink.resourceIds.filter(r=>!r.startsWith('link:')).join(', '))}{panelT(" · Assumed ")}{panelT(fmt(twin.perLink,lang))} Mbps
-      <div>{panelT("Active maintenance affecting cable: ")}{panelT(active.filter(j=>j.affectedResourceIds.some(r=>selectedLink.resourceIds.includes(r))).map(j=>maintenanceLabel(j,lang)).join(', ')||'none')}</div></div>)}
+      <div>{effectDescription(effect(selectedLink),lang)}</div></div>)}
   </div>
 }
 export default function DigitalTwin({data,guided=false,lang="en"}){

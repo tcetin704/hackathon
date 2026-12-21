@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {analyzeMaintenance} from '../src/engine/index.ts';
+import {createRiskWorkspace} from '../src/workspace-model.mjs';
+import {createCapacityTwin,optimizeCapacityTwin} from '../src/workspace-capacity.mjs';
+import {buildGuidedDemo} from '../src/guided-demo.mjs';
+import {linkMaintenanceEffect,effectDescription} from '../static/hello-world/src/demo-labels.mjs';
+const read=p=>JSON.parse(fs.readFileSync(new URL(p,import.meta.url),'utf8'));
+const input=buildGuidedDemo(read('../src/shared/fixtures/demo-input.json'));
+const twin=createCapacityTwin(createRiskWorkspace(input,analyzeMaintenance(input),analyzeMaintenance),read('../src/engine/fixtures/netbox-inventory-demo.json'));
+const shared=twin.worlds.find(w=>w.id==='world:E-001=yes'),independent=twin.worlds.find(w=>w.id==='world:E-001=no');
+const active=(jobs,minute)=>jobs.filter(j=>j.startMin<=minute&&minute<j.startMin+j.durationMin);
+const effects=(world,minute,jobs=twin.current.jobs)=>world.links.map(l=>linkMaintenanceEffect(twin.graph.links,l,active(jobs,minute)));
+const states=effects=>effects.map(e=>e.state);
+const initial=effects(shared,0);
+assert.deepEqual(states(initial),['direct','direct','ok','ok','indirect','ok']);
+assert.deepEqual(initial.map(e=>e.shared),[true,false,false,false,true,false]);
+assert.equal(initial[4].sharedTag,'A/C');
+assert.deepEqual(initial[4].indirect.map(j=>j.id),['J101']);
+assert.deepEqual(initial[4].direct,[]);
+assert.match(effectDescription(initial[4],'tr'),/J101/);
+assert.deepEqual(active(twin.current.jobs,0).map(j=>j.id),['J101']);
+assert.deepEqual(states(effects(independent,0)),['direct','direct','ok','ok','ok','ok']);
+assert.ok(effects(independent,0).every(e=>!e.shared));
+assert.deepEqual(states(effects(shared,30)),['direct','direct','direct','direct','indirect','ok']);
+assert.deepEqual(states(effects(shared,45)),Array(6).fill('direct'));
+assert.deepEqual(states(effects(shared,60)),['indirect','ok','direct','direct','direct','direct']);
+assert.deepEqual(states(effects(shared,105)),Array(6).fill('ok'));
+const better=optimizeCapacityTwin(twin).optimized;
+assert.ok(better);
+assert.deepEqual(states(effects(shared,45,better.jobs)),['direct','direct','ok','ok','direct','direct']);
+for(const world of twin.worlds)for(const schedule of [twin.current,better])for(let minute=0;minute<240;minute++){
+ const jobs=active(schedule.jobs,minute),affected=new Set(jobs.flatMap(j=>j.affectedResourceIds));
+ effects(world,minute,schedule.jobs).forEach((e,i)=>assert.equal(e.state!=='ok',world.links[i].resourceIds.some(r=>affected.has(r))));
+}
+assert.equal(Math.max(...twin.current.report.scenarios.map(s=>s.outageMin)),60);
+assert.equal(Math.max(...better.report.scenarios.map(s=>s.outageMin)),0);
+console.log('PASS: direct and indirect impact at 0/30/45/60/105 minutes, shared labels, independent world, optimized plan, and every minute matches engine failure sets.');
