@@ -1,3 +1,4 @@
+import QuickJiraActions from './QuickJiraActions';
 import BenchmarkSummary from './BenchmarkSummary';
 import RiskWorkspace from './RiskWorkspace';
 import SiteConfigDraft from './SiteConfigDraft';
@@ -112,13 +113,14 @@ function App() {
         ].map(([id,title])=><button key={id} type="button" aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}>{title}</button>)}
       </nav>
       <div hidden={tab!=='overview'}>
-        <RiskWorkspace siteMode={siteMode} lang={lang} revisionSignal={workspaceRevision}
+        <RiskWorkspace siteMode={siteMode} lang={lang} revisionSignal={workspaceRevision} onNavigateActions={()=>setTab('actions')}
           disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}/>
       </div>
       <div hidden={tab!=='planner'}>
         <AdvancedAnalysis view="planner" disabled={loading || scheduleSaving || linkSaving || verificationSaving || reportSaving}/>
       </div>
       <div hidden={tab!=='actions'}>
+        <QuickJiraActions siteMode={siteMode} onAction={invalidateWorkspace} revisionSignal={workspaceRevision}/>
         <JiraIssueDetails />
         <SiteConfigDraft onSaved={refreshSiteMode} onAction={invalidateWorkspace} siteMode={siteMode} />
         <TeamworkGraphContext />
