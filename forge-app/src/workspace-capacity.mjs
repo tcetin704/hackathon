@@ -37,12 +37,17 @@ export function createCapacityTwin(workspace,fixture,{demand=7000,perLink=10000}
   }
   return {graph,profile,version,worlds,current:{jobs:graph.jobs,report:current},proposal,demand,perLink};
 }
-export function optimizeCapacityTwin(twin){
-  const search=optimizeGraphSchedule(twin.graph,twin.profile,twin.version,{maxCandidates:3000,maxMovedJobs:2});
+export function optimizeCapacityTwin(twin,{windowEndMin=twin.graph.horizonMin}={}){
+  if(!Number.isSafeInteger(windowEndMin)||windowEndMin<1||windowEndMin>twin.graph.horizonMin)throw Error('Choose a whole-minute latest finish inside the simulation horizon.');
+  const outside=twin.graph.jobs.filter(j=>j.startMin+j.durationMin>windowEndMin);
+  if(outside.length)return {search:{searchStatus:'WINDOW_CONSTRAINT_VIOLATION',candidatesChecked:0,plan:null,outsideJobIds:outside.map(j=>j.id)},optimized:null};
+  const graph={...twin.graph,jobs:twin.graph.jobs.map(j=>({...j,maxDelayMin:Math.min(j.maxDelayMin,windowEndMin-j.startMin-j.durationMin)}))};
+  const search=optimizeGraphSchedule(graph,twin.profile,twin.version,{maxCandidates:3000,maxMovedJobs:2});
   if(!search.plan?.modelVerified)return {search,optimized:null};
   const moves=new Map(search.plan.moves.map(m=>[m.jobId,m.newStartMin]));
   const jobs=twin.graph.jobs.map(j=>({...j,startMin:moves.get(j.id)??j.startMin,maxDelayMin:0}));
-  const report=analyzeGraphCapacity({...twin.graph,jobs},twin.profile,twin.version);
+  if(jobs.some(j=>j.startMin+j.durationMin>windowEndMin))throw Error('Optimized schedule exceeds the latest finish.');
+  const report=analyzeGraphCapacity({...graph,jobs},twin.profile,twin.version);
   if(report.status!=='FEASIBLE_IN_ALL_MODELED_WORLDS')throw Error('Optimized schedule failed the independent recheck.');
   return {search,optimized:{jobs,report}};
 }
