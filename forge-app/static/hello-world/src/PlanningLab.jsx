@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import fixture from '../../../src/engine/fixtures/netbox-inventory-demo.json';
-import { comparePlans, defaults, demoModel, importedModel, readExport } from '../../../src/engine/planning.mjs';
+import { comparePlans, optimizePlanner, defaults, demoModel, importedModel, readExport } from '../../../src/engine/planning.mjs';
 import './PlanningLab.css';
 
 const demo = demoModel(fixture);
@@ -110,12 +110,13 @@ export default function PlanningLab({ disabled, Topology }) {
   const [settings, setSettings] = useState(defaults);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
+  const [optimization,setOptimization]=useState(null);
   const [reading, setReading] = useState(false);
   const inventory = snapshot || demo.snapshot;
   const nodes = inventory.nodes.map(n => [n.id, n.name]);
   const choices = [...inventory.links.map(l => ['link:' + l.id, l.id + ' · ' + l.from + ' ↔ ' + l.to]),
     ...[...new Set(inventory.links.flatMap(l => l.resourceIds))].map(r => [r, 'Shared risk · ' + r])];
-  function clear() {setResult(null);setError('');}
+  function clear() {setResult(null);setError('');setOptimization(null);}
   function update(key, value) {clear();setSettings({...settings, [key]: value});}
   function choose(key, value) {clear();setSelection({...selection, [key]: value, attested: false});}
   function reset() {clear();setSource(null);setSettings(defaults);}
@@ -138,6 +139,14 @@ export default function PlanningLab({ disabled, Topology }) {
     e.preventDefault();clear();
     try {setResult(comparePlans(snapshot ? importedModel(snapshot, selection) : demo, settings));}
     catch (err) {setError(err.message || 'Unable to compare plans.');}
+  }
+  function optimize(){
+    clear();
+    try{
+      const r=optimizePlanner(snapshot ? importedModel(snapshot, selection) : demo,settings);
+      setOptimization(r.search);
+      if(r.comparison){setSettings({...settings,planB:r.delays});setResult(r.comparison);}
+    }catch(err){setError(err.message||'Unable to optimize.');}
   }
   const field = (key, title, max, min = 0) => <NumberField title={title} value={settings[key]} min={min} max={max}
     change={v => update(key, v)}/>;
@@ -184,9 +193,12 @@ export default function PlanningLab({ disabled, Topology }) {
           onChange={e => update('countDegraded',e.target.checked)}/> Count overloaded minutes toward the service credit</label>
       </details>
       <div className="rg-actions"><button type="submit">{reading ? 'Reading…' : 'Compare plans'}</button>
+        <button type="button" onClick={optimize}>Find verified Plan B</button>
         <button type="button" onClick={reset}>Reset to demo</button></div>
     </fieldset></form>
     {error && <p role="alert" className="warning">{error}</p>}
+     {optimization&&<div role="status" className={optimization.plan?.modelVerified?'cw-status':'warning'}><strong>{({FEASIBLE_PLAN:'Verified Plan B found',NO_CHANGE_NEEDED:'No delay needed',BASELINE_INFEASIBLE:'Baseline cannot carry demand',NO_FEASIBLE_PLAN_WITHIN_BOUNDS:'No feasible plan within limits',SEARCH_LIMIT_REACHED:'Search budget reached — feasibility unknown',INSUFFICIENT_MODEL:'Insufficient evidence'})[optimization.searchStatus]||optimization.searchStatus}</strong><p>{optimization.candidatesChecked} schedules checked. {optimization.plan?.modelVerified?'Plan B updated in this simulation only.':'No verified plan displayed.'}</p></div>}
     {result && <Replay result={result} Topology={Topology}/>}
   </section>;
 }
+
