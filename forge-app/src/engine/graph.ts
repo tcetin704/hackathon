@@ -315,3 +315,26 @@ export function buildGraphAnalysisInput(x: GraphMaintenanceInput): AnalyzeInput 
     }),
   };
 }
+
+/** Graph-native worlds: exact resource failures without enumerating simple paths.
+ * All possible resource identities are retained to distinguish irrelevant jobs
+ * from unknown resources. No inventory completeness inference. */
+export function compileGraphWorlds(x: GraphMaintenanceInput) {
+  const lookups = validateGraph(x);
+  const knownResources = new Set<string>();
+  for (const n of x.nodes) for (const r of ['node:'+n.id,...(n.resourceIds??[])]) knownResources.add(r);
+  for (const l of x.links) for (const r of ['link:'+l.id,...(l.resourceIds??[])]) knownResources.add(r);
+  for (const h of x.hypotheses) for (const a of [h.yes,h.no])
+    for (const values of [a.nodeResourceOverrides,a.linkResourceOverrides])
+      for (const rs of Object.values(values??{})) for (const r of rs) knownResources.add(r);
+  const unmapped = [...new Set(x.jobs.flatMap(j=>j.affectedResourceIds).filter(r=>!knownResources.has(r)))].sort(compare);
+  const worlds = enumerateHypotheses(lookups).map(world=>{
+    const model=combineBranches(world);
+    return {id:world.length===0?'base':'world:'+world.map(b=>encodeId(b.evidenceId)+'='+b.answer).join(';'),
+      nodes:x.nodes.map(n=>({...n,resourceIds:['node:'+n.id,...(model.nodeOverrides.get(n.id)??n.resourceIds??[])]})),
+      links:x.links.filter(l=>!model.disabledLinks.has(l.id)).map(l=>({...l,
+        resourceIds:['link:'+l.id,...(model.linkOverrides.get(l.id)??l.resourceIds??[])]}))};
+  });
+  const unresolved=x.evidence.some(e=>!currentVerified(e)&&!x.hypotheses.some(h=>h.evidenceId===e.id));
+  return {worlds,unmapped,coverageComplete:x.hypothesisCoverageComplete&&!unresolved&&unmapped.length===0};
+}
