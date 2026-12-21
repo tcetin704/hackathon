@@ -156,7 +156,7 @@ function makePlan(input: ScheduleInput, moves: ShiftCandidate): MultiShiftPlan {
 export function optimizeMaintenanceSchedule(input:AnalyzeInput, analyze:Analyze,
   options?:ScheduleOptions):ScheduleOptimizationResult {
   return optimizeScheduleWithFeasibility(input,proposal=>allModeledRoutesRemainAvailable(
-    analyze({...proposal,evidence:proposal.evidence.map(e=>({...e,question:undefined}))}),proposal),options);
+    analyze(proposal===input?input:{...proposal,evidence:proposal.evidence.map(e=>({...e,question:undefined}))}),proposal),options);
 }
 
 /** Shared bounded search. The caller must validate and evaluate each exact schedule.
