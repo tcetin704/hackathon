@@ -1,3 +1,4 @@
+import {createBoundIssueReader} from './site-demo-property-reader.js';
 import api, { route, getAppContext } from '@forge/api';
 import {createVerificationLinkStore} from './site-config-verification-links.mjs';
 import { kvs } from '@forge/kvs';
@@ -19,7 +20,7 @@ async function write(url,method,data,statuses) {
   if(!statuses.includes(res.status))throw Error('Jira write not confirmed');
   return res;
 }
-const readIssue=(key,fields)=>get(route`/rest/api/3/issue/${key}?fields=${fields.join(',')}`);
+const readIssue=createBoundIssueReader(get);
 const io={
   readIssue,
   async readRelatesType(){
