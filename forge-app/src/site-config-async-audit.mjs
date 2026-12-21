@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const isHash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const statuses=new Set(['CONFIRMED_OUTAGE','POTENTIAL_OUTAGE','SAFE_IN_MODEL','INSUFFICIENT_EVIDENCE']);
@@ -56,7 +57,7 @@ export function createConfiguredAsyncAudit(kvs,queue,now=()=>new Date()){
       // Recompute from pinned records to avoid trusting an arbitrary stored summary.
       if(outcome.status==='COMPLETED'){
         const expected=summarizeConfiguredHistory(request.rows);
-        if(JSON.stringify(outcome.summary)!==JSON.stringify(expected))throw Error('Audit outcome mismatch');
+        if(!isDeepStrictEqual(outcome.summary,expected))throw Error('Audit outcome mismatch');
         return {...base,status:'COMPLETED',completedAt:outcome.completedAt,summary:expected};
       }
       return {...base,status:'FAILED',completedAt:outcome.completedAt};
