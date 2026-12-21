@@ -1,5 +1,28 @@
 // English source labels → Turkish display labels.
 export default {
+  "Set up a live Jira demo": "Canlı Jira demosunu kur",
+  "Open a normal task in a test project. CutWitness creates three clearly labeled synthetic maintenance tasks and connects them automatically. No custom fields, JSON or terminal commands required.": "Test projenizde normal bir görev açın. CutWitness üç açıkça etiketlenmiş sentetik bakım görevi oluşturup otomatik bağlar. Özel alan, JSON veya terminal komutu gerekmez.",
+  "Only administrators can create these demo tasks. Existing issues and project settings are not changed. Maintenance write actions remain restricted; optional products require separate setup.": "Bu demo görevlerini yalnızca yöneticiler oluşturabilir. Mevcut kayıtlar ve proje ayarları değiştirilmez. Bakım yazma işlemleri kısıtlı kalır; isteğe bağlı ürünler ayrı kurulum gerektirir.",
+  "Check this test project": "Bu test projesini kontrol et",
+  "3 new synthetic tasks": "3 yeni sentetik görev",
+  "I confirm this is a test project and authorize creation of these three new demo tasks.": "Bunun bir test projesi olduğunu ve üç yeni demo görevinin oluşturulmasını onaylıyorum.",
+  "Create and connect demo tasks": "Demo görevlerini oluştur ve bağla",
+  "Connected maintenance tasks": "Bağlanan bakım görevleri",
+  "Created tasks (check setup status)": "Oluşturulan görevler (kurulum durumunu kontrol edin)",
+  "Open issue": "Görevi aç",
+  "Open a created task and choose Analyze current issue in Risk overview. History, audit and read-only agent tools use the saved binding.": "Oluşturulan görevi açın, Risk özeti bölümünde mevcut görevi analiz edin. Geçmiş, denetim ve salt okunur asistan araçları kaydedilen eşleştirmeyi kullanır.",
+  "Automatic setup is available only on an unconfigured independent site.": "Otomatik kurulum yalnızca yapılandırılmamış bağımsız sitede kullanılabilir.",
+  "Open a normal task in a test Jira project to start setup.": "Kurulumu başlatmak için test Jira projesinde normal bir görev açın.",
+  "Create issue permission is required in this project.": "Bu projede görev oluşturma izni gerekiyor.",
+  "Confirm creating three synthetic tasks in the test project.": "Test projesinde üç sentetik görev oluşturmayı onaylayın.",
+  "The selected project changed. Review the setup again.": "Seçili proje değişti. Kurulumu yeniden inceleyin.",
+  "Setup was already attempted. Check the test project before retrying.": "Kurulum daha önce denendi. Yeniden denemeden test projesini kontrol edin.",
+  "Some demo records could not be confirmed. Check the project; automatic retries are disabled.": "Bazı demo görevleri doğrulanamadı. Projeyi kontrol edin; otomatik tekrar kapalıdır.",
+  "Demo tasks were created but their binding checks failed.": "Demo görevleri oluşturuldu ancak eşleştirme kontrolleri başarısız.",
+  "Setup could not be confirmed. Check the test project; do not create duplicates.": "Kurulum doğrulanamadı. Test projesini kontrol edin; mükerrer kayıt oluşturmayın.",
+  "Could not verify the test project and permissions.": "Test projesi ve izinler doğrulanamadı.",
+  "jira.demoProperty.schema": "Jira sentetik kayıt özelliği şeması",
+
  "Capacity evidence incomplete. Do not treat connectivity as approval.":"Kapasite kanıtı eksik. Bağlantıyı onay olarak değerlendirmeyin.",
  "Capacity risk: connectivity alone is not enough. Do not treat this as a safe plan.":"Kapasite riski: yalnızca bağlantının olması yeterli değil. Bu planı güvenli kabul etmeyin.",
 
