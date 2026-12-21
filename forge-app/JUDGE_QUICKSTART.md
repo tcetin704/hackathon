@@ -14,6 +14,8 @@ After installing the Forge app, open a Jira issue and open the CutWitness issue 
 
 ## Explore integrated workflows
 
+**New portable setup (administrator):** Open a normal task in a dedicated test project, select **Set up a live Jira demo** → **Check this test project**, review the project and confirm three new synthetic tasks. Choose **Create and connect demo tasks**; open one of the linked tasks and analyze it. No custom fields or JSON are needed for this route. The tasks store synthetic maintenance metadata in Jira entity properties, which are not confidential or live telemetry. Existing issues and settings are untouched. If creation fails or times out, inspect the project; automatic retries are intentionally disabled to avoid duplicates. This one-time creation is separately authorized; existing maintenance write operations remain disabled on portable configurations. Optional JSM, Confluence and Assets still require appropriate product bindings and authorized sandbox permissions.
+
 On an explicitly configured demo Jira site, select **Analyze current issue** rather than the sample. Follow **Review Jira actions** to inspect the configured draft, diagnostics and confirmed actions. Existing workflows can post comments, link demo maintenance issues, create a JSM verification request, and publish a Confluence report where enabled. Teamwork Graph and read-only MCP/Rovo tools provide the configured context. These are separate from the sample and require the appropriate demo bindings and permissions.
 
 The new optimizer cutoff is not transmitted to the existing configured action workflow. Inspect the separate action plan before confirming any write.
