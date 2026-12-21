@@ -4,6 +4,7 @@ import {invoke} from '@forge/bridge';
 import demoInput from '../../../src/shared/fixtures/demo-input.json';
 import {analyzeMaintenance} from '../../../src/engine/index.ts';
 import {createRiskWorkspace} from '../../../src/workspace-model.mjs';
+import {buildGuidedDemo} from '../../../src/guided-demo.mjs';
 import './RiskWorkspace.css';
 
 const locale={
@@ -53,23 +54,30 @@ function Overview({data,source,revision,lang,t,onNavigateActions}){
   const before=maxOutage(data.current), after=proposal?maxOutage(proposal):null;
   const status=data.current.status;
   const span=Math.max(1,before,after??0);
+  const twinRef=useRef(null);
   function changeWorld(id){setWorld(id);const s=displayed.scenarios.find(w=>w.scenarioId===id);setMinute(s.outages[0]?.startMin??0)}
   return <div className="rw-results">
     <div className="rw-source"><span>{t.source}: <b>{source==='jira'?t.jira:t.demo}</b>{revision!=null?' · '+t.revision+' '+revision:''}</span><span>{t.modelOnly}</span></div>
-    <div className={'rw-state '+(statusTone[status]||'caution')}><span className="rw-state-icon" aria-hidden="true">{status==='SAFE_IN_MODEL'?'✓':'!'}</span><div><small>{t.status}</small><strong>{t[statusName[status]]||status}</strong></div></div>
+    <div className={'rw-state '+(!data.coverageComplete?'caution':statusTone[status]||'caution')}><span className="rw-state-icon" aria-hidden="true">{status==='SAFE_IN_MODEL'?'✓':'!'}</span><div><small>{t.status}</small><strong>{!data.coverageComplete?'Incomplete topology coverage · risk not fully known':t[statusName[status]]||status}</strong></div></div>
     <div className="rw-kpis">
-      <div><small>{t.max}</small><strong className={before?'rw-red':'rw-green'}>{number(before,lang)} <em>{t.min}</em></strong></div>
-      <div><small>{t.after}</small><strong className={proposal?'rw-green':''}>{after==null?'—':number(after,lang)} {after!=null&&<em>{t.min}</em>}</strong></div>
+      <div><small>Worst outage in evaluated scenarios</small><strong className={before?'rw-red':'rw-green'}>{number(before,lang)} <em>{t.min}</em></strong></div>
+      <div><small>After connectivity proposal</small><strong className={proposal?'rw-green':''}>{after==null?'—':number(after,lang)} {after!=null&&<em>{t.min}</em>}</strong></div>
       <div><small>{t.delay}</small><strong>{proposal?number(proposal.delayMin,lang):'—'} {proposal&&<em>{t.min}</em>}</strong></div>
     </div>
+    <section className="rw-card rw-decision-path">
+      <h3>What should I do next?</h3>
+      <p>{!data.coverageComplete||status==='INSUFFICIENT_EVIDENCE'?'Topology coverage is incomplete. Collect missing evidence before making a decision; a verified change is not available.':status==='SAFE_IN_MODEL'?'No connectivity outage in these simulated scenarios. Check available bandwidth and evidence before proceeding.':proposal?'Overlapping maintenance can disconnect the service. The connectivity model suggests moving '+proposal.jobId+' by '+proposal.delayMin+' minutes.':'Overlapping maintenance can disconnect the service; no verified connectivity shift was found.'}</p>
+      {data.question&&<small>Evidence to verify: {data.question.question}</small>}
+      <div className="rw-next-actions"><button type="button" onClick={()=>twinRef.current?.scrollIntoView({block:'start'})}>Check capacity &amp; maintenance window</button>{source==='jira'&&<button className="rw-secondary" type="button" onClick={onNavigateActions}>Review Jira actions</button>}</div>
+      {source==='sample'&&<small>Practice mode: sample records only. No Jira updates or approvals.</small>}
+    </section>
     <section className="rw-card"><h3>{t.compare}</h3>{data.current.scenarios.map(s=>{
       const corrected=proposal?.scenarios.find(w=>w.scenarioId===s.scenarioId);
       return <div className="rw-compare" key={s.scenarioId}><b>{worldName(s.scenarioId,t)}</b>
         <div className="rw-bar-row"><span>{t.original}</span><div className="rw-bar"><i style={{width:100*s.outageMin/span+'%',background:s.outageMin?'#c74445':'#14957b'}}/></div><b>{s.outageMin} {t.min}</b></div>
         {corrected&&<div className="rw-bar-row"><span>{t.proposed}</span><div className="rw-bar"><i style={{width:100*corrected.outageMin/span+'%',background:'#14957b'}}/></div><b>{corrected.outageMin} {t.min}</b></div>}
       </div>})}</section>
-    {source==='jira'&&<button type="button" onClick={onNavigateActions}>Review Jira actions</button>}
-    <DigitalTwin data={data}/>
+    <div ref={twinRef}><DigitalTwin data={data} guided={source==='sample'} /></div>
     <section className="rw-card">
       <div className="rw-controls"><label>{t.world}<select value={world} onChange={e=>changeWorld(e.target.value)}>{data.topology.map(s=><option value={s.id} key={s.id}>{worldName(s.id,t)}</option>)}</select></label>
       <div className="rw-toggle" role="group" aria-label={t.timeline}><button type="button" aria-pressed={variant==='original'} onClick={()=>setVariant('original')}>{t.original}</button><button type="button" disabled={!proposal} aria-pressed={variant==='proposed'} onClick={()=>setVariant('proposed')}>{t.proposed}</button></div></div>
@@ -95,7 +103,7 @@ export default function RiskWorkspace({siteMode,disabled=false,lang='en',revisio
   const request=useRef(0);
   // Refresh the visible result when a configured draft has changed; never apply writes.
   useEffect(()=>{request.current++;setResult(null);setError('');setBusy(false)},[revisionSignal,siteMode]);
-  async function run(source){
+  async function run(source,demoCase='conflict'){
     const id=++request.current;
     setBusy(true);setResult(null);setError('');
     try{
@@ -107,8 +115,9 @@ export default function RiskWorkspace({siteMode,disabled=false,lang='en',revisio
         if(id!==request.current)return;
         setResult({data:preview.preview.workspace,source,revision:preview.revision});
       }else{
-        const initial=analyzeMaintenance(demoInput);
-        setResult({data:createRiskWorkspace(demoInput,initial,analyzeMaintenance),source,revision:null});
+        const input=buildGuidedDemo(demoInput,demoCase);
+        const initial=analyzeMaintenance(input);
+        setResult({data:createRiskWorkspace(input,initial,analyzeMaintenance),source,revision:null,demoCase});
       }
       if(id===request.current)setRunId(v=>v+1);
     }catch(e){if(id===request.current)setError(e instanceof Error?e.message:'Analysis unavailable.');}
@@ -116,11 +125,21 @@ export default function RiskWorkspace({siteMode,disabled=false,lang='en',revisio
   }
   return <section className="rw-workspace">
     <div className="rw-intro"><div><h2>{t.title}</h2><p>{t.subtitle}</p></div>
-      <div className="rw-actions">{siteMode==='CONFIGURED'&&<button type="button" disabled={busy||disabled} onClick={()=>run('jira')}>{busy?t.loading:t.analyze}</button>}<button className={siteMode==='CONFIGURED'?'rw-secondary':''} type="button" disabled={busy||disabled} onClick={()=>run('sample')}>{t.runSample}</button></div></div>
+      <div className="rw-actions">{siteMode==='CONFIGURED'&&<button type="button" disabled={busy||disabled} onClick={()=>run('jira')}>{busy?t.loading:t.analyze}</button>}{(result||error||busy)&&<button className={siteMode==='CONFIGURED'?'rw-secondary':''} type="button" disabled={busy||disabled} onClick={()=>run('sample')}>{result?.source==='sample'?'Restart demo':'Start guided demo'}</button>}</div></div>
     {siteMode==='SETUP_REQUIRED'&&<p className="rw-disclaimer">{t.setup}</p>}
     {busy&&<p role="status" className="rw-empty">{t.loading}</p>}
     {error&&<p role="alert" className="warning">{error}</p>}
-    {!result&&!busy&&!error&&<div className="rw-empty"><strong>{t.title}</strong><p>{t.empty}</p></div>}
+    {!result&&!busy&&!error&&<div className="rw-demo-welcome">
+      <h3>Prevent maintenance collisions before they happen</h3>
+      <p>Three maintenance jobs are planned on redundant network routes. See how their overlapping changes can cut the same service, even when each ticket looks harmless on its own.</p>
+      <ol><li><b>Detect</b><span>Find the outage and the jobs responsible.</span></li><li><b>Simulate</b><span>Check bandwidth and a proposed schedule.</span></li><li><b>Decide</b><span>Review evidence and maintenance limits.</span></li></ol>
+      <button type="button" disabled={disabled} onClick={()=>run('sample')}>Try the 3-minute demo</button>
+      <small>Bundled sample data · no site setup, custom fields or Jira writes required.</small>
+    </div>}
+    {result?.source==='sample'&&<div className="rw-card rw-demo-switch">
+      <div><h3>Guided demo · practice scenarios</h3><small>Switch inputs without changing any Jira records.</small></div>
+      <div className="rw-toggle" role="group" aria-label="Demo scenario"><button type="button" aria-pressed={result.demoCase==='conflict'} disabled={busy||disabled} onClick={()=>run('sample','conflict')}>Overlapping maintenance</button><button type="button" aria-pressed={result.demoCase==='resolved'} disabled={busy||disabled} onClick={()=>run('sample','resolved')}>Rescheduled maintenance</button><button type="button" aria-pressed={result.demoCase==='unknown'} disabled={busy||disabled} onClick={()=>run('sample','unknown')}>Missing evidence</button></div>
+    </div>}
     {result&&<Overview key={runId} {...result} lang={lang} t={t} onNavigateActions={onNavigateActions}/>}
   </section>;
 }
