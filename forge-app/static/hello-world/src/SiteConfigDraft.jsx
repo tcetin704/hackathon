@@ -115,7 +115,7 @@ export default function SiteConfigDraft({onSaved,onAction,siteMode}) {
 
   const activeAction=actionPlan?.actions.find(a=>a.id===selectedAction);
   return (
-    <details className="panel" open>
+    <details className="panel">
       <summary>Site setup · administrator draft</summary>
       <p className="notice">
         Configure an independent demo site. Saving is disabled on the original demo site.
