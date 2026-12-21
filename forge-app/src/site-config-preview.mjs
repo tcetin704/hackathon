@@ -1,3 +1,4 @@
+import { createRiskWorkspace } from './workspace-model.mjs';
 import { validateSiteConfig } from './site-config.mjs';
 import { parseMaintenanceJob } from './jira-maintenance-input.mjs';
 
@@ -19,13 +20,15 @@ export async function previewConfiguredMaintenance(config, issueKey, {readIssue,
       await readIssue(task.key, fields), task,
       {fieldIds:binding.fields,projectKey:binding.projectKey,demoInput}
     )));
-    const result = analyze({...demoInput,jobs});
+    const input = {...demoInput,jobs};
+    const result = analyze(input);
     // Deliberately not the JIRA_DEMO response format. Never usable as a write authorization.
     return {ok:true,source:'SITE_CONFIG_PREVIEW',readOnly:true,
       preview:{status:result.status,scenarioResults:result.scenarioResults.map(s=>({
         scenarioId:s.scenarioId,outageMin:s.outageMin
-      })),warnings:result.warnings}};
+      })),warnings:result.warnings,workspace:createRiskWorkspace(input,result,analyze)}};
   } catch {
     return fail('PREVIEW_UNAVAILABLE','Could not analyze the configured synthetic maintenance records. Check access, resource IDs and demo time windows.');
   }
 }
+
