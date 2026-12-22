@@ -1,10 +1,10 @@
-# CutWitness + RouteGuard — Demo Privacy Notice
+# CutRoute — Demo Privacy Notice
 
 **Last updated:** 20 December 2026
 
 ## Scope
 
-CutWitness + RouteGuard is a Codegeist demonstration prototype for maintenance risk analysis. It is intended for synthetic network and maintenance records in a dedicated Atlassian sandbox. It is not a production network safety system, a maintenance approval system, or a commercially validated service. Do not submit personal information, credentials, confidential inventory, or live production network data to the demo.
+CutRoute is a Codegeist demonstration prototype for maintenance risk analysis. It is intended for synthetic network and maintenance records in a dedicated Atlassian sandbox. It is not a production network safety system, a maintenance approval system, or a commercially validated service. Do not submit personal information, credentials, confidential inventory, or live production network data to the demo.
 
 ## Information processed and why
 

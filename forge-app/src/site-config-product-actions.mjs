@@ -37,7 +37,7 @@ export function createConfiguredProductOperations(io){
       const b=p.config.jsm,q=p.result.question;
       const created=await io.createRequest({
         serviceDeskId:b.serviceDeskId,requestTypeId:b.requestTypeId,requestFieldValues:{
-          summary:'CutWitness - Verify network evidence '+q.evidenceId,
+          summary:'CutRoute - Verify network evidence '+q.evidenceId,
           description:['Synthetic demonstration only. No maintenance approval or network safety guarantee.',
             'Source: '+p.issueKey,'Evidence: '+q.evidenceId,q.question,
             'Verification cost (USD): '+(q.verificationCost??'Unknown'),
@@ -67,7 +67,7 @@ export function createConfiguredProductOperations(io){
       return {ok:true,kind:'JSM',requestKey:created.issueKey,linked,...(provenanceUnavailable?{verificationGraphStatus:'PROVENANCE_UNAVAILABLE'}:{})};
     },
     async confluence(p){
-      const b=p.config.confluence,title='CutWitness Risk Report - '+p.issueKey+' - '+p.fingerprint;
+      const b=p.config.confluence,title='CutRoute Risk Report - '+p.issueKey+' - '+p.fingerprint;
       const result=p.result;
       const content='<p><strong>Synthetic demonstration only. No maintenance approval or live network safety guarantee.</strong></p>'+
         '<h2>Risk summary</h2><p>'+escape(result.status)+'</p><p>Horizon: '+escape(p.horizonStart)+'</p>'+

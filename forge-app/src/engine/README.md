@@ -1,4 +1,4 @@
-# CutWitness + RouteGuard engine v1.0.0
+# CutRoute engine v1.0.0
 
 Pure TypeScript analysis engine. The public API is:
 

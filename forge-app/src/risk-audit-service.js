@@ -129,7 +129,7 @@ export function createRiskAuditService(kvs, queue, now = () => new Date(), makeI
       await kvs.set(jobKey(issueKey, auditId, 'submission'), { status: 'QUEUED', forgeJobId });
     } catch {
       // The event was accepted. Its consumer can persist the outcome independently.
-      console.warn('CutWitness audit queue metadata could not be saved.');
+      console.warn('CutRoute audit queue metadata could not be saved.');
     }
     return { ok: true, issueKey, auditId, status: 'QUEUED', forgeJobId, createdAt: request.createdAt };
   }
@@ -174,13 +174,13 @@ export function createRiskAuditService(kvs, queue, now = () => new Date(), makeI
   async function consume(event) {
     const { issueKey, auditId } = event?.body ?? {};
     if (!isHistoryDemoIssue(issueKey) || !UUID.test(auditId ?? '')) {
-      console.warn('Ignoring malformed CutWitness audit event.');
+      console.warn('Ignoring malformed CutRoute audit event.');
       return;
     }
 
     const request = await kvs.get(jobKey(issueKey, auditId, 'request'));
     if (!request || request.issueKey !== issueKey || request.auditId !== auditId) {
-      throw new Error('CutWitness audit request unavailable.');
+      throw new Error('CutRoute audit request unavailable.');
     }
     if (await kvs.get(jobKey(issueKey, auditId, 'outcome'))) return;
 

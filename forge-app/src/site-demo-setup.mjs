@@ -47,7 +47,7 @@ export function createPortableDemoSetup({store,checkAdmin,allowSetup,readCurrent
           const v=makeDemoProperty(job,demoInput);
           const summary='[SYNTHETIC] '+job.id+' - '+names[job.id];
           const description={type:'doc',version:1,content:[{type:'paragraph',content:[{type:'text',
-            text:'CutWitness demo only. '+v.resources+' | '+v.plannedStart+' – '+v.plannedEnd+' | Max delay '+v.maxDelay+' min | Example USD '+v.delayCost+'/min. Not a live maintenance request.'}]}]};
+            text:'CutRoute demo only. '+v.resources+' | '+v.plannedStart+' – '+v.plannedEnd+' | Max delay '+v.maxDelay+' min | Example USD '+v.delayCost+'/min. Not a live maintenance request.'}]}]};
           const issue=await createIssue({fields:{project:{key:p.projectKey},issuetype:{id:p.issueTypeId},summary,description,labels},properties:[{key:DEMO_PROPERTY_KEY,value:v}]});
           if(!issuePattern.test(issue?.key??'')||!issue.key.startsWith(p.projectKey+'-'))throw Error('Unverified issue creation');
           return {jobId:job.id,key:issue.key};

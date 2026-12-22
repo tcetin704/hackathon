@@ -8,9 +8,9 @@ import './App.css';
 function Entry(){
   const [ctx,setCtx]=React.useState(undefined);
   React.useEffect(()=>{let live=true;Promise.resolve().then(()=>forgeBridge.view?.getContext?.()).then(v=>{if(live)setCtx(v??null)}).catch(()=>{if(live)setCtx(null)});return()=>{live=false}},[]);
-  if(ctx===undefined)return <main className="dashboard">CutWitness…</main>;
+  if(ctx===undefined)return <main className="dashboard">CutRoute…</main>;
   const opts=ctx?.extension?.modal;
-  if(opts?.cutWitnessWidePlanner===true){const lang=opts.lang==='tr'?'tr':'en';const preset=['overlap','capacity','window'].includes(opts.preset)?opts.preset:'overlap';return <main className="dashboard pu-wide-dashboard"><header className="pu-heading"><h1>CutWitness + RouteGuard</h1><button type="button" onClick={()=>forgeBridge.view.close()}>{lang==='tr'?'Kapat':'Close'}</button></header><CustomPlanner lang={lang} initialPreset={preset} initialSnapshot={opts.snapshot}/></main>}
+  if(opts?.cutWitnessWidePlanner===true){const lang=opts.lang==='tr'?'tr':'en';const preset=['overlap','capacity','window'].includes(opts.preset)?opts.preset:'overlap';return <main className="dashboard pu-wide-dashboard"><header className="pu-heading"><h1>CutRoute</h1><button type="button" onClick={()=>forgeBridge.view.close()}>{lang==='tr'?'Kapat':'Close'}</button></header><CustomPlanner lang={lang} initialPreset={preset} initialSnapshot={opts.snapshot}/></main>}
   return <App/>;
 }
 

@@ -171,10 +171,10 @@ export async function createEvidenceVerificationRequest(req) {
 
       if (!alreadyExists) {
         const summary =
-          `CutWitness - Verify network evidence ${question.evidenceId}`;
+          `CutRoute - Verify network evidence ${question.evidenceId}`;
 
         const description = [
-          'CutWitness + RouteGuard',
+          'CutRoute',
           'Synthetic network topology - demonstration only.',
           '',
           `Source maintenance issue: ${issueKey}`,

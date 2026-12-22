@@ -41,7 +41,7 @@ export async function buildConfiguredActionPlan(draft, issueKey, {readIssue,demo
 }
 
 function commentBody(plan) {
-  const lines=['CutWitness + RouteGuard — configured synthetic maintenance report',
+  const lines=['CutRoute — configured synthetic maintenance report',
     'Model only. No maintenance approval or live network safety guarantee.',
     'Risk status: '+plan.result.status,'Draft revision: '+plan.revision,
     ...plan.jobs.map(j=>j.issueKey+' / '+j.id+': start '+j.startMin+' min, duration '+j.durationMin+' min'),

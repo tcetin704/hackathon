@@ -175,7 +175,7 @@ export function createTeamworkGraphService({ readIssue, queryGraph, now = () => 
       return { ok: false, error: { code: 'JIRA_READ_FAILED', message: 'The Jira issue is unavailable or you do not have access.' } };
     }
     if (!validIssue(issue, issueKey)) {
-      return { ok: false, error: { code: 'INVALID_DEMO_ISSUE', message: 'The Jira issue is not a readable CutWitness demo task.' } };
+      return { ok: false, error: { code: 'INVALID_DEMO_ISSUE', message: 'The Jira issue is not a readable CutRoute demo task.' } };
     }
 
     const base = {

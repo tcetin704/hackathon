@@ -38,7 +38,7 @@ export async function saveJiraMaintenanceAnalysis(req) {
   const result = latest.result;
 
   const lines = [
-    'CutWitness + RouteGuard — Maintenance Risk Report',
+    'CutRoute — Maintenance Risk Report',
     'Synthetic network topology — demonstration only.',
     `Analysis time: ${new Date().toISOString()}`,
     `Risk status: ${result.status}`,

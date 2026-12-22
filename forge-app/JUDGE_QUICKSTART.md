@@ -1,10 +1,10 @@
-# CutWitness + RouteGuard: a three-minute walkthrough
+# CutRoute: a three-minute walkthrough
 
 **One maintenance decision, explained and rechecked.** Prevent overlapping changes on apparently redundant paths from silently disconnecting a service.
 
 ## Try it without configuration
 
-After installing the Forge app, open a Jira issue and open the CutWitness issue panel (look under the issue app/add menu if it is not already visible). In **Risk overview**, select **Try the 3-minute demo**. The sample runs locally inside the panel and requires no custom fields, admin draft, external credentials, or Jira writes.
+After installing the Forge app, open a Jira issue and open the CutRoute issue panel (look under the issue app/add menu if it is not already visible). In **Risk overview**, select **Try the 3-minute demo**. The sample runs locally inside the panel and requires no custom fields, admin draft, external credentials, or Jira writes.
 
 1. **Detect:** Overlapping maintenance shows 15 modeled outage minutes with independent routes and 60 with a shared physical segment. The connection-only proposal moves J102 by 75 minutes.
 2. **Understand:** Read the decision summary, compare the two scenarios, and inspect the timeline and affected cables.

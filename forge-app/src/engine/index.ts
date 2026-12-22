@@ -1,5 +1,5 @@
 /**
- * CutWitness + RouteGuard — deterministic, bounded decision-support engine.
+ * CutRoute — deterministic, bounded decision-support engine.
  * No Forge, network access, external services, or runtime dependencies.
  * All times are integer minutes relative to the UTC-offset horizonStart.
  */

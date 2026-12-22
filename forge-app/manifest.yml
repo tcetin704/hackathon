@@ -4,13 +4,13 @@ modules:
       resource: main
       resolver:
         function: resolver
-      title: CutWitness
+      title: CutRoute
       icon: https://developer.atlassian.com/platform/forge/images/issue-panel-icon.svg
 
   rovo:agent:
     - key: cutwitness-risk-agent
-      name: CutWitness Risk Assistant
-      description: Explains maintenance risks, conflicts and evidence gaps using the CutWitness analysis engine.
+      name: CutRoute Risk Assistant
+      description: Explains maintenance risks, conflicts and evidence gaps using the CutRoute analysis engine.
       prompt: resource:rovo-prompts;agent-prompt.txt
       conversationStarters:
         - Analyze risk for a configured maintenance issue
@@ -23,7 +23,7 @@ modules:
 
   rovo:mcp:
     - key: cutwitness-mcp
-      name: CutWitness Risk Tools
+      name: CutRoute Risk Tools
       tools:
         - cw-analyze-risk
         - cw-evidence-decision
@@ -33,7 +33,7 @@ modules:
     - key: cw-analyze-risk
       name: Analyze maintenance risk
       function: rovo-risk
-      description: Runs the CutWitness analysis engine using the saved synthetic maintenance configuration or original demo and returns modeled outages, conflicts and modeled recommendations.
+      description: Runs the CutRoute analysis engine using the saved synthetic maintenance configuration or original demo and returns modeled outages, conflicts and modeled recommendations.
       actionVerb: GET
       inputs:
         issueKey:
@@ -45,7 +45,7 @@ modules:
     - key: cw-evidence-decision
       name: Evaluate evidence and costs
       function: rovo-evidence
-      description: Retrieves evidence gaps, verification cost and modeled delay cost from a fresh CutWitness maintenance analysis.
+      description: Retrieves evidence gaps, verification cost and modeled delay cost from a fresh CutRoute maintenance analysis.
       actionVerb: GET
       inputs:
         issueKey:

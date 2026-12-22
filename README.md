@@ -1,8 +1,10 @@
-# CutWitness + RouteGuard
+# CutRoute
+
+Two original ideas — CutWitness (detect the hidden break) and RouteGuard (verify an alternative route) — became one product: **CutRoute**. Existing technical identifiers and historical evidence retain their original names for compatibility.
 
 Evidence-driven network maintenance planning for Atlassian Codegeist 2026.
 
-CutWitness + RouteGuard is a working Forge demonstration prototype for pre-maintenance risk assessment. It identifies overlapping maintenance jobs, shared physical failure risks, modeled outages and capacity shortfalls, and compares rescheduling with evidence verification.
+CutRoute is a working Forge demonstration prototype for pre-maintenance risk assessment. It identifies overlapping maintenance jobs, shared physical failure risks, modeled outages and capacity shortfalls, and compares rescheduling with evidence verification.
 
 ## Capabilities in the final integration baseline
 

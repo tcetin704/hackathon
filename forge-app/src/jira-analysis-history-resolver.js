@@ -14,7 +14,7 @@ export async function analyzeJiraMaintenanceWithHistory(req) {
     return { ...analysis, history: await history.save(analysis) };
   } catch {
     // Storage problems must not change the modeled risk or block existing actions.
-    console.warn('CutWitness analysis history could not be saved.');
+    console.warn('CutRoute analysis history could not be saved.');
     return {
       ...analysis,
       history: {
@@ -60,7 +60,7 @@ export async function checkJiraAnalysisHistoryAccess(req) {
 
     return { ok: true, issueKey };
   } catch {
-    console.warn('CutWitness analysis history could not be read.');
+    console.warn('CutRoute analysis history could not be read.');
     return {
       ok: false,
       error: { code: 'INTEGRATION_ERROR', message: 'Analysis history is unavailable. Please retry.' }
@@ -74,7 +74,7 @@ export async function getJiraAnalysisHistory(req) {
   try {
     return { ok: true, issueKey: access.issueKey, ...await history.list(access.issueKey) };
   } catch {
-    console.warn('CutWitness analysis history could not be read.');
+    console.warn('CutRoute analysis history could not be read.');
     return {
       ok: false,
       error: { code: 'INTEGRATION_ERROR', message: 'Analysis history is unavailable. Please retry.' }

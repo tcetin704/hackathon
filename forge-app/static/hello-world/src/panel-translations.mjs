@@ -1,7 +1,7 @@
 // English source labels → Turkish display labels.
 export default {
   "Set up a live Jira demo": "Canlı Jira demosunu kur",
-  "Open a normal task in a test project. CutWitness creates three clearly labeled synthetic maintenance tasks and connects them automatically. No custom fields, JSON or terminal commands required.": "Test projenizde normal bir görev açın. CutWitness üç açıkça etiketlenmiş sentetik bakım görevi oluşturup otomatik bağlar. Özel alan, JSON veya terminal komutu gerekmez.",
+  "Open a normal task in a test project. CutRoute creates three clearly labeled synthetic maintenance tasks and connects them automatically. No custom fields, JSON or terminal commands required.": "Test projenizde normal bir görev açın. CutRoute üç açıkça etiketlenmiş sentetik bakım görevi oluşturup otomatik bağlar. Özel alan, JSON veya terminal komutu gerekmez.",
   "Only administrators can create these demo tasks. Existing issues and project settings are not changed. Maintenance write actions remain restricted; optional products require separate setup.": "Bu demo görevlerini yalnızca yöneticiler oluşturabilir. Mevcut kayıtlar ve proje ayarları değiştirilmez. Bakım yazma işlemleri kısıtlı kalır; isteğe bağlı ürünler ayrı kurulum gerektirir.",
   "Check this test project": "Bu test projesini kontrol et",
   "3 new synthetic tasks": "3 yeni sentetik görev",

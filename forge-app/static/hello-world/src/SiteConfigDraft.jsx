@@ -126,7 +126,7 @@ export default function SiteConfigDraft({onSaved,onAction,siteMode}) {
     <>
     {(siteMode==='SETUP_REQUIRED'||created.length>0) && <section className="pu-panel">
       <h2>{panelT('Set up a live Jira demo')}</h2>
-      <p>{panelT('Open a normal task in a test project. CutWitness creates three clearly labeled synthetic maintenance tasks and connects them automatically. No custom fields, JSON or terminal commands required.')}</p>
+      <p>{panelT('Open a normal task in a test project. CutRoute creates three clearly labeled synthetic maintenance tasks and connects them automatically. No custom fields, JSON or terminal commands required.')}</p>
       <p className="notice">{panelT('Only administrators can create these demo tasks. Existing issues and project settings are not changed. Maintenance write actions remain restricted; optional products require separate setup.')}</p>
       {siteMode==='SETUP_REQUIRED'&&<>
         <button disabled={busy} onClick={()=>{setSetupPlan(null);return run(()=>invoke('previewPortableDemoSetup'));}}>{panelT('Check this test project')}</button>

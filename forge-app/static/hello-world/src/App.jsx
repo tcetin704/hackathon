@@ -1,4 +1,5 @@
 import CustomPlanner from './CustomPlanner';
+import cutrouteIcon from './cutroute-icon.png';
 import './ProductUpgrade.css';
 import {PanelLanguageContext,translatePanelText} from './PanelLanguage';
 import QuickJiraActions from './QuickJiraActions';
@@ -116,7 +117,7 @@ function App() {
   return (
     <PanelLanguageContext.Provider value={lang}><main className="dashboard">
       <header className="rw-header">
-        <div className="rw-brand"><span className="rw-logo" aria-hidden="true"><i/><i/><i/></span><div><h1>CutWitness <span>+ RouteGuard</span></h1><p>{panelT(lang==='tr'?'Ağ bakım planlama':'Network maintenance planning')}</p></div></div>
+        <div className="rw-brand"><img className="rw-logo" src={cutrouteIcon} alt="" aria-hidden="true" /><div><h1>CutRoute</h1><p>{panelT(lang==='tr'?'Ağ bakım planlama':'Network maintenance planning')}</p></div></div>
         <div className="rw-language" role="group" aria-label={panelT("Language")}><button type="button" aria-pressed={lang==='en'} onClick={()=>setLang('en')}>EN</button><button type="button" aria-pressed={lang==='tr'} onClick={()=>setLang('tr')}>TR</button></div>
       </header>
       <nav className="rw-nav" aria-label={panelT(lang==='tr'?'Çalışma alanı':'Workspace')}>
@@ -139,7 +140,7 @@ function App() {
       </div>
       <div hidden={tab!=='actions'}>
         <section className="pu-hero"><div><h2>{t('From model to team action','Modelden ekip aksiyonuna')}</h2><p>{t('Analyze saved Jira records, review a specific action, then confirm it in the sandbox.','Kayıtlı Jira bakımlarını analiz edin, işlemi inceleyin ve deneme ortamında onaylayın.')}</p></div></section>
-        <section className="pu-panel"><div className="pu-flow"><span>Jira · {t('Maintenance','Bakım')}</span> → <span>CutWitness · {t('Risk','Risk')}</span> → <span>JSM · {t('Evidence','Kanıt')}</span> → <span>Confluence · {t('Report','Rapor')}</span></div><p>{t('Rovo/MCP reads risk and evidence; it does not approve maintenance. Teamwork Graph checks linked work identities.','Rovo/MCP risk ve kanıtı okur, bakım onaylamaz. Teamwork Graph bağlı iş kimliklerini kontrol eder.')}</p><button type="button" className="rw-secondary" onClick={()=>{setTab('overview');setJiraReviewSignal(v=>v+1)}}>{t('Review risk first','Önce riski incele')}</button> <button className="rw-secondary" type="button" onClick={()=>document.getElementById('cw-teamwork-check')?.scrollIntoView({block:'start'})}>{t('Check teamwork links','Ekip bağlantılarını kontrol et')}</button></section>
+        <section className="pu-panel"><div className="pu-flow"><span>Jira · {t('Maintenance','Bakım')}</span> → <span>CutRoute · {t('Risk','Risk')}</span> → <span>JSM · {t('Evidence','Kanıt')}</span> → <span>Confluence · {t('Report','Rapor')}</span></div><p>{t('Rovo/MCP reads risk and evidence; it does not approve maintenance. Teamwork Graph checks linked work identities.','Rovo/MCP risk ve kanıtı okur, bakım onaylamaz. Teamwork Graph bağlı iş kimliklerini kontrol eder.')}</p><button type="button" className="rw-secondary" onClick={()=>{setTab('overview');setJiraReviewSignal(v=>v+1)}}>{t('Review risk first','Önce riski incele')}</button> <button className="rw-secondary" type="button" onClick={()=>document.getElementById('cw-teamwork-check')?.scrollIntoView({block:'start'})}>{t('Check teamwork links','Ekip bağlantılarını kontrol et')}</button></section>
         <QuickJiraActions siteMode={siteMode} onAction={invalidateWorkspace} revisionSignal={workspaceRevision}/>
         <JiraIssueDetails />
         <SiteConfigDraft onSaved={refreshSiteMode} onAction={invalidateWorkspace} siteMode={siteMode} />

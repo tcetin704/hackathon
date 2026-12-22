@@ -3,7 +3,7 @@
 
 ## For judges — no terminal
 1. Open the official installation link supplied by the team after acceptance. Sign in as administrator of your own Jira Cloud site, choose the site, review the app permissions, and install. Connect Confluence if testing the optional reporting integration; a site with JSM and Assets access is needed for their configured features.
-2. Open or create a Jira work item in a synthetic test project. Select CutWitness from app actions if needed. Open Risk overview, choose English and start Quick Demo. No account for NetBox, API token, CLI, dataset download or configuration is needed for this local exercise.
+2. Open or create a Jira work item in a synthetic test project. Select CutRoute from app actions if needed. Open Risk overview, choose English and start Quick Demo. No account for NetBox, API token, CLI, dataset download or configuration is needed for this local exercise.
 3. Detect the conflict, find and verify a plan, and view the example Atlassian workflow. Expected 60→0 modeled worst-case minutes, J102 +75 min, USD 750 waiting cost; not production approval.
 4. Open Planner > Build your network. Try all three presets, move a maintenance bar and inspect risk intervals. Add a device, link and a job. Open expanded planner. Select NetBox & SLA comparison for alternative schedules and built-in inventory cases. Imported JSON is optional.
 5. Back in Risk overview choose Abilene and GÉANT for historical topology experiments; Validation is the previous offline benchmark, not a live Jira analysis.

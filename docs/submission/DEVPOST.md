@@ -1,8 +1,8 @@
-# CutWitness + RouteGuard | Prevent network outages before maintenance begins
+# CutRoute | Prevent network outages before maintenance begins
 
 **Category:** Apps for Specialized Industries — telecom, data centers and network operations.
 
-**Elevator pitch:** CutWitness + RouteGuard turns Jira maintenance plans into an explainable network-risk decision. It reveals hidden shared physical dependencies, calculates whether surviving links can carry a service, searches for a model-verified alternative schedule, and connects evidence and human review across Atlassian. Try the guided demo without importing any network data.
+**Elevator pitch:** CutRoute turns Jira maintenance plans into an explainable network-risk decision. It reveals hidden shared physical dependencies, calculates whether surviving links can carry a service, searches for a model-verified alternative schedule, and connects evidence and human review across Atlassian. Try the guided demo without importing any network data.
 
 ## Inspiration
 Network maintenance is necessary, but a well-intentioned change can become an outage when independent teams unknowingly take down the last usable route. Our inspiration came from the gap between operational work management and physical network engineering. A change ticket may contain a date, owner and affected component; it rarely explains how that component interacts with other maintenance work or whether the remaining routes have enough capacity. We wanted a change-review experience that answers the engineer's next question, not another dashboard that only reports a problem after it happens.
@@ -11,7 +11,7 @@ Network maintenance is necessary, but a well-intentioned change can become an ou
 Imagine a telecom operator with three routes between a core router and a data center. The calendar shows three approved-looking jobs. A and C appear separate on a logical diagram, but might share a physical fiber duct. When B is also under maintenance, an apparently redundant network can become disconnected. Even where one route remains, its bandwidth might be insufficient. A CAB needs to know *which* jobs cause the problem, *when* the risk starts, *what* evidence is missing, and *which* schedule change is worth reviewing. Neither a simple calendar intersection nor an incident report provides this complete picture.
 
 ## What it does
-CutWitness evaluates planned work before execution. RouteGuard provides the interactive planning and capacity-aware decision workspace. Together they translate a set of tasks into a concrete service-level explanation and a candidate plan, while keeping the final decision with people. The app distinguishes:
+CutRoute evaluates planned work before execution and provides an interactive planning and capacity-aware decision workspace. It translates a set of tasks into a concrete service-level explanation and a candidate plan, while keeping the final decision with people. The app distinguishes:
 - No available route: the service cannot reach its destination in the model.
 - Capacity shortfall: a route exists, but the model cannot deliver the required bandwidth.
 - Insufficient evidence: an uncertain dependency or incomplete model prevents a definitive conclusion.
@@ -28,7 +28,7 @@ CutWitness evaluates planned work before execution. RouteGuard provides the inte
 ## Detailed product walkthrough
 
 ### 1. Discover a hidden conflict in Quick Demo
-Open CutWitness in a Jira issue. The guided demo uses built-in synthetic data, no NetBox credentials and no configuration for the local exercise. At minute zero only J101 is active; a hypothesized shared physical segment can indirectly affect C before J103 begins. Direct work and indirect effects are visually distinguished.
+Open CutRoute in a Jira issue. The guided demo uses built-in synthetic data, no NetBox credentials and no configuration for the local exercise. At minute zero only J101 is active; a hypothesized shared physical segment can indirectly affect C before J103 begins. Direct work and indirect effects are visually distinguished.
 
 Select **Start: detect the conflict**. At minute 45 all three jobs are active and no complete route remains. Independent routes yield 15 modeled outage minutes; the shared A/C hypothesis yields 60. The user sees why uncertainty changes the result, not just a red warning.
 
@@ -86,7 +86,7 @@ The following is a capability grouping, not a claim that every integration is av
 - **Jira Service Management:** A configured service desk and request type can receive a narrowly scoped evidence question (e.g. whether A and C share physical segments). The application verifies the returned request and attempts a relation to the source issue; a partial link is reported honestly.
 - **Confluence:** A configured space and parent can receive a model-only decision report for handover and CAB review. The application checks the created page's destination and identity. This is not a sign-off document.
 - **Assets:** Read-only evidence lookup checks relevant resource presence in a configured schema/object type; inventory records are not altered. Presence does not establish physical route diversity.
-- **Rovo Agent:** The CutWitness Risk Assistant helps users ask why a shift is proposed or which evidence is missing. It calls deterministic analysis tools rather than relying on generated numbers.
+- **Rovo Agent:** The CutRoute Risk Assistant helps users ask why a shift is proposed or which evidence is missing. It calls deterministic analysis tools rather than relying on generated numbers.
 - **Atlassian MCP:** Three defined GET actions expose scoped model results to compatible clients: `cw-analyze-risk`, `cw-evidence-decision`, `cw-teamwork-context`. Configured Jira data is fetched again and responses deliberately omit raw bindings and write authorizations.
 - **Teamwork Graph:** The graph context compares permission-filtered Jira relationships with Teamwork Graph relationships for configured issues and eligible verification requests. It reports matching, partial or unavailable context. Collaboration relationships are not physical cable dependencies.
 - **Forge KVS:** Revisioned installation configuration, bounded analysis history and action attempt/outcome records. Atomic claims prevent duplicate attempts for the same scoped action snapshot.
@@ -135,7 +135,7 @@ The engine is covered by automated regressions for shared groups, interval bound
 The local replay and NetBox import are not sent into the configured Jira action workflow. Users should not paste secrets or production network data into the demo. The configured path uses Forge installation-scoped storage and permission-filtered Atlassian APIs. Administration, fresh revision and record checks, action allowlists and explicit confirmation gate sandbox mutations. The agent/MCP tools are read-only. The background audit processes minimized KVS data, not a direct Jira write. No live network commands are issued. The prototype does not provide production maintenance approval, live telemetry, simultaneous multi-service guarantees or a complete security audit. Keep the privacy disclosure aligned with the final deployed code, including any minimized actor reference in audit records.
 
 ## How to install and configure it
-Use the official Forge installation link supplied with the submission after the final production deploy and clean-site acceptance. A Jira site administrator selects their site and consents to the scopes. A user opens any Jira work item and selects CutWitness in app actions if the panel isn't visible. Start Quick Demo; no CLI, dataset download or NetBox account is needed for this exercise. For integrations, use administrator Site setup and bind the synthetic records and optional product destinations as explained in the [installation guide](INSTALL.md). All site configuration must be completed before relying on the configured analysis. No sample action automatically modifies production data.
+Use the official Forge installation link supplied with the submission after the final production deploy and clean-site acceptance. A Jira site administrator selects their site and consents to the scopes. A user opens any Jira work item and selects CutRoute in app actions if the panel isn't visible. Start Quick Demo; no CLI, dataset download or NetBox account is needed for this exercise. For integrations, use administrator Site setup and bind the synthetic records and optional product destinations as explained in the [installation guide](INSTALL.md). All site configuration must be completed before relying on the configured analysis. No sample action automatically modifies production data.
 
 ## How we built it
 We started with deterministic route conflict detection. We extended it to graph modeling, evidence uncertainty, capacity and bounded scheduling, then built domain-specific UX with timeline replay and clear scenario comparisons. We integrated these capabilities into the Forge issue panel and native Atlassian APIs, added scoped read-only agent tools and a history workflow, and tested both small fixtures and historical networks. We built the guided experience to communicate the value in under a minute and preserve the deeper controls for network engineers.
@@ -154,7 +154,7 @@ A small synthetic case illustrates why a reasonable-looking calendar can fail an
 ## What we learned
 A useful network tool needs to explain why, not only compute a status. Unknown evidence needs to become a human task, not disappear from the model. Financial examples must retain assumptions. A compelling demonstration must have a low-friction local entry and a clearly separate, authorized configured workflow. Native work management and agent context help teams coordinate, but do not replace physical network measurements.
 
-## What's next for CutWitness + RouteGuard
+## What's next for CutRoute
 Independent clean-site validation and a controlled proof of concept with customer-owned, anonymized inventory are the next steps. Longer-term opportunities include larger topology performance profiling, automated inventory synchronization with explicit consent, time-varying traffic, multiple concurrent services, richer routing constraints, and an operational audit retention policy. Any use in a live maintenance process requires validated evidence, production-grade security and authorization, and a human CAB procedure.
 
 **Built with:** Atlassian Forge, Jira, Jira Service Management, Confluence, Assets, Rovo, Atlassian MCP, Teamwork Graph, Forge KVS, Forge Async Events, React, Vite, TypeScript, graph algorithms and SNDlib historical network datasets.

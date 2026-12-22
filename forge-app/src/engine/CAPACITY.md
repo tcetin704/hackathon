@@ -2,7 +2,7 @@
 
 ## Purpose and scope
 
-RouteGuard v1–v5 evaluates modeled route availability through maintenance
+CutRoute v1–v5 evaluates modeled route availability through maintenance
 windows. CapacityGuard is an additional read-only decision-support module.
 It measures whether a single service's demand can be carried by the surviving
 topology, with bounded explicit assumptions. Existing shared types and engine
