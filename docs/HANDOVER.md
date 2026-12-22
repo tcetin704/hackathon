@@ -1,4 +1,6 @@
-# CutWitness + RouteGuard — development handover
+# CutRoute — historical development handover
+
+> **Historical baseline:** This handover describes the 20 December integration release then named CutWitness + RouteGuard. It is not the current installation guide. See [current installation](submission/INSTALL.md) and [acceptance record](submission/FINAL-ACCEPTANCE.md) for portable setup and separate-site evidence.
 
 Updated: 20 December 2026.
 

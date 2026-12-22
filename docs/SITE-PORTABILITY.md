@@ -1,4 +1,6 @@
-# Site portability — phases 1–4h
+# Site portability — phases 1–4h (historical development record)
+
+> This log preserves earlier implementation phases and their test results. The final portable Jira demo can create and connect three authorized synthetic tasks using issue properties, without custom fields. For the current flow and verification boundaries, see [installation](submission/INSTALL.md) and [final acceptance](submission/FINAL-ACCEPTANCE.md).
 
 This work starts from the preserved final integration release. The purpose is to
 remove the dependency on one demo site's numeric identifiers without changing

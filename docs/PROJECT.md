@@ -1,6 +1,6 @@
 # Project and parallel development
 
-**Project:** CutWitness + RouteGuard — Evidence-Driven Network Maintenance Planning
+**Project:** CutRoute (originally CutWitness + RouteGuard) — Evidence-Driven Network Maintenance Planning
 **Category:** Apps for Specialized Industries / Telecommunications
 **Repository:** https://github.com/tcetin704/hackathon
 

@@ -1,4 +1,6 @@
-# Demo deployment and portability
+# Demo deployment and portability — historical baseline
+
+> **Historical reference (20 December 2026).** The release numbers, fixed IDs and clean-install status below describe the original integration baseline, not the final CutRoute distribution. For the current portable flow (no custom fields for new synthetic Jira demos), see [installation and first-use](submission/INSTALL.md) and [final acceptance](submission/FINAL-ACCEPTANCE.md). Preserve this history for reproducing the original sandbox only.
 
 ## Release baseline
 
